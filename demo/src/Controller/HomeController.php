@@ -4,43 +4,54 @@ declare(strict_types=1);
 
 namespace Switchyard\Demo\Controller;
 
+use Composer\InstalledVersions;
 use Switchyard\Demo\Command\SetupCommand;
+use Switchyard\Kit\Product\ProductInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\Response;
+use Twig\Environment;
 
 /**
- * The demo's home page: where each back office lives and how to log in.
+ * The demo's home page: what the suite is, what each product does and where to see it in the demo.
+ * Versions and marks come from the products the kit has registered, so they follow the installed ones.
  */
 final readonly class HomeController
 {
+    /**
+     * @param iterable<ProductInterface> $products
+     */
+    public function __construct(
+        private Environment $twig,
+        #[AutowireIterator('switchyard.product')]
+        private iterable $products,
+    ) {
+    }
+
     public function __invoke(): Response
     {
-        $email = SetupCommand::ADMIN_EMAIL;
-        $password = SetupCommand::ADMIN_PASSWORD;
+        $installed = [];
+        foreach ($this->products as $product) {
+            $mark = trim($product->mark());
+            $installed[$product->id()] = [
+                'name' => $product->name(),
+                // Shown as 2.4.0: products report "v2.4.0", some with the commit after it.
+                'version' => ltrim(explode(' ', $product->version())[0], 'v'),
+                'home' => $product->homeRoute(),
+                'mark' => str_starts_with($mark, '<') ? $mark : trim($this->twig->render($mark)),
+            ];
+        }
 
-        return new Response(<<<HTML
-            <!doctype html>
-            <html lang="en">
-            <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>Switchyard demo</title>
-            <style>
-            body { font: 15px/1.5 system-ui, sans-serif; max-width: 44rem; margin: 3rem auto; padding: 0 1rem; color: #222; }
-            a { color: #b45309; } code { background: #f3f3f3; padding: 0 .3em; border-radius: 3px; }
-            li { margin: .4rem 0; }
-            </style>
-            </head>
-            <body>
-            <h1>Switchyard demo</h1>
-            <p>Fluxx and Tollbooth installed side by side in one Symfony application, with workers, live traffic and workflows on a timetable.</p>
-            <ul>
-            <li><a href="/switchyard/fluxx">Fluxx</a>: workflows, runs, live runs, runtime and health</li>
-            <li><a href="/switchyard/tollbooth">Tollbooth</a>: the demo API's map, endpoints, requests, consumers and health</li>
-            <li><a href="/_tollbooth/docs/catalog">API documentation</a> (public)</li>
-            </ul>
-            <p>One login for both: <code>{$email}</code> / <code>{$password}</code>.</p>
-            </body>
-            </html>
-            HTML);
+        return new Response($this->twig->render('home.html.twig', [
+            'installed' => $installed,
+            'foundation' => array_map(
+                static fn (string $package): string => InstalledVersions::isInstalled($package) ? ltrim(InstalledVersions::getPrettyVersion($package) ?? '?', 'v') : '?',
+                ['kit' => 'sevj/switchyard-kit', 'ui' => 'sevj/switchyard-ui', 'contracts' => 'sevj/switchyard-contracts'],
+            ),
+            'accounts' => [
+                'admin' => SetupCommand::ADMIN_EMAIL,
+                'viewer' => SetupCommand::VIEWER_EMAIL,
+                'password' => SetupCommand::ADMIN_PASSWORD,
+            ],
+        ]));
     }
 }
