@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7b8b67425df539977a5f6447e3e586f0",
+    "content-hash": "159e0b81ef606c9cde4f165eea5f3a21",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -1498,6 +1498,106 @@
             },
             "time": "2024-09-11T13:17:53+00:00",
             "published-time": "2024-09-11T13:21:14+00:00"
+        },
+        {
+            "name": "sevj/flagman",
+            "version": "v0.2.0",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:sevj/flagman.git",
+                "reference": "1fc7c972ec2b6005d1264d6cb9eaeea15ead5675"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/sevj/flagman/zipball/1fc7c972ec2b6005d1264d6cb9eaeea15ead5675",
+                "reference": "1fc7c972ec2b6005d1264d6cb9eaeea15ead5675",
+                "shasum": ""
+            },
+            "require": {
+                "doctrine/dbal": "^4.2",
+                "php": "^8.4",
+                "sevj/switchyard-contracts": "^0.3 || ^1.0",
+                "sevj/switchyard-kit": "^1.0",
+                "sevj/switchyard-ui": "^1.0",
+                "symfony/clock": "^7.4 || ^8.0",
+                "symfony/config": "^7.4 || ^8.0",
+                "symfony/console": "^7.4 || ^8.0",
+                "symfony/dependency-injection": "^7.4 || ^8.0",
+                "symfony/event-dispatcher": "^7.4 || ^8.0",
+                "symfony/framework-bundle": "^7.4 || ^8.0",
+                "symfony/http-foundation": "^7.4 || ^8.0",
+                "symfony/http-kernel": "^7.4 || ^8.0",
+                "symfony/mailer": "^7.4 || ^8.0",
+                "symfony/messenger": "^7.4 || ^8.0",
+                "symfony/notifier": "^7.4 || ^8.0",
+                "symfony/routing": "^7.4 || ^8.0",
+                "symfony/translation": "^7.4 || ^8.0",
+                "symfony/twig-bundle": "^7.4 || ^8.0",
+                "symfony/uid": "^7.4 || ^8.0"
+            },
+            "require-dev": {
+                "deptrac/deptrac": "^4.7",
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "phpstan/phpstan": "^2.3",
+                "phpunit/phpunit": "^12.4 || ^13.4",
+                "symfony/browser-kit": "^7.4 || ^8.0",
+                "symfony/css-selector": "^7.4 || ^8.0",
+                "symfony/http-client": "^7.4 || ^8.0",
+                "symfony/security-bundle": "^7.4 || ^8.0"
+            },
+            "suggest": {
+                "symfony/http-client": "For webhook channels",
+                "symfony/microsoft-teams-notifier": "For Microsoft Teams channels",
+                "symfony/security-bundle": "To grant the screens' permissions from the suite roles (ROLE_FLAGMAN_VIEWER, ROLE_FLAGMAN_OPERATOR, ROLE_SWITCHYARD_ADMIN)",
+                "symfony/slack-notifier": "For Slack channels"
+            },
+            "type": "symfony-bundle",
+            "autoload": {
+                "psr-4": {
+                    "Flagman\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Flagman\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "phpunit"
+                ],
+                "stan": [
+                    "phpstan analyse --no-progress"
+                ],
+                "cs": [
+                    "php-cs-fixer fix --dry-run --diff"
+                ],
+                "cs-fix": [
+                    "php-cs-fixer fix"
+                ],
+                "deptrac": [
+                    "deptrac analyse --no-progress"
+                ],
+                "qa": [
+                    "@cs",
+                    "@stan",
+                    "@deptrac",
+                    "@test"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Turn what the Switchyard products detect into alerts sent to people: rules, grouped alerts, acknowledgement, silences and channels.",
+            "keywords": [
+                "alerting",
+                "alerts",
+                "bundle",
+                "monitoring",
+                "notifications",
+                "symfony"
+            ],
+            "time": "2026-11-28T19:16:46+00:00"
         },
         {
             "name": "sevj/fluxx",
@@ -4078,6 +4178,96 @@
             ],
             "time": "2026-11-27T14:25:25+00:00",
             "published-time": "2026-11-28T12:11:31+00:00"
+        },
+        {
+            "name": "symfony/notifier",
+            "version": "v8.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/notifier.git",
+                "reference": "edb88ef6a74ac3ef28a8e72b18cf6aa5d7363718"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/notifier/zipball/edb88ef6a74ac3ef28a8e72b18cf6aa5d7363718",
+                "reference": "edb88ef6a74ac3ef28a8e72b18cf6aa5d7363718",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.4.1",
+                "psr/log": "^1|^2|^3",
+                "symfony/deprecation-contracts": "^2.5|^3"
+            },
+            "conflict": {
+                "symfony/config": "<8.2",
+                "symfony/dependency-injection": "<8.2",
+                "symfony/event-dispatcher-contracts": "<2.5",
+                "symfony/http-client-contracts": "<2.5"
+            },
+            "require-dev": {
+                "symfony/clock": "^7.4|^8.0",
+                "symfony/config": "^8.2",
+                "symfony/dependency-injection": "^8.2",
+                "symfony/event-dispatcher": "^6.4|^7.0|^8.0",
+                "symfony/event-dispatcher-contracts": "^2.5|^3",
+                "symfony/http-client": "^7.4|^8.0",
+                "symfony/http-client-contracts": "^2.5|^3",
+                "symfony/http-foundation": "^7.4|^8.0",
+                "symfony/messenger": "^7.4|^8.0",
+                "symfony/webhook": "^7.4|^8.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Symfony\\Component\\Notifier\\": ""
+                },
+                "exclude-from-classmap": [
+                    "/Tests/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Fabien Potencier",
+                    "email": "fabien@symfony.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Sends notifications via one or more channels (email, SMS, ...)",
+            "homepage": "https://symfony.com",
+            "keywords": [
+                "notification",
+                "notifier"
+            ],
+            "support": {
+                "source": "https://github.com/symfony/notifier/tree/v8.2.0"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-11-26T07:35:06+00:00",
+            "published-time": "2026-11-28T12:12:02+00:00"
         },
         {
             "name": "symfony/options-resolver",

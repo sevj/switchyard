@@ -32,3 +32,9 @@ php bin/console headway:schedule media_import_7min fluxx.workflow.snowball "7 mi
 if php bin/console dbal:run-sql "SELECT 1 FROM tollbooth_api_key WHERE name = 'reporting-tool'" | grep -q 'empty result set'; then
     php bin/console tollbooth:api-key:generate reporting-tool --plan=pro --store -q
 fi
+
+# Flagman: its tables, then two rules to start with ("--if-missing": safe to rerun). Headway runs its
+# evaluation every minute through the recurring task contract.
+php bin/console flagman:setup -q
+php bin/console flagman:rule:create switchyard.health.check "Suite health" --severity=critical --role=suite_admin --filter=status=critical --if-missing -q
+php bin/console flagman:rule:create fluxx.run.failed "Workflow failures" --role=fluxx:operator --if-missing -q

@@ -48,6 +48,10 @@ done
 for job in $(docker compose exec -T web php bin/console headway:list 2>/dev/null | grep -o "screen:[a-z0-9_]*"); do
     check "/switchyard/headway/jobs/$job"
 done
+# Flagman: its screens and My notifications.
+for path in /switchyard/flagman/alerts /switchyard/flagman/rules /switchyard/flagman/rules/new /switchyard/flagman/silences /switchyard/flagman/channels /switchyard/flagman/health /switchyard/me/notifications; do
+    check "$path"
+done
 
 for group in catalog partner; do
     for screen in map endpoints requests consumers changes health configuration; do
@@ -134,6 +138,10 @@ expect 200 /switchyard/account
 expect 200 /switchyard/headway/jobs
 expect 200 /switchyard/headway/today
 expect 403 /switchyard/headway/jobs/new
+# A Flagman viewer reads the alerts and the rules, and has their own notification settings.
+expect 200 /switchyard/flagman/alerts
+expect 200 /switchyard/flagman/rules
+expect 200 /switchyard/me/notifications
 expect 200 /switchyard
 expect 200 /switchyard/health
 # A Tollbooth viewer reads every screen, without the key and plan actions.
@@ -152,9 +160,9 @@ buttons=$(actions)
 if [ -n "$buttons" ]; then FAILED=$((FAILED + 1)); fi
 echo "key and plan buttons for the viewer: ${buttons:-none} (expected none)"
 # The launcher's links only, not the user menu's.
-links=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard/fluxx/workflows" | grep -o '<a href="[^"]*" role="menuitem"' | grep -Ev '/switchyard/(account|logout)"' | sed 's/<a href="\([^"]*\)".*/\1/' | tr '\n' ' ')
-if [ "$links" != "/switchyard/fluxx /switchyard/tollbooth /switchyard/headway/jobs " ]; then FAILED=$((FAILED + 1)); fi
-echo "launcher for the viewer: $links(expected /switchyard/fluxx /switchyard/tollbooth /switchyard/headway/jobs)"
+links=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard/fluxx/workflows" | grep -o '<a href="[^"]*" role="menuitem"' | grep -Ev '/switchyard/(account|logout|me/[a-z_-]+)"' | sed 's/<a href="\([^"]*\)".*/\1/' | tr '\n' ' ')
+if [ "$links" != "/switchyard/fluxx /switchyard/tollbooth /switchyard/headway/jobs /switchyard/flagman/alerts " ]; then FAILED=$((FAILED + 1)); fi
+echo "launcher for the viewer: $links(expected /switchyard/fluxx /switchyard/tollbooth /switchyard/headway/jobs /switchyard/flagman/alerts)"
 
 rm -f "$JAR"
 echo "$FAILED page(s) did not answer as expected."

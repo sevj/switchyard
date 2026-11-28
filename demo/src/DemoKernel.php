@@ -18,6 +18,7 @@ use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Switchyard\Kit\SwitchyardKitBundle;
 use Switchyard\Ui\SwitchyardUiBundle;
+use Flagman\FlagmanBundle;
 use Headway\HeadwayBundle;
 use Tollbooth\TollboothBundle;
 
@@ -62,6 +63,7 @@ final class DemoKernel extends Kernel
         yield new SwitchyardKitBundle();
         yield new TollboothBundle();
         yield new HeadwayBundle();
+        yield new FlagmanBundle();
     }
 
     public function getProjectDir(): string
@@ -91,7 +93,7 @@ final class DemoKernel extends Kernel
             'serializer' => ['enabled' => true],
             'validation' => ['enabled' => true],
             'property_info' => ['enabled' => true],
-            'router' => ['utf8' => true],
+            'router' => ['utf8' => true, 'default_uri' => 'http://localhost:8090'],
             'lock' => 'redis://redis:6379',
             'mailer' => ['dsn' => '%env(MAILER_DSN)%'],
             'http_client' => [
@@ -146,11 +148,14 @@ final class DemoKernel extends Kernel
                 ['path' => '^/switchyard/health\.json', 'roles' => 'PUBLIC_ACCESS'],
                 ['path' => '^/switchyard/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
                 // The login page is anonymous: the products' asset routes (and switchyard-ui's) must be public.
-                ['path' => '^/switchyard/(fluxx|tollbooth|headway)/assets', 'roles' => 'PUBLIC_ACCESS'],
+                ['path' => '^/switchyard/(fluxx|tollbooth|headway|flagman)/assets', 'roles' => 'PUBLIC_ACCESS'],
+                // Flagman's acknowledge link in an alert mail is signed and asks for a click.
+                ['path' => '^/switchyard/flagman/acknowledge/', 'roles' => 'PUBLIC_ACCESS'],
                 ['path' => '^/switchyard/users', 'roles' => 'ROLE_SWITCHYARD_ADMIN'],
                 ['path' => '^/switchyard/fluxx', 'roles' => 'ROLE_FLUXX_VIEWER'],
                 ['path' => '^/(switchyard/tollbooth|_tollbooth)', 'roles' => 'ROLE_TOLLBOOTH_VIEWER'],
                 ['path' => '^/switchyard/headway', 'roles' => 'ROLE_HEADWAY_VIEWER'],
+                ['path' => '^/switchyard/flagman', 'roles' => 'ROLE_FLAGMAN_VIEWER'],
                 ['path' => '^/switchyard', 'roles' => 'ROLE_USER'],
                 // Fluxx's old URLs, kept for their redirects to /switchyard/fluxx.
                 ['path' => '^/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
@@ -165,6 +170,9 @@ final class DemoKernel extends Kernel
 
         // Headway runs the products' maintenance tasks and the jobs on Fluxx's workflows: no crontab.
         $container->extension('headway', ['connection' => 'default']);
+
+        // Flagman turns the products' signals into alerts; the demo sends no mail (MAILER_DSN is null).
+        $container->extension('flagman', ['sender' => 'alerts@demo.test']);
 
         $container->extension('fluxx', [
             'runtime' => ['transport_name' => 'fluxx'],
@@ -223,6 +231,7 @@ final class DemoKernel extends Kernel
         $routes->import('.', 'tollbooth');
         $routes->import('.', 'switchyard');
         $routes->import('@HeadwayBundle/config/routes.php');
+        $routes->import('@FlagmanBundle/config/routes.php');
         $routes->add('demo_home', '/')->controller(Controller\HomeController::class);
     }
 }
