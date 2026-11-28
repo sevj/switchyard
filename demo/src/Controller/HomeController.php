@@ -34,7 +34,7 @@ final readonly class HomeController
             <h1>Switchyard demo</h1>
             <p>Fluxx and Tollbooth installed side by side in one Symfony application, with workers, live traffic and workflows on a timetable.</p>
             <ul>
-            <li><a href="/fluxx">Fluxx</a>: workflows, runs, live runs, runtime and health</li>
+            <li><a href="/switchyard/fluxx">Fluxx</a>: workflows, runs, live runs, runtime and health</li>
             <li><a href="/switchyard/tollbooth">Tollbooth</a>: the demo API's map, endpoints, requests, consumers and health</li>
             <li><a href="/_tollbooth/docs/catalog">API documentation</a> (public)</li>
             </ul>

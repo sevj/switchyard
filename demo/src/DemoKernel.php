@@ -136,9 +136,12 @@ final class DemoKernel extends Kernel
                 ],
             ],
             'access_control' => [
-                ['path' => '^/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
-                ['path' => '^/fluxx/assets', 'roles' => 'PUBLIC_ACCESS'],
+                ['path' => '^/switchyard/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
+                ['path' => '^/switchyard/fluxx/assets', 'roles' => 'PUBLIC_ACCESS'],
+                ['path' => '^/switchyard/fluxx', 'roles' => 'ROLE_FLUXX_USER'],
                 ['path' => '^/(switchyard|_tollbooth)', 'roles' => 'ROLE_ADMIN'],
+                // Fluxx's old URLs, kept for their redirects to /switchyard/fluxx.
+                ['path' => '^/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
                 ['path' => '^/fluxx', 'roles' => 'ROLE_FLUXX_USER'],
             ],
         ]);

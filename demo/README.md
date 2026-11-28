@@ -23,7 +23,7 @@ opens both back offices:
 | | URL |
 | --- | --- |
 | Home | http://localhost:8090 |
-| Fluxx | http://localhost:8090/fluxx |
+| Fluxx | http://localhost:8090/switchyard/fluxx (old `/fluxx/...` URLs redirect) |
 | Tollbooth | http://localhost:8090/switchyard/tollbooth (old `/_tollbooth/...` URLs redirect) |
 | API documentation (public) | http://localhost:8090/_tollbooth/docs/catalog |
 
@@ -106,7 +106,7 @@ screen, and prints the ones that do not answer 200.
   `vendor/` and the cache live in Docker volumes: going through the Windows bind mount is slow, and
   Symfony's glob service discovery can skip classes there. For the same reason the demo lists its
   services one by one in `src/DemoKernel.php`.
-- **Versions.** Fluxx comes from its unreleased branch `feature/switchyard-kit` (it declares itself
+- **Versions.** Fluxx comes from its unreleased branch `feature/kit-shell` (drawn in the kit shell under `/switchyard/fluxx`, it declares itself
   as a suite product, so Tollbooth's pages show the suite bar). Tollbooth comes from its unreleased branch
   `feature/suite-urls`: its dashboard, under `/switchyard/tollbooth` (suite.md 4.5), is drawn in the shell of sevj/switchyard-kit (branch
   `feature/shell`) with sevj/switchyard-ui 0.1, whose bundles the demo kernel registers before
@@ -114,7 +114,7 @@ screen, and prints the ones that do not answer 200.
   was tested.
   Run `composer update` in the `php` service (with the SSH mount, as `init` does) to take new
   releases of Fluxx or Tollbooth.
-- **One login.** Fluxx's user management serves both back offices (one firewall for `/fluxx` and
+- **One login.** Fluxx's user management serves both back offices (one firewall for `/switchyard`, `/fluxx` and
   `/switchyard`, plus `/_tollbooth` for the old URLs), as the suite plans for the shared kit (suite.md, section 5). Tollbooth requires
   `ROLE_ADMIN`.
 - **Headway, Signalbox and Flagman** are not built yet. The `launcher` service stands in for Headway.
