@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "270142b325211c0e5931ec315cfb5cf0",
+    "content-hash": "bfed30284bdcd773a1b0e0417bdf0590",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -1501,16 +1501,16 @@
         },
         {
             "name": "sevj/flagman",
-            "version": "v0.2.1",
+            "version": "v0.2.2",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/flagman.git",
-                "reference": "55320b836f74cee2fd68f98c477c59b93d01d5f3"
+                "reference": "f47cacb63429faab72596aba08a067e706edc5b7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/flagman/zipball/55320b836f74cee2fd68f98c477c59b93d01d5f3",
-                "reference": "55320b836f74cee2fd68f98c477c59b93d01d5f3",
+                "url": "https://api.github.com/repos/sevj/flagman/zipball/f47cacb63429faab72596aba08a067e706edc5b7",
+                "reference": "f47cacb63429faab72596aba08a067e706edc5b7",
                 "shasum": ""
             },
             "require": {
@@ -1597,7 +1597,7 @@
                 "notifications",
                 "symfony"
             ],
-            "time": "2026-11-28T19:27:32+00:00"
+            "time": "2026-11-28T19:42:01+00:00"
         },
         {
             "name": "sevj/fluxx",
@@ -1956,16 +1956,16 @@
         },
         {
             "name": "sevj/switchyard-ui",
-            "version": "v1.0.0",
+            "version": "v1.1.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-ui.git",
-                "reference": "f544225914ad1a4d4921545a45ec047ba9ea8b58"
+                "reference": "039645e704c5e9ed64c19fadc0d53adf162a878f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-ui/zipball/f544225914ad1a4d4921545a45ec047ba9ea8b58",
-                "reference": "f544225914ad1a4d4921545a45ec047ba9ea8b58",
+                "url": "https://api.github.com/repos/sevj/switchyard-ui/zipball/039645e704c5e9ed64c19fadc0d53adf162a878f",
+                "reference": "039645e704c5e9ed64c19fadc0d53adf162a878f",
                 "shasum": ""
             },
             "require": {
@@ -2026,7 +2026,7 @@
                 "twig",
                 "ui"
             ],
-            "time": "2026-11-28T19:15:25+00:00"
+            "time": "2026-11-28T19:48:41+00:00"
         },
         {
             "name": "sevj/tollbooth",

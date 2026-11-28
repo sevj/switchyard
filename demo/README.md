@@ -108,7 +108,7 @@ screen, and prints the ones that do not answer 200.
   Symfony's glob service discovery can skip classes there. For the same reason the demo lists its
   services one by one in `src/DemoKernel.php`.
 - **Versions.** Every Switchyard package comes from a release: Fluxx ^2.3, Tollbooth ^0.29, Headway ^0.5,
-  switchyard-kit ^1.0, switchyard-ui ^1.0, switchyard-contracts ^1.0 and Flagman ^0.2.1. `composer.json` allows
+  switchyard-kit ^1.0, switchyard-ui ^1.1, switchyard-contracts ^1.0 and Flagman ^0.2.2. `composer.json` allows
   Symfony 7.4 and 8; `composer.lock` pins what was tested. Run `composer update "sevj/*"` in the `php`
   service (with the SSH mount, as `init` does) to take new releases.
 - **One login.** The suite's users (switchyard-kit) sign in once for every product, through one firewall
