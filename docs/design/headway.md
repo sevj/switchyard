@@ -289,6 +289,51 @@ pause, resume, cancel), `headway.admin` (create and edit jobs, change product ta
   night and what overlaps. It reuses the kit's timeline once Fluxx's run timeline is promoted
   there (suite.md 2.3).
 
+### 8.1 Mockup and decisions (2026-11-28)
+
+The screens are drawn in `docs/mockup/screens.html` of the headway repository (built by
+`docs/mockup/build.py`), on switchyard-ui's real stylesheet and icons inside the kit's shell, with
+demo data matching [suite-pages.html](suite-pages.html). The user approved the mockup and its
+proposals:
+
+- **Menu**: Jobs · Today · Executions · Health. URLs: `/switchyard/headway/jobs`, `jobs/{id}`,
+  `jobs/new`, `today`, `executions`, `executions/{id}`, `health`.
+- **Jobs**: failing and missed jobs first, then by next run. The schedule is shown in words with
+  the cron expression or interval below it. The strip shows the last 20 runs.
+- **Job detail**: a job from the code shows its definition read-only, with a line saying it
+  changes in the code. The internal job id (`command:…`, `service:…`) is shown in the definition.
+  A bar chart of the last 30 durations sits above the history, with the maximum duration at the
+  top.
+- **Run now** has no confirmation: it does what the schedule would do anyway. Pause and resume have
+  none either (easy to undo, suite.md 2.6).
+- **Schedule a target** (`jobs/new`): cron or interval, with a preview of the next 10 runs. Creating
+  and editing jobs is the suite admin's (suite.md 5.4, no per-product admin).
+- **A job on a Fluxx workflow** lasts as long as the run it started: the execution stays `running`
+  until the run ends, and a failed run fails the execution (section 7).
+- **Executions**: live refresh. A switch, on by default, hides the successful runs of jobs that run
+  every 5 minutes or more often (a 2-minute job makes 720 rows a day).
+- **Execution detail**: scheduled time and start time (to see lag), duration, exit code, the
+  error, and the last 50 lines of output. This answers the output question of section 14.
+- **Today**: yesterday, today and tomorrow. Jobs that run every 5 minutes or more often are drawn as
+  a band, with their failures still shown as bars. Headway draws its own timeline first and moves
+  to the kit's when Fluxx's is promoted.
+- **Two new switchyard-ui components** come out of the mockup: the run strip and the day timeline
+  (`hw-` styles in the mockup). They are proposed to switchyard-ui before the screens are built,
+  since a product never ships its own variant of a shared component (suite.md 2.6).
+- **Statuses → tones**:
+
+  | Status | Tone |
+  |---|---|
+  | `succeeded` | ok |
+  | `failed` | bad |
+  | `running` | running |
+  | `scheduled` | neutral |
+  | `missed` | warning |
+  | `too_long` | warning, striped |
+  | `skipped_overlap` | info (the policy did its job) |
+  | `cancelled` | off |
+  | paused job | off |
+
 ## 9. Health checks
 
 - scheduler worker not running: no heartbeat for 2 ticks (critical);
@@ -353,8 +398,7 @@ instead, to align when suite.md is updated.
 
 - Decided 2026-11-28: Headway reads the host's existing Symfony schedules (4.1). Our projects move
   from crontabs to `#[AsCronTask]` first.
-- **Output capture**: are the last lines of a command's output enough, or is a full log per execution
-  needed (size, retention)?
+- Decided 2026-11-28 (8.1): the last 50 lines of output are kept, no full log per execution.
 - **Stopping a too-long run**: flag only, or stop it when possible (commands receive a signal,
   Fluxx runs are cancelled)?
 - **Parameters at "run now"** (undecided): an operator reruns an import for a given date. V1 runs
