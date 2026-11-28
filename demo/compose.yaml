@@ -1,0 +1,139 @@
+# Switchyard demo host: Fluxx, Tollbooth and Headway side by side. `docker compose up -d`, then
+# http://localhost:8090. CPU is capped on every service so the demo stays in the background.
+
+x-app: &app
+  build: docker/php
+  image: switchyard-demo-php
+  init: true
+  volumes:
+    - .:/app
+    - vendor:/app/vendor
+    - cache:/cache
+  environment: &app-env
+    TZ: UTC
+    TMPDIR: /cache/tmp
+    DEMO_ENV: prod
+    DATABASE_URL: postgresql://demo:demo@postgres:5432/switchyard?serverVersion=17&charset=utf8
+    MESSENGER_TRANSPORT_FLUXX_DSN: redis://redis:6379/fluxx/fluxx/console
+    MESSENGER_TRANSPORT_HEADWAY_DSN: redis://redis:6379/headway_jobs/headway/console
+    MAILER_DSN: null://null
+    SWITCHYARD_HEALTH_TOKEN: demo-health-token
+  depends_on: &app-depends
+    init:
+      condition: service_completed_successfully
+
+services:
+  # Installs the dependencies (Fluxx and Tollbooth over SSH) and prepares the database, then exits.
+  init:
+    <<: *app
+    command: sh docker/php/install.sh   # the mounted script, so changes apply without a rebuild
+    volumes:
+      - .:/app
+      - vendor:/app/vendor
+      - cache:/cache
+      - composer-cache:/tmp/composer
+      - ${USERPROFILE:-~}/.ssh:/ssh:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    cpus: 2
+
+  web:
+    <<: *app
+    command: php -S 0.0.0.0:8000 -t public public/index.php
+    ports:
+      - "8090:8000"
+    environment:
+      <<: *app-env
+      PHP_CLI_SERVER_WORKERS: 4
+    restart: unless-stopped
+    cpus: 1
+
+  # Two Fluxx workers, each with its own consumer name in the Redis stream.
+  worker1:
+    <<: *app
+    command: php bin/console messenger:consume fluxx --time-limit=3600 --memory-limit=256M
+    environment:
+      <<: *app-env
+      MESSENGER_TRANSPORT_FLUXX_DSN: redis://redis:6379/fluxx/fluxx/worker1
+    restart: unless-stopped
+    cpus: 0.5
+
+  worker2:
+    <<: *app
+    command: php bin/console messenger:consume fluxx --time-limit=3600 --memory-limit=256M
+    environment:
+      <<: *app-env
+      MESSENGER_TRANSPORT_FLUXX_DSN: redis://redis:6379/fluxx/fluxx/worker2
+    restart: unless-stopped
+    cpus: 0.5
+
+  # Keeps the demo data moving (Contacts export fails one run in two, restocks). Headway starts the runs.
+  launcher:
+    <<: *app
+    command: php bin/console demo:launch
+    restart: unless-stopped
+    cpus: 0.25
+
+  # Headway's scheduler: sends each job's runs when due (its own schedule and the products' tasks).
+  headway-scheduler:
+    <<: *app
+    command: php bin/console messenger:consume scheduler_headway --time-limit=3600 --memory-limit=256M
+    restart: unless-stopped
+    cpus: 0.25
+
+  # Headway's job worker: runs what the scheduler sent.
+  headway-jobs:
+    <<: *app
+    command: php bin/console messenger:consume headway_jobs --time-limit=3600 --memory-limit=256M
+    environment:
+      <<: *app-env
+      MESSENGER_TRANSPORT_HEADWAY_DSN: redis://redis:6379/headway_jobs/headway/jobs1
+    restart: unless-stopped
+    cpus: 0.5
+
+  # Calls the demo API as its consumers would.
+  traffic:
+    <<: *app
+    command: php bin/console demo:traffic --rate=1
+    restart: unless-stopped
+    cpus: 0.25
+
+  # One-off commands: docker compose run --rm php php bin/console …
+  php:
+    <<: *app
+    profiles: [tools]
+    cpus: 1
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: switchyard
+      TZ: UTC
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d switchyard"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    cpus: 1
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    cpus: 0.5
+
+volumes:
+  vendor:
+  cache:
+  composer-cache:
+  postgres:

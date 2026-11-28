@@ -637,12 +637,14 @@ the kit and the products become frequent and painful. Not before.
 
 - **Semantic versioning per package**, independent numbers: Fluxx stays 1.x, Tollbooth 0.x until it
   declares its API stable.
-- **UI and kit**: versioned separately, both 0.x while Tollbooth and Fluxx move onto them, 1.0 once
-  both products run on them in production.
+- **UI and kit**: versioned separately. 0.x while Tollbooth and Fluxx moved onto them, 1.0 since
+  2026-11-28, once every product ran on them (production use of the 1.0 is still to come).
   Products require a caret range (`^1.2`). A kit breaking change is a kit major, released only with a
   minor or major of every product that adapts to it.
-- **Contracts**: 1.0 as soon as the first cross-product flow ships, then additive changes only.
-- **Compatibility table** in the suite docs: each product version, the kit and contracts ranges it
+- **Contracts**: 1.0 since 2026-11-28, with the first cross-product flow (a Tollbooth call starting a
+  Fluxx run), then additive changes only; the `Signal` namespace stays experimental until Flagman is
+  stable.
+- **Compatibility table** in the suite docs ([compatibility.md](../compatibility.md)): each product version, the kit and contracts ranges it
   needs, its PHP and Symfony range.
 - **Packagist**: every package is published there once it is MIT and its first suite release is
   out (Fluxx after the licence change, Tollbooth after the rename). Until then, Git repositories.
@@ -684,6 +686,27 @@ check and Tollbooth's separate demo. It is used for:
 - the manual check before every release (6.6);
 - the kit's screenshots;
 - showing the suite to someone in five minutes.
+
+**In place** (first version, `demo/`, see its README):
+
+- **Install**: `docker compose up -d` installs Fluxx and Tollbooth from their Git repositories over
+  SSH (Fluxx 1.24, Tollbooth 0.26, Symfony 8.2, pinned by `composer.lock`), prepares the database and
+  starts everything on http://localhost:8090.
+- **Services**: PHP 8.4, PostgreSQL 17, Redis 7, two Fluxx workers, and a launcher that starts the
+  workflows on a timetable until Headway exists. A traffic generator calls the API about once a
+  second. Every service has a CPU cap.
+- **One login**: Fluxx's users and one firewall cover both back offices, as section 5 plans for the
+  kit.
+- **Demo data**:
+  - three workflows: a stock sync that calls Tollbooth's partner API, the first cross-product
+    flow; a loop that fails every other run, to relaunch; a poll step followed by a loop that
+    refills itself;
+  - an API in two groups, with four consumers on three plans; its traffic gives 401, 404, 409,
+    422, 429 and 503 answers.
+- **Check**: `docker/check-pages.sh` logs in and requests every page of both back offices
+  (72 pages, all 200 on first delivery).
+
+Not yet: Headway and its scheduled jobs (the launcher stands in), and the products on the kit.
 
 ### 6.6 Releasing a package
 

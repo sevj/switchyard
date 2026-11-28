@@ -1,0 +1,192 @@
+{#- The demo's home page, from the presentation mock-up validated on 2026-11-28. Public: it is the page before the login. -#}
+{%- import _self as pz -%}
+{%- set signalbox_mark = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="10.75" y="9" width="2.5" height="13" style="fill: var(--sy-text)"></rect><rect x="6" y="2" width="12" height="8" rx="4" style="fill: none; stroke: var(--sy-text); stroke-width: 1.8"></rect><circle cx="10" cy="6" r="1.6" style="fill: var(--sy-accent)"></circle><circle cx="14" cy="6" r="1.6" style="fill: var(--sy-faint)"></circle></svg>' -%}
+{%- set suite_mark = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke: var(--sy-accent)"></path><path d="M1 12h14" style="stroke: var(--sy-edge)"></path></svg>' -%}
+{%- set marks = {signalbox: signalbox_mark}|merge(installed|map(p => p.mark)) -%}
+{%- macro mark(marks, id, cls = 'mini') -%}<span class="{{ cls }}">{{ (marks[id] ?? '')|raw }}</span>{%- endmacro -%}
+{%- macro node(marks, id, text, dashed = false) -%}{% import _self as pz %}
+<div class="pz-node{{ dashed ? ' dashed' : '' }}"><span class="pz-name">{{ pz.mark(marks, id) }}{{ id }}</span><span class="pz-text">{{ text }}</span></div>
+{%- endmacro -%}
+{%- set apps = [
+    {id: 'fluxx', kind: 'workflows', lead: "Orchestre les synchros entre systèmes, étape par étape, et montre ce qui tourne, ce qui a échoué et pourquoi.",
+     points: ['Étapes asynchrones via Symfony Messenger, avec reprises et verrous', 'Exécutions en direct : étape en cours, progression, dernière activité', "Relance d'une exécution entière ou à partir d'une étape", "Runtime : workers, verrous, file d'attente, messages en vol"],
+     demo: "CatalogSync, Snowball et FailingPages, qui échoue une fois sur deux exprès", links: [],
+     related_label: 'relié à', related: ['headway lance', 'tollbooth corrèle', 'flagman alerte'], package: 'sevj/fluxx'},
+    {id: 'tollbooth', kind: 'API entrantes', lead: "Construit l'API de l'appli à partir de simples classes PHP, et garde la barrière : qui appelle, combien, avec quelles erreurs.",
+     points: ['Un attribut par endpoint : routage, entrée validée, erreurs au format RFC 9457', 'Documentation OpenAPI générée et publiée', "Clés d'API, consommateurs, quotas et limites de débit", "Suivi des appels, carte de l'API et santé"],
+     demo: "Une API catalogue et une API partenaire, avec du trafic en continu", links: [{label: 'doc publique', url: '/_tollbooth/docs/catalog'}],
+     related_label: 'relié à', related: ['fluxx : requête → exécution', 'flagman alerte'], package: 'sevj/tollbooth'},
+    {id: 'headway', kind: 'horaire', lead: "Tient l'horaire de l'appli : les tâches récurrentes tournent sur Symfony Scheduler, plus besoin de crontab.",
+     points: ['Chaque exécution enregistrée, avec sa durée et son résultat', 'Alerte quand une tâche échoue, est ratée ou dure trop longtemps', 'Lancer une tâche à la main, la mettre en pause', 'Déclencheur natif des workflows Fluxx'],
+     demo: "Les tâches qui lancent les workflows, et la maintenance des autres applis", links: [],
+     related_label: 'relié à', related: ['lance fluxx', 'flagman alerte'], package: 'sevj/headway'},
+    {id: 'flagman', kind: 'alertes', lead: "Transforme ce que les autres applis détectent en alertes envoyées aux bonnes personnes, sans spam.",
+     points: ['Des règles : ce qui devient une alerte, sa gravité, qui est prévenu', "Une alerte regroupe toutes les occurrences d'un même problème", "Acquitter, mettre en silence ; l'alerte se résout seule quand le problème disparaît", 'Envoi par Symfony Notifier et Mailer'],
+     demo: "Les alertes nées des échecs de FailingPages (aucun mail ne part)", links: [],
+     related_label: 'écoute', related: ['fluxx', 'tollbooth', 'headway', 'santé'], package: 'sevj/flagman'},
+    {id: 'signalbox', kind: 'appels sortants', lead: "Une couche sous les clients HTTP de l'appli, pour que chaque partenaire ait les mêmes garanties sans les réécrire.",
+     points: ["Jetons renouvelés avant d'expirer, par un seul worker à la fois", 'Erreurs du partenaire remontées lisiblement, pas « 400 Bad Request »', 'Historique des appels par partenaire et par exécution Fluxx'],
+     demo: 'Pas encore', design: 'docs/design/signalbox.md', links: [],
+     related_label: 'symétrique de', related: ['tollbooth'], package: 'sevj/signalbox'},
+] -%}
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Switchyard · démo</title>
+<link rel="icon" type="image/svg+xml" href="{{ sy_asset('switchyard', 'favicon.svg') }}">
+{% include '@SwitchyardUi/_head.html.twig' %}
+<style>
+@layer switchyard {
+.pz-main{max-width:1160px;margin:0 auto;padding:56px 24px 80px;display:flex;flex-direction:column;gap:64px}
+.pz-section{display:flex;flex-direction:column;gap:16px}
+.pz-title{display:flex;flex-direction:column;gap:6px}
+.pz-title h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.pz-hero{display:flex;flex-direction:column;gap:20px;max-width:820px}
+.pz-hero h1{margin:0;font-size:44px;line-height:1.1;font-weight:700;letter-spacing:-.03em}
+.pz-hero p{margin:0;font-size:17px;line-height:1.6;color:var(--sy-text-soft)}
+.pz-row{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px}
+.pz-arrow{align-self:center;font:18px var(--sy-mono);color:var(--sy-muted)}
+.pz-out{flex:1 1 120px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:14px;border:1px dashed var(--sy-line-strong);font-size:13px;color:var(--sy-text-soft)}
+.pz-host{flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:14px;padding:16px;border:1px solid var(--sy-accent);background:var(--sy-tint-accent)}
+.pz-code{flex:3 1 320px;display:flex;flex-direction:column;gap:10px;padding:12px;border:1px dashed var(--sy-line-strong)}
+.pz-node{flex:1 1 160px;display:flex;flex-direction:column;gap:6px;padding:12px;background:var(--sy-panel);border:1px solid var(--sy-line-strong)}
+.pz-node.dashed{border-style:dashed}
+.pz-name{display:flex;align-items:center;gap:8px;font-weight:600}
+.pz-text{font-size:12.5px;color:var(--sy-muted)}
+.pz-band{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;background:var(--sy-panel);border:1px solid var(--sy-line-strong);font-size:13px;color:var(--sy-text-soft)}
+.pz-tile{flex:1 1 200px;padding:12px 14px;background:var(--sy-panel);border:1px solid var(--sy-line);display:flex;flex-direction:column;gap:4px}
+.pz-apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:20px}
+.pz-app{display:flex;flex-direction:column}
+.pz-app.planned{border-style:dashed}
+.pz-body{padding:18px 20px;display:flex;flex-direction:column;gap:14px;flex:1}
+.pz-body p{margin:0;font-size:15px;line-height:1.5}
+.pz-body ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.5;color:var(--sy-text-soft)}
+.pz-body li::marker{color:var(--sy-faint)}
+.pz-body .sy-kv{margin:0;grid-template-columns:120px minmax(0,1fr)}
+.pz-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mini,.mark{display:inline-flex;flex:none;overflow:hidden}
+.mini{width:14px;height:14px}.mark{width:24px;height:24px}
+.mini>*,.mark>*{width:100%;height:100%;display:block}
+.pz-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+@media (max-width:720px){.pz-arrow{display:none}.pz-hero h1{font-size:34px}.pz-main{padding:32px 16px 56px;gap:48px}}
+}
+</style>
+</head>
+<body>
+<header class="sy-bar">
+<span class="sy-bar-brand">{{ suite_mark|raw }}SWITCHYARD</span>
+<span class="sy-mu">démo de la suite</span>
+<span style="margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap">
+<a class="sy-btn sm" href="#apps" style="text-decoration: none">Les applis</a>
+<a class="sy-btn sm" href="#demo" style="text-decoration: none">Lancer la démo</a>
+<a class="sy-btn sm pri" href="{{ path('switchyard_home') }}" style="text-decoration: none">Ouvrir le back office</a>
+</span>
+</header>
+
+<main class="pz-main">
+
+<section class="pz-hero">
+<div class="sy-th">Bundles Symfony · PHP 8.4 · Symfony 7.4 et 8 · MIT</div>
+<h1>La couche d'opérations de nos applis Symfony.</h1>
+<p>Ce qui entre, ce qui sort, ce qui tourne en tâche de fond, ce qui casse : cinq applis qui s'installent chacune seule dans une appli hôte. Installées ensemble, elles partagent un même back office sous <span class="sy-m" style="font-size: 15px">/switchyard</span>, une seule connexion, une santé et une recherche communes.</p>
+<div class="pz-chips">
+{% for app in apps %}<span class="sy-chip"{% if installed[app.id] is not defined %} style="border-style: dashed"{% endif %}>{{ pz.mark(marks, app.id) }}{{ app.id }}{% if installed[app.id] is not defined %} <span class="sy-mu">· en conception</span>{% endif %}</span>
+{% endfor %}
+</div>
+</section>
+
+<section class="pz-section">
+<div class="pz-title"><div class="sy-th">Comment elles s'emboîtent</div><h2>Chaque appli tient un bout du trajet</h2></div>
+<div class="sy-panel pz-row" style="padding: 24px">
+<div class="pz-out"><span class="sy-th">Dehors</span>Clients, partenaires, front : ils appellent l'appli</div>
+<div class="pz-arrow" aria-hidden="true">→</div>
+<div class="pz-host">
+<span class="sy-th" style="color: var(--sy-accent)">L'appli hôte · un projet Symfony, chaque appli Switchyard y est un bundle</span>
+<div class="pz-row" style="gap: 10px">
+{{ pz.node(marks, 'tollbooth', "Le bord d'entrée : l'API de l'appli, ses clés, ses quotas") }}
+<div class="pz-arrow" aria-hidden="true">→</div>
+<div class="pz-code">
+<span class="sy-th">Le code métier de l'appli, et ce qui le fait tourner</span>
+<div class="pz-row" style="gap: 10px">
+{{ pz.node(marks, 'headway', "L'horaire : lance les tâches, sans crontab") }}
+<div class="sy-m sy-mu" style="align-self: center; font-size: 12px; text-align: center">déclenche<br>→</div>
+{{ pz.node(marks, 'fluxx', 'Les workflows : synchros en étapes, relances') }}
+</div>
+</div>
+<div class="pz-arrow" aria-hidden="true">→</div>
+{{ pz.node(marks, 'signalbox', 'Le bord de sortie : appels aux partenaires, jetons, erreurs', installed.signalbox is not defined) }}
+</div>
+<div class="pz-band">
+<span class="pz-name">{{ pz.mark(marks, 'flagman') }}flagman</span>
+<span style="flex: 1 1 300px">écoute les signaux de toutes les applis (workflow en échec, taux d'erreur de l'API, tâche ratée, santé critique) et prévient les bonnes personnes, dehors.</span>
+<span class="sy-m sy-mu" style="font-size: 12px">signaux → règles → alerte → équipe</span>
+</div>
+<div class="pz-row">
+<div class="pz-tile"><span class="sy-m" style="font-size: 12px; font-weight: 600">switchyard-kit</span><span class="pz-text">Le back office commun : shell, utilisateurs, santé, recherche</span></div>
+<div class="pz-tile"><span class="sy-m" style="font-size: 12px; font-weight: 600">switchyard-ui</span><span class="pz-text">Le look : thèmes, palettes, composants sy-*, icônes</span></div>
+<div class="pz-tile"><span class="sy-m" style="font-size: 12px; font-weight: 600">switchyard-contracts</span><span class="pz-text">Les interfaces entre applis : signaux, corrélations</span></div>
+</div>
+</div>
+<div class="pz-arrow" aria-hidden="true">→</div>
+<div class="pz-out"><span class="sy-th">Dehors</span>CRM, ERP, transporteurs, paiement : l'appli les appelle<span style="padding-top: 8px; border-top: 1px dashed var(--sy-line-strong)">L'équipe, prévenue par Flagman</span></div>
+</div>
+</section>
+
+<section id="apps" class="pz-section">
+<div class="pz-title"><div class="sy-th">Les applis</div><h2>Ce que fait chacune, et où la voir dans la démo</h2></div>
+<div class="pz-apps">
+{% for app in apps %}
+{% set product = installed[app.id] ?? null %}
+<article class="sy-panel pz-app{{ product ? '' : ' planned' }}">
+<div class="sy-ph"><h2 style="display: flex; align-items: center; gap: 10px">{{ pz.mark(marks, app.id, 'mark') }}{{ product.name ?? app.id|capitalize }} <small>{{ app.kind }}</small></h2>{% if product %}<span class="sy-badge ok">{{ product.version }}</span>{% else %}<span class="sy-badge neutral">EN CONCEPTION</span>{% endif %}</div>
+<div class="pz-body">
+<p>{{ app.lead }}</p>
+<ul>{% for point in app.points %}<li>{{ point }}</li>{% endfor %}</ul>
+<dl class="sy-kv"><dt>dans la démo</dt><dd>{{ product ? app.demo : 'Pas encore' }}</dd>
+{% if product %}<dt>écrans</dt><dd><a href="{{ path(product.home) }}">{{ path(product.home) }}</a>{% for link in app.links %} · <a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}</dd>
+{% elseif app.design is defined %}<dt>conception</dt><dd class="sy-m">{{ app.design }}</dd>{% endif %}</dl>
+</div>
+<div class="sy-foot"><span class="pz-chips"><span class="sy-mu">{{ app.related_label }}</span>{% for item in app.related %}<span class="sy-chip">{{ item }}</span>{% endfor %}</span><span>{{ app.package }}</span></div>
+</article>
+{% endfor %}
+<article class="sy-panel pz-app">
+<div class="sy-ph"><h2 style="display: flex; align-items: center; gap: 10px"><span class="mark">{{ suite_mark|raw }}</span>La suite <small>dès 2 applis installées</small></h2><span class="sy-badge ok">kit {{ foundation.kit }}</span></div>
+<div class="pz-body">
+<p>Chaque appli garde son propre menu. Une fine barre de suite apparaît au-dessus et les relie.</p>
+<ul>
+<li>Une seule connexion, des rôles lecteur ou opérateur par appli</li>
+<li>Vue d'ensemble : ce qui demande attention, activité de toutes les applis</li>
+<li>Recherche dans toute la suite avec Ctrl K, filtre de la page avec /</li>
+<li>Santé agrégée, et <span class="sy-m" style="font-size: 12.5px">/health.json</span> pour la supervision</li>
+<li>Thème clair ou sombre, 6 palettes, 3 niveaux de contraste</li>
+</ul>
+<dl class="sy-kv"><dt>écrans</dt><dd><a href="{{ path('switchyard_home') }}">/switchyard</a> · <a href="{{ path('switchyard_health') }}">santé</a> · <a href="{{ path('switchyard_users') }}">utilisateurs</a></dd></dl>
+</div>
+<div class="sy-foot"><span class="sy-mu">switchyard-kit {{ foundation.kit }} · ui {{ foundation.ui }} · contracts {{ foundation.contracts }}</span><span>1.x</span></div>
+</article>
+</div>
+</section>
+
+<section id="demo" class="pz-section">
+<div class="pz-title"><div class="sy-th">Essayer</div><h2>Lancer la démo en local</h2></div>
+<div class="pz-two">
+<div class="sy-panel">
+<div class="sy-ph"><h2>Démarrer <small>dev/switchyard/demo</small></h2></div>
+<pre class="sy-code">docker compose up -d
+# puis http://localhost:8090</pre>
+<div class="sy-foot"><span>Toutes les applis dans leurs versions publiées, avec du trafic et des tâches qui tournent</span></div>
+</div>
+<div class="sy-panel">
+<div class="sy-ph"><h2>Se connecter <small>comptes de démo</small></h2></div>
+<div class="pz-body"><dl class="sy-kv"><dt>admin</dt><dd>{{ accounts.admin }}</dd><dt>lecture seule</dt><dd>{{ accounts.viewer }}</dd><dt>mot de passe</dt><dd>{{ accounts.password }}</dd></dl></div>
+<div class="sy-foot"><span>Essayez les deux : les boutons d'action disparaissent en lecture seule</span></div>
+</div>
+</div>
+</section>
+
+</main>
+</body>
+</html>
