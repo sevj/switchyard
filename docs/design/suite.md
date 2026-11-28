@@ -1,0 +1,635 @@
+# Switchyard — design
+
+Status: draft for discussion, every section written. Open questions close sections 2, 3, 5 and 6;
+decisions taken with the user are marked as such. Companion file: [fluxx-ui-inventory.md](fluxx-ui-inventory.md).
+
+## 1. Why Switchyard exists
+
+### 1.1 The problem
+
+A Symfony application rarely lives alone. It sits between other systems (ERP, PIM, CRM, carriers,
+partners) and a good part of its work happens with nobody in front of a screen:
+
+- **data moves between systems**: imports, exports, synchronisations that must be reliable,
+  replayable and observable;
+- **other systems call it**: partners and front ends use an API that needs keys, quotas, versions and
+  a clear view of breaking changes;
+- **work runs on a clock**: crons and recurring jobs that must run once, on time, and say so when
+  they don't.
+
+On every project this layer is rebuilt by hand, or handed to external tools (integration SaaS, API
+gateways, a crontab on a server). Hand-made code is rewritten each time and is rarely observable.
+External tools live outside the application: their own console, their own users, no knowledge of the
+application's code or data.
+
+### 1.2 The thesis
+
+These needs are one layer: **the operations layer of the application**, the work it does without a
+user. That layer deserves to be treated as a whole:
+
+- **embedded** in the application, as Symfony bundles, on the application's own database and
+  Messenger transports;
+- **observable and controllable** from one back office, by the people who watch production;
+- **written once**, with the same conventions, instead of once per project.
+
+The name is the metaphor: a switchyard is where trains are sorted and sent on their way, on a
+timetable, through controlled gates. Fluxx routes the flows, Tollbooth guards the gate, the scheduler
+keeps the timetable.
+
+### 1.3 The products
+
+| Product | Role | Status |
+|---|---|---|
+| Fluxx | Workflows that move data between systems: a DAG of steps over Messenger, loops, polling, relaunch | Released (1.23) |
+| Tollbooth | API management: endpoints, consumers, keys, plans and quotas, request log, changes | Released (0.25) |
+| Scheduler (name to find) | Recurring jobs and crons: definitions, history, missed and overlapping runs, manual trigger | Next |
+
+A new product joins the suite when it belongs to the operations layer. Back-office features that
+don't (content editing, generic admin screens) stay out.
+
+### 1.4 Why a suite and not separate packages
+
+1. **One experience for the people who watch production.** The same statuses, colours, search,
+   health page and live refresh in every product. Moving from a run to an API consumer to a cron job
+   does not mean learning a new screen.
+2. **One set of conventions for the developer.** Configuration, routes, translations, security and
+   assets work the same way everywhere. Installing the second product takes minutes because the first
+   one taught everything.
+3. **Shared work is done once.** Design, layout, health checks, live refresh, users and permissions
+   are built in one place and every product gets them. Without that, the two current UIs keep drifting
+   apart: they already have different layouts (top bar vs sidebar), two stylesheets and two health
+   pages.
+4. **Products together show what none shows alone.** A partner call received by Tollbooth starts a
+   Fluxx workflow; a scheduled job starts another one at 06:00 and its failure shows on the same
+   health page as the API's error rate. Following a piece of data from the gate to its destination
+   is only possible when the products know about each other.
+
+### 1.5 Who it is for
+
+- **First**: our own projects and the company's projects. Their needs decide the roadmap.
+- **Then**: anyone. Every product is MIT and published on Packagist. So nothing in the suite may
+  assume one company's stack, naming or infrastructure, and public APIs follow semantic versioning
+  from the first release of each package.
+
+### 1.6 Non-goals
+
+- **No forced coupling.** Each product installs and works alone. The shared kit comes in as a
+  dependency, the other products never do.
+- **Not a framework.** The kit only serves the suite's products; it is not a general UI library for
+  host applications.
+- **Not an admin generator.** No EasyAdmin-style CRUD screens for the host's entities.
+- **Not a SaaS.** Everything runs inside the host application, on its database, behind its
+  firewall.
+
+### 1.7 Proving it
+
+kino is the pilot host: the first application to install more than one Switchyard product. The suite
+is worth it if, on kino:
+
+- Fluxx and Tollbooth share one navigation, one look and one health page;
+- installing the second product needs no new layout, assets or security work in the host;
+- at least one flow crosses products and can be followed end to end (for example an API call that
+  starts a workflow run, linked both ways).
+
+## 2. The shared kit
+
+### 2.1 The package
+
+`sevj/switchyard-kit`, a Symfony bundle (`Switchyard\Kit\SwitchyardKitBundle`). It holds what every
+product's back office needs and nothing about any product. Every product requires it through Composer,
+so installing one product alone brings the kit with it and the host has nothing to add.
+
+It starts from Tollbooth's dashboard, the most recent design: its stylesheet, script, fonts, asset
+serving, locale handling and shell are moved into the kit, then generalised.
+
+The kit inherits Tollbooth's delivery rules: server-rendered Twig, **no build step, no CDN, no
+AssetMapper or Encore required in the host**, fonts shipped with the package, English and French.
+
+### 2.2 What the kit contains
+
+**Design tokens.** CSS custom properties for the dark, light and automatic themes: surfaces, lines,
+text levels, accent, the status tones (ok, warning, bad, info, neutral, running, waiting), tints,
+fonts (Inter and JetBrains Mono, woff2 with their OFL licences), spacing. Source of truth today:
+the `:root` blocks of Tollbooth's `dashboard.css`.
+
+**Base stylesheet.** Reset, typography and the building blocks below. Every class carries the `sy-`
+prefix and the whole sheet sits in a `@layer switchyard`, so it neither leaks into the host's pages
+nor fights with its CSS (Tollbooth's current `.btn`, `.panel` and `.nav` would).
+
+**Building blocks** (Twig templates and macros under `@SwitchyardKit/components/`):
+
+| Family | Blocks |
+|---|---|
+| Page | page head (title, subtitle, actions), breadcrumbs, notice and flash messages, empty state |
+| Containers | panel with header, columns, tabs (with URL hash) |
+| Figures | KPI tile (value, unit, delta, sparkline), stat strip, progress / quota bar, sparkline |
+| Lists | data table (grid rows, header, sortable column, row link, highlighted row, group header, footer and pagination), key–value list |
+| Status | status badge and dot with one tone vocabulary; each product maps its own statuses to tones (`running` → running, `partially_failed` → warning…) |
+| Controls | buttons (default, primary, danger, small), segmented control, filter chips, search field, confirm-and-post action button (CSRF token, confirm text) |
+| Forms | field, input, select, textarea, checkbox, field error, form actions |
+| Content | code block, tag, chip, icon macro (one shared icon set) |
+| Live | polling indicator (loading, live, paused, error, offline, last refresh), pause / resume button |
+| Lazy content | tab or panel loaded from a fragment URL, with a no-JS fallback link and its state in the URL |
+| Access | login page, user area in the shell (identity, log out) |
+
+Gaps found by the Fluxx inventory ([fluxx-ui-inventory.md](fluxx-ui-inventory.md), §20): Tollbooth
+has no styled HTML table, no mobile card mode for tables, no numbered pagination, no full
+status-badge palette, no step-type tones, no login or user area, no lazy tabs, no polling indicator
+and no icon macro. The kit adds them; the table above already lists them.
+
+**Shell.** `@SwitchyardKit/shell.html.twig`, the layout every product page extends:
+
+- side menu built from the installed products (section 3), with a product switcher when more than
+  one is installed, the theme switch, product and Symfony versions;
+- top bar with breadcrumbs, search, the product's toolbar block and the kernel environment;
+- blocks for title, breadcrumbs, toolbar, body and page scripts;
+- `Cache-Control: no-store` and `noindex` on every page.
+
+**Script.** One small ES module, no build: theme choice, search focus (`Ctrl+K` / `⌘K`), tabs, copy
+to clipboard, confirmations, and a generic **live refresh**: fetch a fragment URL every N
+milliseconds, swap it in, pause and resume, show live / error / offline. Today Fluxx has five
+copies of that loop (run catalog, run detail, active runs, runtime, workflow detail) and Tollbooth
+one more (request tail).
+
+**Asset serving.** One controller and a registry: the kit and each product register a public
+directory under a name, and `sy_asset('fluxx', 'scripts/run-report.js')` returns a URL versioned by
+content hash, served with long-lived caching. It generalises Tollbooth's `Assets` and replaces
+Fluxx's per-file asset controllers.
+
+**Twig helpers.** Locale-aware number, percent, duration and "time ago" formatting, sparkline data,
+JSON display; today these are Tollbooth's `tb_*` functions.
+
+**Locale.** One setting for every product (`en`, `fr`, or the browser's choice), from Tollbooth's
+locale listener. Kit strings use the `switchyard` translation domain; products keep their own.
+
+### 2.3 What stays in each product
+
+- Screens, controllers, routes and their translations.
+- **Domain blocks**, restyled with the kit's tokens and building blocks:
+  - Fluxx: step graph, run timeline (loops and batches), run report and its rebuild, step payloads
+    and manual retry, runtime monitor, statistics charts;
+  - Tollbooth: resource map, request pipeline and timing, model diagram, request tail, key issuing.
+- Product scripts for those blocks (they use the kit's script for everything generic).
+- Security rules, until section 5 decides otherwise.
+
+**Promotion rule.** A block moves into the kit when a second product needs it, or when it belongs to
+the shell. Charts are the first candidate: Fluxx's statistics chart and Tollbooth's traffic chart
+do the same job.
+
+### 2.4 Constraints
+
+- **Version floor**: the kit supports the lowest PHP and Symfony versions of the products (today
+  Fluxx: PHP 8.3, Symfony 7.3; Tollbooth: PHP 8.4, Symfony 7.4). Section 4 fixes the policy.
+- **Accessible in both themes**: text contrast AA, keyboard navigation, real buttons and links,
+  `prefers-color-scheme` respected in automatic mode.
+- **Visual stability**: a minor release of the kit must not change a product's screens unexpectedly.
+  The kit's CI renders reference pages of each product and compares screenshots.
+- **No product knowledge**: the kit never imports a product class; products depend on the kit, never
+  the reverse.
+
+### 2.5 Themes
+
+No free customisation: a host cannot set its own colours, fonts or logo. Instead the kit ships a
+**small set of built-in themes**:
+
+- a theme is a named set of token values, each with a dark and a light variant (the automatic mode
+  follows the system between the two);
+- the user picks a theme and a mode in the side menu; the choice is kept in the browser and applies
+  to every product;
+- the host can set the default theme in configuration (`switchyard.theme`), nothing more;
+- every theme passes the same checks: AA contrast in both variants, status tones that stay
+  distinguishable from the accent and from each other, the same reference screenshots in CI;
+- status meanings never change between themes: ok stays green-ish, bad red-ish, waiting violet-ish;
+  a theme changes surfaces, lines, text and accent, and only adjusts status tones for contrast.
+
+The default theme is today's Tollbooth palette (warm graphite, amber accent). The rest of the list
+is open (2.7).
+
+### 2.6 Decisions
+
+- Building blocks are **plain Twig** templates and macros, no Symfony UX Twig Components: no new
+  dependency for hosts.
+- **One kit package** until a real need to split appears.
+- **No host customisation**, a few built-in themes instead (2.5).
+
+### 2.7 Open questions
+
+- Which themes besides the default, and how many (three or four at most, so each one stays
+  checked)?
+- Does the automatic dark/light mode stay the default, or does the host's default theme also fix the
+  mode?
+
+## 3. Extension points
+
+The kit never knows which products exist. Each product declares what it brings through tagged
+services (autoconfigured from interfaces), and the kit assembles them. With one product installed,
+the result is that product's own back office; with several, one back office.
+
+Two homes for interfaces, with one rule:
+
+- **in the kit** (`Switchyard\Kit\…`): what a product implements to appear in the shared back office
+  (product, navigation, search, health);
+- **in `sevj/switchyard-contracts`**: what lets two products work together (links between objects,
+  correlation, schedulable targets). Interfaces and value objects only, no dependency, no service. A
+  product can implement or call a contract without the other product being installed.
+
+### 3.1 Product
+
+`ProductInterface`, one per product: id (`fluxx`), name, version, mark (the small logo), base path,
+home route, translation domain. The kit uses it for the product switcher, the side menu footer
+(versions), page titles and asset registration.
+
+### 3.2 Navigation
+
+`NavigationProviderInterface` returns the product's menu sections and items: label, route, icon (from
+the kit's icon set), visibility (role, enabled module), and an optional counter with a tone
+(Tollbooth's breaking changes in red, Fluxx's active runs in the accent colour).
+
+- A screen whose module is off disappears from the menu, as in Tollbooth today.
+- **Counters are lazy and cheap.** The shell runs on every page: counters are computed once per
+  request, cached for a few seconds, and each provider has a query budget (target: the whole shell
+  adds at most a handful of queries).
+- **Several products**: the product switcher at the top of the menu chooses the product whose
+  sections are listed; suite-wide entries (search, health) stay at the bottom whatever the product.
+
+### 3.3 Search
+
+`SearchProviderInterface::search(query, limit)` returns results: type, label, secondary line, status
+tone, URL.
+
+- `Ctrl+K` / `⌘K` opens one search across every installed product, served as JSON by a kit route.
+  Each provider gets a limit and a time budget; a slow provider is dropped from the answer, not
+  waited for.
+- Fluxx: workflows by name or code, runs by id. Tollbooth: endpoints, consumers, models, keys by
+  prefix. Scheduler: jobs.
+- The current in-page filter of Tollbooth's lists stays: typing in a list page still filters its rows.
+
+### 3.4 Health
+
+`HealthCheckProviderInterface` returns checks: id, label, status (ok, info, warning, critical),
+detail, optional link to the screen that explains it.
+
+- One **suite health page** gathers every product's checks, grouped by product, worst first.
+- One **machine-readable endpoint** for monitoring: JSON, HTTP 503 when a check is critical
+  (Tollbooth's health endpoint already works this way and becomes the model).
+- The side menu footer shows one state for the whole suite (today Tollbooth shows its collector
+  state, Fluxx its workers).
+- Each product keeps its health checks; its own health screen becomes the suite page filtered on it.
+- Fluxx Observer, which already gathers the health and runs of several applications, should read
+  this same report so it covers every Switchyard product, not only Fluxx. To be detailed with
+  Fluxx Observer's own design.
+
+### 3.5 Links between products
+
+The value of the suite (1.4, point 4) depends on following an object from one product to another.
+
+- **Object references** (contracts): an object is named by a product, a type and an id
+  (`tollbooth:request:01JD…`, `fluxx:run:01JD…`). Each product registers a resolver that turns its
+  references into a URL and a short label. Another product can then show a link without knowing
+  routes, and shows nothing when the target product is not installed.
+- **Correlation** (contracts): a product that starts work in another one passes along a reference to
+  what caused it. Fluxx already records a `trigger` string on each run (`manual`, `cli`, `ui`…); it
+  gains an optional cause reference, shown on the run page as "started by" with its link, and the
+  cause's page lists what it started.
+- **Schedulable targets** (contracts): the scheduler lists what can be scheduled through providers.
+  Fluxx exposes each workflow as a target; the scheduler starts it with the trigger `scheduler` and
+  the job execution as cause. Fluxx's runs then link back to the job, and the job's history links to
+  the runs.
+
+First cross-product flows to build, in this order: scheduler → Fluxx (first case, it comes with the
+scheduler), then Tollbooth → Fluxx (an API call that starts a workflow).
+
+### 3.6 Open questions
+
+- Several products: is a product switcher enough, or should the menu list every product's sections
+  at once while there are only two or three?
+- Should the suite have a home page (overview of every product: KPIs, health, active work), or does
+  the menu open the last product used?
+- Search permissions: each provider filters its own results by role, or the kit filters on the
+  result URLs' access rules?
+
+## 4. Conventions
+
+### 4.1 Where the products stand today
+
+| | Fluxx | Tollbooth | Suite rule |
+|---|---|---|---|
+| Composer name | `sevj/fluxx` | `tollbooth/tollbooth-bundle` | `sevj/<product>` |
+| Licence | `proprietary` in composer.json | MIT | MIT everywhere |
+| PHP namespace | `Fluxx\` | `Tollbooth\` | `<Product>\` (unchanged) |
+| Config root | `fluxx:` | `tollbooth:` | `<product>:`, suite settings under `switchyard:` |
+| Back office path | `/fluxx` | `/_tollbooth` | `/<product>` by default, configurable, under one optional suite prefix |
+| Route names | `fluxx_*` | `tollbooth_*`, `tollbooth_dashboard_*` | `<product>_*` |
+| Twig namespace | `@Fluxx` | `@TollboothDashboard` | `@<Product>`, kit `@SwitchyardKit` |
+| Translation domain | `fluxx` (en, fr) | `tollbooth` (en, fr) | `<product>`, kit `switchyard`; en and fr required |
+| Database tables | `fluxx_*` | `tollbooth_*` | `<product>_*` |
+| PHP / Symfony | ^8.3 / ^7.3 or ^8.0 | >=8.4 / ^7.4 or ^8.0 | one shared floor (4.3) |
+| Quality tools | PHPUnit only | PHPUnit, PHPStan, PHP-CS-Fixer, Deptrac | Tollbooth's set and config everywhere |
+| CI | none in the repository | none in the repository | one shared workflow (section 6) |
+
+Two of these are fixes, not just conventions (decided): Fluxx's `proprietary` licence is a leftover
+and becomes MIT (1.5), and Tollbooth's Composer name moves to the `sevj` vendor (`sevj/tollbooth`,
+matching its repository `github.com/sevj/tollbooth`). Neither package is on Packagist yet, so only
+the hosts' `require` lines change.
+
+### 4.2 Naming rules
+
+- Product ids are one lower-case word (`fluxx`, `tollbooth`), used in every prefix above.
+- Everything a product puts in the host is prefixed by its id: services, parameters, routes, tables,
+  Messenger transports, cache pools, console commands (`fluxx:…`), log channels.
+- The kit and the contracts use `switchyard` / `sy-` and nothing else.
+- Code, comments, docs and commit messages are in English; every UI string goes through translations
+  in English and French.
+
+### 4.3 Supported versions
+
+- **One floor for the whole suite**, raised together: **PHP 8.3** (some Fluxx hosts run it) and
+  **Symfony 7.4 LTS**, plus Symfony 8.
+  - The kit and the contracts must support that floor, since every product requires them.
+  - Fluxx keeps PHP 8.3 and moves from Symfony 7.3 to 7.4 LTS.
+  - Tollbooth moves from PHP 8.4 down to 8.3. A quick search found no 8.4-only syntax in its code
+    (property hooks, asymmetric visibility, `new` without parentheses, `array_find`…); its tests
+    must pass on PHP 8.3 to confirm.
+- The floor rises only with a minor release of every product at once, announced in the changelogs.
+
+### 4.4 Behaviour every product follows
+
+- **Off by default where it costs**: a module that needs tables, workers or a firewall does nothing
+  until configured, and says what is missing (Tollbooth turns screens off; Fluxx's health page
+  lists what is wrong).
+- **Upgrades documented**: SQL for every schema change (PostgreSQL first, MySQL and SQLite through
+  Doctrine), in the changelog and the README upgrade section, as Fluxx does today.
+- **Changelog** in the Keep a Changelog format, one per product.
+- **No host assumptions**: no company name, URL or infrastructure in code, docs or defaults.
+
+## 5. Security and users
+
+### 5.1 Today
+
+- **Fluxx** ships optional user management, on by default (`fluxx.security.enabled: true`): a
+  `Fluxx\Entity\User` entity (`fluxx_user` table), a user provider, a password hasher, a login form,
+  user screens, and the hierarchy `ROLE_ADMIN → ROLE_FLUXX_USER`. The host declares the firewall and
+  the access rules. Admin actions (relaunch, cancel, users) check the generic `ROLE_ADMIN`.
+- **Tollbooth** protects nothing: the host's firewall must cover `/_tollbooth`, and a health finding
+  warns when it does not. Its forms are signed (HMAC of action and subject with `kernel.secret`,
+  tied to the session when there is one, plus `Sec-Fetch-Site` and `Origin` checks).
+
+### 5.2 Decision: optional user management in the kit
+
+Fluxx's user management moves into the kit and becomes the suite's: **one login and one user screen
+for every installed product**.
+
+- `switchyard.security.enabled` turns it on. When it is off, the host's own provider and firewall
+  are used and the suite only checks permissions (5.4).
+- The firewall stays the host's, as today in Fluxx: the kit registers the provider, the hasher, the
+  login and logout routes and the user screens, never a firewall or access rules. The docs give a
+  ready-to-copy `security.yaml` covering every product's path.
+- One login page for the suite; after login the user lands on the page they asked for.
+- The shell shows the user area (identity, log out) in both modes.
+- The "back office outside any firewall" health finding moves from Tollbooth to the kit and checks
+  every product's path.
+
+### 5.3 Moving Fluxx's users without breaking hosts
+
+- The kit's user table is `switchyard_user`. An upgrade script copies `fluxx_user` into it,
+  password hashes included, so nobody has to reset a password.
+- Fluxx's next minor release keeps `fluxx.security.enabled` working: when it is on (the current
+  default), Fluxx turns `switchyard.security.enabled` on and logs a deprecation asking to set the
+  suite key instead. The Fluxx key is removed in the next major.
+- Fluxx's login and user routes redirect to the kit's for one minor release.
+- The kit's own default is **off** (4.4: nothing that needs a table runs until asked); hosts get it
+  on only through Fluxx's compatibility path or their own configuration.
+
+### 5.4 Permissions
+
+Products stop checking generic roles. Each action checks a **permission** (`fluxx.run.relaunch`,
+`fluxx.user.manage`, `tollbooth.key.revoke`…) through a voter, and the voter grants permissions from
+roles:
+
+| Role | Grants |
+|---|---|
+| `ROLE_<PRODUCT>_VIEWER` | read every screen of the product |
+| `ROLE_<PRODUCT>_OPERATOR` | viewer + operational actions (relaunch, cancel, retry, release a lock; issue, rotate, revoke a key) |
+| `ROLE_<PRODUCT>_ADMIN` | operator + configuration of the product |
+| `ROLE_SWITCHYARD_ADMIN` | admin of every product + users |
+
+- The user screen assigns these roles product by product.
+- In host-managed mode the host maps its own roles onto these (role hierarchy), as the docs show.
+- **Compatibility**: Fluxx's `ROLE_ADMIN` keeps granting Fluxx admin until the next major, behind a
+  setting that is on by default and logs a deprecation. After that, an application admin is not a
+  Fluxx admin unless the host says so.
+- **Tollbooth**: its screens and actions get the same checks, but only once the host opts in (a
+  setting, or the suite's user management being on). Without it, Tollbooth behaves as today, so no
+  host loses access to its dashboard on upgrade.
+
+### 5.5 Forms
+
+One protection for every product's forms: **Tollbooth's signed forms move into the kit** and Fluxx
+uses them instead of Symfony CSRF tokens. They need no extra component and no session, and they add
+the `Sec-Fetch-Site` and `Origin` checks. The kit's confirm-and-post button (2.2) carries the token.
+
+### 5.6 Open questions
+
+- Should the user screen also allow API-style access for the suite (personal tokens for scripts),
+  or is that out of scope for now? Proposal: out of scope.
+- Password reset by e-mail: the kit has the mailer only if the host does. Proposal: an admin sets a
+  new password, as in Fluxx today; reset by e-mail later.
+
+## 6. Repositories, releases and CI
+
+### 6.1 Today
+
+- `github.com/sevj/fluxx` (58 tags, v1.23.3) and `github.com/sevj/tollbooth` (34 tags, v0.25.1).
+- Neither is on Packagist: hosts install them from the Git repositories.
+- Neither has CI. Fluxx is tested by hand in throwaway containers; Tollbooth has a Docker Compose
+  setup (PHP, PostgreSQL) and a demo application.
+
+### 6.2 Repositories
+
+One repository per package, as today:
+
+| Repository | Content |
+|---|---|
+| `sevj/switchyard` | this design, the suite docs, the demo host (6.5), the shared CI workflow (6.4) |
+| `sevj/switchyard-kit` | the kit bundle |
+| `sevj/switchyard-contracts` | the contracts |
+| `sevj/fluxx`, `sevj/tollbooth`, the scheduler | the products |
+
+A monorepo split into read-only repositories (the Symfony model) is the fallback if changes across
+the kit and the products become frequent and painful. Not before.
+
+### 6.3 Versions and compatibility
+
+- **Semantic versioning per package**, independent numbers: Fluxx stays 1.x, Tollbooth 0.x until it
+  declares its API stable.
+- **Kit**: 0.x while Tollbooth and Fluxx move onto it, 1.0 once both run on it in production.
+  Products require a caret range (`^1.2`). A kit breaking change is a kit major, released only with a
+  minor or major of every product that adapts to it.
+- **Contracts**: 1.0 as soon as the first cross-product flow ships, then additive changes only.
+- **Compatibility table** in the suite docs: each product version, the kit and contracts ranges it
+  needs, its PHP and Symfony range.
+- **Packagist**: every package is published there once it is MIT and its first suite release is
+  out (Fluxx after the licence change, Tollbooth after the rename). Until then, Git repositories.
+
+### 6.4 CI
+
+GitHub Actions. The `sevj/switchyard` repository holds one reusable workflow that every package
+calls, so the checks are the same everywhere:
+
+- PHP 8.3 to the latest PHP, Symfony 7.4 and 8.x, lowest and highest dependencies;
+- PHPUnit, PHPStan, PHP-CS-Fixer, Deptrac (4.1);
+- integration services when a package needs them: PostgreSQL (and MySQL, SQLite where supported),
+  Redis for Fluxx;
+- Twig lint, and an en/fr translation parity check (every key in both languages);
+- **downstream check in the kit**: before a kit release, the Fluxx and Tollbooth test suites run
+  against the kit's branch;
+- **screenshots in the kit** (2.4): the demo host renders reference pages of every product in every
+  theme, compared with the accepted images.
+
+If the repositories stay private, Actions minutes are billed: the matrix is trimmed (lowest and
+highest only) on pull requests and complete on the main branch and on tags.
+
+### 6.5 Demo host
+
+A Symfony application in `sevj/switchyard` that installs every product, with Docker Compose (PHP,
+PostgreSQL, Redis, Messenger workers, the scheduler) and demo data: workflows that run, an API with
+consumers and traffic, scheduled jobs. It replaces the throwaway host rebuilt by hand for each Fluxx
+check and Tollbooth's separate demo. It is used for:
+
+- the manual check before every release (6.6);
+- the kit's screenshots;
+- showing the suite to someone in five minutes.
+
+### 6.6 Releasing a package
+
+1. Changelog entry and, for a schema change, the upgrade SQL and README section (4.4).
+2. CI green on the tag's commit.
+3. **Run it for real** on the demo host, with workers, and open every page the release touches,
+   while work is in progress (an active run, live traffic): HTTP 200, nothing in the logs. A green
+   test suite is not this check.
+4. The release note says what was checked by hand and what is only covered by tests.
+5. Tag, push, update the compatibility table when ranges change.
+
+### 6.7 Open questions
+
+- When does Tollbooth go 1.0: with its move onto the kit, or later?
+- Do the repositories become public when the packages go on Packagist, or stay private with
+  Packagist pointing at public mirrors?
+
+## 7. Migration plan
+
+Order: prerequisites, the kit extracted from Tollbooth with no visual change, the kit completed for
+Fluxx, Fluxx screen by screen, the suite features, the pilot on kino, then the scheduler. Each phase
+ends with something that runs in production.
+
+### 7.1 Rules for the Fluxx redesign
+
+Decided with the user:
+  - **No feature is lost.** Every page, action, filter, live refresh and piece of information of
+    today's UI is still there after the redesign. A feature inventory of the current UI is the
+    checklist for each migrated screen.
+  - **Fluxx keeps its own blocks.** The step graph, the run timeline, the run report, payload and
+    retry screens, runtime and statistics stay Fluxx components. They are restyled with the kit's
+    tokens and building blocks, not replaced by Tollbooth's screens.
+  - **The goal is a shared look, not identical screens.** Fluxx looks like it belongs with
+    Tollbooth; its pages keep the shape its features need.
+  - The Fluxx × Tollbooth mockup (claude.ai artifact) is a direction for the look only, not a
+    specification: it leaves out features (relaunch modes, report rebuild, step payloads, users,
+    configuration) that must stay.
+  - The checklist is [fluxx-ui-inventory.md](fluxx-ui-inventory.md) (Fluxx 1.23.3: 14 pages,
+    4 fragment or JSON endpoints, 11 POST actions, 5 live pages).
+  - Riskiest screens, to migrate last and with the most care: Runtime (built entirely in JavaScript
+    from a JSON snapshot), then workflow detail (tabs loaded over AJAX), then run detail (live
+    refresh that stops when the run ends, keeps the scroll and never swaps during a text
+    selection).
+  - Behaviour kept as it is unless decided otherwise: relaunch rules per screen (a full run only
+    when failed, partially failed or cancelled; a step or a loop batch also when completed).
+  - To decide: confirmations are uneven today (cancel asks, full relaunch does not, step relaunch
+    uses a checkbox). Moving to the kit's confirm button is the moment to make them consistent.
+
+### 7.2 Phase 0: prerequisites
+
+Small, independent changes, each released on its own:
+
+- Fluxx: licence MIT; Symfony floor 7.4; PHPStan, PHP-CS-Fixer and Deptrac added (with a baseline
+  for what exists).
+- Tollbooth: Composer name `sevj/tollbooth`; PHP floor 8.3, proven by its tests on PHP 8.3.
+- `sevj/switchyard`: the shared CI workflow, called by Fluxx and Tollbooth.
+- Demo host, first version: today's Fluxx and Tollbooth installed side by side, with workers and
+  demo data. It is the reference for the screenshots of the next phases.
+
+Done when both products are green in CI and run on the demo host.
+
+### 7.3 Phase 1: kit 0.1, extracted from Tollbooth
+
+- Move into `sevj/switchyard-kit`: tokens and stylesheet (prefixed `sy-`, in `@layer switchyard`),
+  fonts, the script, asset serving, Twig helpers, locale, signed forms, the shell, the product and
+  navigation providers.
+- Tollbooth's next minor uses the kit for all of its dashboard.
+- **No visual change**: screenshots of every Tollbooth screen, both themes, before and after, on the
+  demo host, must match.
+
+Done when Tollbooth on the kit is released and its screenshots are unchanged.
+
+### 7.4 Phase 2: kit 0.2, ready for Fluxx
+
+- **Look first**: the mockup gains the screens it lacks (workflow detail with its step graph,
+  statistics, step run detail, runtime, users, login) and is validated before code.
+- Building blocks from the inventory's gaps (2.2): HTML table with mobile cards, numbered
+  pagination, full status palette, step-type tones, lazy panels, polling indicator, icons, login
+  page and user area.
+- Security (section 5): users moved from Fluxx, permissions voter, compatibility paths.
+
+Done when the kit's blocks are covered by its own reference page and screenshots.
+
+### 7.5 Phase 3: Fluxx on the kit, screen by screen
+
+Work on one branch, released as **one Fluxx minor** at the end, so production never shows a mix of
+old and new screens. Pre-releases (`1.x.0-beta.N`) let kino follow along.
+
+Order, from the least to the most risky:
+
+1. shell, navigation, login, user area;
+2. workflows list, runs catalog, active runs;
+3. statistics, users and user form, configuration;
+4. system health (becomes the suite health page filtered on Fluxx);
+5. step run detail, run detail;
+6. workflow detail (tabs);
+7. runtime.
+
+For each screen: every item of its inventory section checked, before and after screenshots, live
+behaviour checked with work in progress, both languages, both themes. The old stylesheet and
+scripts are deleted only when no screen uses them.
+
+Done when Fluxx's release passes the release check (6.6) on every page.
+
+### 7.6 Phase 4: suite features
+
+- Suite health page and its JSON endpoint, product switcher, `⌘K` search across products.
+- Kit 1.0.
+
+Done when the demo host shows one back office for both products.
+
+### 7.7 Phase 5: pilot on kino
+
+- kino installs both products on the kit (coordinated with whoever maintains kino's integration).
+- Success criteria from 1.7: one navigation, look and health page; the second product needed no
+  layout, asset or security work in kino; one cross-product flow followed end to end.
+
+### 7.8 Phase 6: the scheduler
+
+- Built on the kit from its first line, no migration needed.
+- First cross-product flow: scheduler → Fluxx (3.5), with contracts 1.0.
+- Then Tollbooth → Fluxx.
+- Packagist publication of every package (6.3).
+
+### 7.9 Risks
+
+- **Fluxx is in production**: the one-branch, one-release approach and the compatibility paths
+  (5.3, 5.4) keep hosts working; the betas give kino time to report problems.
+- **Tollbooth drifting while the kit is extracted**: phase 1 is short and blocks other Tollbooth UI
+  work until it ships.
+- **Runtime and workflow detail** carry the most behaviour in JavaScript: they come last, when the
+  kit's live and lazy blocks are proven on simpler screens.
+- **Scope creep**: no new feature in phases 1 and 3. Ideas found along the way go in a list for
+  after.
