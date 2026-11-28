@@ -401,12 +401,17 @@ Decided with the user on 2026-11-29:
   stores HTTP calls in it already, so V2 adds channels without a migration of the log; the Calls
   screen becomes **Sends**, filtered by channel.
 
-Still open:
+- **Tags on a send**: the host can tag what it sends (a customer id, an order number) through a small
+  context API, around a block of code (`$signalbox->tagged(['order' => '10482'], fn () => …)`) or on
+  one request (an HttpClient option `signalbox_tags`). Tags are stored with the send, searchable in
+  the Sends screen and in the suite search (Ctrl K: "order 10482" finds its calls, mails and files).
+  Keys are free, values are short strings; a configurable list of keys can be masked like secrets.
+- **Recipients masked for viewers: configurable**, per partner and globally
+  (`messages.mask_recipients: viewers | nobody | everyone`, default `viewers`): viewers see
+  `j.d•••@exemple.fr`, operators see the full address. Bodies, when kept, follow the same rule.
+  Retention of message bodies stays 7 days by default, configurable.
 
-- **Context of a call**: besides Fluxx runs, should the host be able to tag calls (a customer id, an
-  order) for filtering, through a context API?
-- **Message retention**: 7 days of bodies when enabled, and should recipients be masked for viewers
-  by default?
+Nothing is left open; new questions go here.
 
 ## 14. First steps
 
