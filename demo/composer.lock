@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cf17cd1af08fe19d57294b3b1f3c614b",
+    "content-hash": "7ed30ee98016c67afa3f92577682f701",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -1501,16 +1501,16 @@
         },
         {
             "name": "sevj/fluxx",
-            "version": "v2.0.0",
+            "version": "v2.1.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "6dfb873a8d7f982bbc9533ca2e0c4d0aeaa2450d"
+                "reference": "493a10d41db2157803c52fc16489376be2714024"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/6dfb873a8d7f982bbc9533ca2e0c4d0aeaa2450d",
-                "reference": "6dfb873a8d7f982bbc9533ca2e0c4d0aeaa2450d",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/493a10d41db2157803c52fc16489376be2714024",
+                "reference": "493a10d41db2157803c52fc16489376be2714024",
                 "shasum": ""
             },
             "require": {
@@ -1519,7 +1519,7 @@
                 "doctrine/persistence": "^4.0",
                 "ext-redis": "*",
                 "php": "^8.4",
-                "sevj/switchyard-kit": "^0.3",
+                "sevj/switchyard-kit": "^0.3.3",
                 "sevj/switchyard-ui": "^0.1.4",
                 "symfony/config": "^7.4 || ^8.0",
                 "symfony/console": "^7.4 || ^8.0",
@@ -1599,20 +1599,20 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-28T17:39:54+00:00"
+            "time": "2026-11-28T18:11:51+00:00"
         },
         {
             "name": "sevj/headway",
-            "version": "v0.3.0",
+            "version": "v0.4.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/headway.git",
-                "reference": "1022004a6d82f955593f24ebfeea1d9a657b6490"
+                "reference": "4ff5b9d5a8566f910100d80df31bdec085108c38"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/headway/zipball/1022004a6d82f955593f24ebfeea1d9a657b6490",
-                "reference": "1022004a6d82f955593f24ebfeea1d9a657b6490",
+                "url": "https://api.github.com/repos/sevj/headway/zipball/4ff5b9d5a8566f910100d80df31bdec085108c38",
+                "reference": "4ff5b9d5a8566f910100d80df31bdec085108c38",
                 "shasum": ""
             },
             "require": {
@@ -1696,7 +1696,7 @@
                 "scheduler",
                 "symfony"
             ],
-            "time": "2026-11-28T17:49:50+00:00"
+            "time": "2026-11-28T18:03:46+00:00"
         },
         {
             "name": "sevj/switchyard-contracts",
@@ -1768,16 +1768,16 @@
         },
         {
             "name": "sevj/switchyard-kit",
-            "version": "v0.3.1",
+            "version": "v0.3.3",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "9e352e936132135140d64f7ace8df35a5c760365"
+                "reference": "b2172b62def02e3ad40517090ee9aeefc04ba63d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/9e352e936132135140d64f7ace8df35a5c760365",
-                "reference": "9e352e936132135140d64f7ace8df35a5c760365",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/b2172b62def02e3ad40517090ee9aeefc04ba63d",
+                "reference": "b2172b62def02e3ad40517090ee9aeefc04ba63d",
                 "shasum": ""
             },
             "require": {
@@ -1848,7 +1848,7 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-11-28T17:50:02+00:00"
+            "time": "2026-11-28T18:09:18+00:00"
         },
         {
             "name": "sevj/switchyard-ui",

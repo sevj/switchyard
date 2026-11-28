@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Switchyard\Demo\Command;
 
 use Doctrine\DBAL\Connection;
-use Fluxx\User\UserManager;
 use Switchyard\Demo\Store;
 use Switchyard\Kit\User\AccessLevel;
 use Switchyard\Kit\User\UserManager as SuiteUsers;
@@ -30,7 +29,6 @@ final readonly class SetupCommand
         private Connection $db,
         private Store $store,
         private DoctrineCallStorage $monitoring,
-        private UserManager $users,
         private UserStore $suiteStore,
         private SuiteUsers $suiteUsers,
     ) {
@@ -51,14 +49,7 @@ final readonly class SetupCommand
             $io->writeln(\sprintf('Catalog filled with %d products.', $products));
         }
 
-        foreach ([[self::ADMIN_EMAIL, ['ROLE_ADMIN'], 'Demo admin'], [self::VIEWER_EMAIL, ['ROLE_FLUXX_USER'], 'Demo viewer']] as [$email, $roles, $name]) {
-            if (0 === (int) $this->db->fetchOne('SELECT COUNT(*) FROM fluxx_user WHERE email = ?', [$email])) {
-                $this->users->create($email, self::ADMIN_PASSWORD, ['ROLE_USER', ...$roles], $name);
-                $io->writeln(\sprintf('User %s created.', $email));
-            }
-        }
-
-        // The suite's users log in everywhere; Fluxx keeps its own until its compatibility minor.
+        // The suite's users log in everywhere (Fluxx 2.1 hands its users over to switchyard-kit).
         if ([] !== $this->suiteStore->setup()) {
             $io->writeln('Suite user table created.');
         }

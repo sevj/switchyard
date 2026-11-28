@@ -102,10 +102,14 @@ if [ "$health" != 200 ] && [ "$health" != 503 ]; then FAILED=$((FAILED + 1)); fi
 echo "$health /switchyard/health.json (token, expected 200 or 503)"
 
 # Fluxx's admin screens: a suite admin gets them (FLUXX_ADMIN).
-for path in /switchyard/fluxx/runtime /switchyard/fluxx/runtime/snapshot /switchyard/fluxx/health /switchyard/fluxx/users /switchyard/fluxx/users/new \
+for path in /switchyard/fluxx/runtime /switchyard/fluxx/runtime/snapshot /switchyard/fluxx/health \
     "/switchyard/fluxx/configuration?tab=runtime" "/switchyard/fluxx/configuration?tab=daily_recap"; do
     check "$path"
 done
+
+# Fluxx 2.1 hands its users over to the suite: its old user screens redirect to the suite's.
+redirect /switchyard/fluxx/users /switchyard/users
+redirect /switchyard/fluxx/users/new /switchyard/users
 
 # The key and plan actions, on the pages that carry them. The stored key comes from install.sh.
 KEY=$(psql "SELECT id FROM tollbooth_api_key WHERE name = 'reporting-tool'")
@@ -123,7 +127,7 @@ login viewer@demo.test
 expect 200 /switchyard/fluxx/workflows
 expect 200 /switchyard/fluxx/runs
 expect 403 /switchyard/fluxx/runtime
-expect 403 /switchyard/fluxx/users
+redirect /switchyard/fluxx/users /switchyard/users
 expect 403 /switchyard/users
 expect 200 /switchyard/account
 # A Headway viewer reads every screen, without creating jobs.

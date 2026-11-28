@@ -43,7 +43,7 @@ docker compose down -v                      # stop and delete everything (databa
 | `init` | Installs the dependencies when `composer.json` or `composer.lock` changed, then runs `demo:setup` (creates what is missing), then exits. Every other service waits for it |
 | `web` | PHP's built-in server on port 8090 (4 workers) |
 | `worker1`, `worker2` | Fluxx's Messenger workers, each with its own consumer name in the Redis stream |
-| `launcher` | `demo:launch`: starts the workflows on a timetable (Headway's job once it exists) and restocks the catalog every 5 minutes |
+| `launcher` | `demo:launch`: flips the failing export and restocks the catalog every 5 minutes (Headway starts the workflows) |
 | `traffic` | `demo:traffic`: about one API call per second from the demo consumers |
 | `postgres`, `redis` | PostgreSQL 17 (database `switchyard`) and Redis 7 (Fluxx's transport, locks) |
 
@@ -106,15 +106,14 @@ screen, and prints the ones that do not answer 200.
   `vendor/` and the cache live in Docker volumes: going through the Windows bind mount is slow, and
   Symfony's glob service discovery can skip classes there. For the same reason the demo lists its
   services one by one in `src/DemoKernel.php`.
-- **Versions.** Fluxx comes from its unreleased branch `feature/kit-shell` (drawn in the kit shell under `/switchyard/fluxx`, it declares itself
-  as a suite product, so Tollbooth's pages show the suite bar). Tollbooth comes from its unreleased branch
-  `feature/suite-urls`: its dashboard, under `/switchyard/tollbooth` (suite.md 4.5), is drawn in the shell of sevj/switchyard-kit (branch
-  `feature/shell`) with sevj/switchyard-ui 0.1, whose bundles the demo kernel registers before
-  Tollbooth's. `composer.json` allows Symfony 7.4 and 8; `composer.lock` pins what
-  was tested.
-  Run `composer update` in the `php` service (with the SSH mount, as `init` does) to take new
-  releases of Fluxx or Tollbooth.
-- **One login.** Fluxx's user management serves both back offices (one firewall for `/switchyard`, `/fluxx` and
-  `/switchyard`, plus `/_tollbooth` for the old URLs), as the suite plans for the shared kit (suite.md, section 5). Tollbooth requires
-  `ROLE_ADMIN`.
-- **Headway, Signalbox and Flagman** are not built yet. The `launcher` service stands in for Headway.
+- **Versions.** Every Switchyard package comes from a release: Fluxx ^2.1, Tollbooth ^0.27, Headway ^0.4,
+  switchyard-kit ^0.3.3, switchyard-ui ^0.1.8 and switchyard-contracts ^0.1. `composer.json` allows
+  Symfony 7.4 and 8; `composer.lock` pins what was tested. Run `composer update "sevj/*"` in the `php`
+  service (with the SSH mount, as `init` does) to take new releases.
+- **One login.** The suite's users (switchyard-kit) sign in once for every product, through one firewall
+  for `/switchyard` (plus `/fluxx` and `/_tollbooth` for the old URLs, which redirect). Each user is a viewer
+  or an operator per product, or a suite admin (suite.md, section 5); the users and My account are under
+  `/switchyard/users` and `/switchyard/account`.
+- **Headway** schedules the workflows (`install.sh` declares the three jobs) and Fluxx's maintenance tasks;
+  the `launcher` service only keeps the failing export flipping and restocks the catalog. Signalbox and
+  Flagman are not built yet.
