@@ -20,7 +20,13 @@ fi
 php bin/console cache:clear --no-warmup -q
 php bin/console tollbooth:api-key:setup -q
 php bin/console tollbooth:plan:setup -q
+php bin/console headway:setup -q
 php bin/console demo:setup
+
+# Headway starts the demo workflows, as a host would schedule them ("create or change": safe to rerun).
+php bin/console headway:schedule catalog_sync_2min fluxx.workflow.catalog_sync "2 minutes" -q
+php bin/console headway:schedule contacts_export_4min fluxx.workflow.failing_pages "4 minutes" -q
+php bin/console headway:schedule media_import_7min fluxx.workflow.snowball "7 minutes" -q
 
 # One key stored in the database, so the dashboard's rotate and revoke actions have something to act on.
 if php bin/console dbal:run-sql "SELECT 1 FROM tollbooth_api_key WHERE name = 'reporting-tool'" | grep -q 'empty result set'; then

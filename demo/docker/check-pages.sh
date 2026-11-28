@@ -41,6 +41,14 @@ for workflow in $(psql "SELECT DISTINCT workflow_name FROM fluxx_workflow_run OR
     done
 done
 
+# Headway: its screens, and one page per job.
+for path in /switchyard/headway/jobs /switchyard/headway/today /switchyard/headway/executions /switchyard/headway/health /switchyard/headway/jobs/new; do
+    check "$path"
+done
+for job in $(docker compose exec -T web php bin/console headway:list 2>/dev/null | grep -o "screen:[a-z0-9_]*"); do
+    check "/switchyard/headway/jobs/$job"
+done
+
 for group in catalog partner; do
     for screen in map endpoints requests consumers changes health configuration; do
         check "/switchyard/tollbooth/$group/$screen"
@@ -118,6 +126,10 @@ expect 403 /switchyard/fluxx/runtime
 expect 403 /switchyard/fluxx/users
 expect 403 /switchyard/users
 expect 200 /switchyard/account
+# A Headway viewer reads every screen, without creating jobs.
+expect 200 /switchyard/headway/jobs
+expect 200 /switchyard/headway/today
+expect 403 /switchyard/headway/jobs/new
 expect 200 /switchyard
 expect 200 /switchyard/health
 # A Tollbooth viewer reads every screen, without the key and plan actions.
@@ -137,8 +149,8 @@ if [ -n "$buttons" ]; then FAILED=$((FAILED + 1)); fi
 echo "key and plan buttons for the viewer: ${buttons:-none} (expected none)"
 # The launcher's links only, not the user menu's.
 links=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard/fluxx/workflows" | grep -o '<a href="[^"]*" role="menuitem"' | grep -Ev '/switchyard/(account|logout)"' | sed 's/<a href="\([^"]*\)".*/\1/' | tr '\n' ' ')
-if [ "$links" != "/switchyard/fluxx /switchyard/tollbooth " ]; then FAILED=$((FAILED + 1)); fi
-echo "launcher for the viewer: $links(expected /switchyard/fluxx /switchyard/tollbooth)"
+if [ "$links" != "/switchyard/fluxx /switchyard/tollbooth /switchyard/headway " ]; then FAILED=$((FAILED + 1)); fi
+echo "launcher for the viewer: $links(expected /switchyard/fluxx /switchyard/tollbooth /switchyard/headway)"
 
 rm -f "$JAR"
 echo "$FAILED page(s) did not answer as expected."

@@ -1,13 +1,15 @@
 {
     "name": "sevj/switchyard-demo",
-    "description": "Demo host of the Switchyard suite: Fluxx and Tollbooth side by side.",
+    "description": "Demo host of the Switchyard suite: Fluxx, Tollbooth and Headway side by side.",
     "type": "project",
     "license": "MIT",
     "repositories": [
         { "type": "vcs", "url": "git@github.com:sevj/fluxx.git", "no-api": true },
         { "type": "vcs", "url": "git@github.com:sevj/tollbooth.git", "no-api": true },
         { "type": "vcs", "url": "git@github.com:sevj/switchyard-ui.git", "no-api": true },
-        { "type": "vcs", "url": "git@github.com:sevj/switchyard-kit.git", "no-api": true }
+        { "type": "vcs", "url": "git@github.com:sevj/switchyard-kit.git", "no-api": true },
+        { "type": "vcs", "url": "git@github.com:sevj/headway.git", "no-api": true },
+        { "type": "vcs", "url": "git@github.com:sevj/switchyard-contracts.git", "no-api": true }
     ],
     "require": {
         "php": "^8.4",
@@ -16,9 +18,11 @@
         "doctrine/doctrine-bundle": "^3.2",
         "doctrine/orm": "^3.7",
         "sevj/fluxx": "dev-feature/kit-shell",
-        "sevj/switchyard-ui": "^0.1.7",
-        "sevj/switchyard-kit": "dev-feature/suite-pages",
-        "sevj/tollbooth": "dev-feature/suite-roles",
+        "sevj/headway": "^0.1.1",
+        "sevj/switchyard-contracts": "^0.1",
+        "sevj/switchyard-ui": "^0.1.8",
+        "sevj/switchyard-kit": "^0.3",
+        "sevj/tollbooth": "^0.27",
         "symfony/console": "^7.4 || ^8.0",
         "symfony/framework-bundle": "^7.4 || ^8.0",
         "symfony/http-client": "^7.4 || ^8.0",

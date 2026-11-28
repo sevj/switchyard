@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b633ba18feb77be172c19afbfd386033",
+    "content-hash": "c8571b947b8f00627cdcb56fc768b1ae",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -946,6 +946,71 @@
             "published-time": "2026-02-08T16:22:50+00:00"
         },
         {
+            "name": "dragonmantank/cron-expression",
+            "version": "v3.6.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/dragonmantank/cron-expression.git",
+                "reference": "4189372ffeff09bf14f731f67a9de90c7b413ebe"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/dragonmantank/cron-expression/zipball/4189372ffeff09bf14f731f67a9de90c7b413ebe",
+                "reference": "4189372ffeff09bf14f731f67a9de90c7b413ebe",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.2|^8.3|^8.4|^8.5"
+            },
+            "replace": {
+                "mtdowling/cron-expression": "^1.0"
+            },
+            "require-dev": {
+                "phpstan/extension-installer": "^1.4.3",
+                "phpstan/phpstan": "^2.1.31",
+                "phpunit/phpunit": "^11.5.43 || ^12.4"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "3.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Cron\\": "src/Cron/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Chris Tankersley",
+                    "email": "chris@ctankersley.com",
+                    "homepage": "https://github.com/dragonmantank"
+                }
+            ],
+            "description": "CRON for PHP: Calculate the next or previous run date and determine if a CRON expression is due",
+            "keywords": [
+                "cron",
+                "schedule"
+            ],
+            "support": {
+                "issues": "https://github.com/dragonmantank/cron-expression/issues",
+                "source": "https://github.com/dragonmantank/cron-expression/tree/v3.6.1"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/dragonmantank",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-10-19T17:53:57+00:00",
+            "published-time": "2026-10-19T17:54:31+00:00"
+        },
+        {
             "name": "egulias/email-validator",
             "version": "4.0.5",
             "source": {
@@ -1440,12 +1505,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "fe048e6be57e4555b9d9ee2b3c91a0668c71eed9"
+                "reference": "58601a90149a27ba1ecdee1460eab5eb43c49eea"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/fe048e6be57e4555b9d9ee2b3c91a0668c71eed9",
-                "reference": "fe048e6be57e4555b9d9ee2b3c91a0668c71eed9",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/58601a90149a27ba1ecdee1460eab5eb43c49eea",
+                "reference": "58601a90149a27ba1ecdee1460eab5eb43c49eea",
                 "shasum": ""
             },
             "require": {
@@ -1454,7 +1519,7 @@
                 "doctrine/persistence": "^4.0",
                 "ext-redis": "*",
                 "php": "^8.4",
-                "sevj/switchyard-kit": "dev-feature/suite-pages",
+                "sevj/switchyard-kit": "^0.3",
                 "sevj/switchyard-ui": "^0.1.4",
                 "symfony/config": "^7.4 || ^8.0",
                 "symfony/console": "^7.4 || ^8.0",
@@ -1534,20 +1599,185 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-28T17:27:09+00:00"
+            "time": "2026-11-28T17:33:02+00:00"
         },
         {
-            "name": "sevj/switchyard-kit",
-            "version": "dev-feature/suite-pages",
+            "name": "sevj/headway",
+            "version": "v0.1.1",
             "source": {
                 "type": "git",
-                "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "508ec32a445d22647aa82ddb913bec18ced9e024"
+                "url": "git@github.com:sevj/headway.git",
+                "reference": "74fdc6a8b45274dca52097d3cfb4d127a87a7aef"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/508ec32a445d22647aa82ddb913bec18ced9e024",
-                "reference": "508ec32a445d22647aa82ddb913bec18ced9e024",
+                "url": "https://api.github.com/repos/sevj/headway/zipball/74fdc6a8b45274dca52097d3cfb4d127a87a7aef",
+                "reference": "74fdc6a8b45274dca52097d3cfb4d127a87a7aef",
+                "shasum": ""
+            },
+            "require": {
+                "doctrine/dbal": "^4.2",
+                "dragonmantank/cron-expression": "^3.4",
+                "php": "^8.4",
+                "sevj/switchyard-contracts": "^0.1",
+                "sevj/switchyard-kit": "^0.2 || ^0.3",
+                "sevj/switchyard-ui": "^0.1.8",
+                "symfony/clock": "^7.4 || ^8.0",
+                "symfony/config": "^7.4 || ^8.0",
+                "symfony/console": "^7.4 || ^8.0",
+                "symfony/dependency-injection": "^7.4 || ^8.0",
+                "symfony/framework-bundle": "^7.4 || ^8.0",
+                "symfony/http-foundation": "^7.4 || ^8.0",
+                "symfony/http-kernel": "^7.4 || ^8.0",
+                "symfony/lock": "^7.4 || ^8.0",
+                "symfony/messenger": "^7.4 || ^8.0",
+                "symfony/routing": "^7.4 || ^8.0",
+                "symfony/scheduler": "^7.4 || ^8.0",
+                "symfony/translation": "^7.4 || ^8.0",
+                "symfony/twig-bundle": "^7.4 || ^8.0",
+                "symfony/uid": "^7.4 || ^8.0",
+                "symfony/yaml": "^7.4 || ^8.0"
+            },
+            "require-dev": {
+                "deptrac/deptrac": "^4.7",
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "phpstan/phpstan": "^2.3",
+                "phpunit/phpunit": "^12.4 || ^13.4",
+                "symfony/browser-kit": "^7.4 || ^8.0",
+                "symfony/css-selector": "^7.4 || ^8.0",
+                "symfony/security-bundle": "^7.4 || ^8.0"
+            },
+            "suggest": {
+                "symfony/security-bundle": "To grant the screens' permissions from the suite roles (ROLE_HEADWAY_VIEWER, ROLE_HEADWAY_OPERATOR, ROLE_SWITCHYARD_ADMIN)"
+            },
+            "type": "symfony-bundle",
+            "autoload": {
+                "psr-4": {
+                    "Headway\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Headway\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "phpunit"
+                ],
+                "stan": [
+                    "phpstan analyse --no-progress"
+                ],
+                "cs": [
+                    "php-cs-fixer fix --dry-run --diff"
+                ],
+                "cs-fix": [
+                    "php-cs-fixer fix"
+                ],
+                "deptrac": [
+                    "deptrac analyse --no-progress"
+                ],
+                "qa": [
+                    "@cs",
+                    "@stan",
+                    "@deptrac",
+                    "@test"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Run, record and watch the recurring jobs of a Symfony application, on top of Symfony Scheduler.",
+            "keywords": [
+                "bundle",
+                "cron",
+                "jobs",
+                "monitoring",
+                "scheduler",
+                "symfony"
+            ],
+            "time": "2026-11-28T17:33:15+00:00"
+        },
+        {
+            "name": "sevj/switchyard-contracts",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:sevj/switchyard-contracts.git",
+                "reference": "89eb3ab7c89e006dc303cd3ba182994da16763ed"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/sevj/switchyard-contracts/zipball/89eb3ab7c89e006dc303cd3ba182994da16763ed",
+                "reference": "89eb3ab7c89e006dc303cd3ba182994da16763ed",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "deptrac/deptrac": "^4.7",
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "phpstan/phpstan": "^2.3",
+                "phpunit/phpunit": "^12.4 || ^13.4"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Switchyard\\Contracts\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Switchyard\\Contracts\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "phpunit"
+                ],
+                "stan": [
+                    "phpstan analyse --no-progress"
+                ],
+                "cs": [
+                    "php-cs-fixer fix --dry-run --diff"
+                ],
+                "cs-fix": [
+                    "php-cs-fixer fix"
+                ],
+                "deptrac": [
+                    "deptrac analyse --no-progress"
+                ],
+                "qa": [
+                    "@cs",
+                    "@stan",
+                    "@deptrac",
+                    "@test"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Interfaces and value objects that let the Switchyard products work together: object references, recurring tasks and schedulable targets.",
+            "keywords": [
+                "contracts",
+                "interfaces",
+                "switchyard"
+            ],
+            "time": "2026-11-28T16:29:38+00:00"
+        },
+        {
+            "name": "sevj/switchyard-kit",
+            "version": "v0.3.0",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:sevj/switchyard-kit.git",
+                "reference": "d3db71c971afa8814dc8622b5705dcabcb9947fa"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/d3db71c971afa8814dc8622b5705dcabcb9947fa",
+                "reference": "d3db71c971afa8814dc8622b5705dcabcb9947fa",
                 "shasum": ""
             },
             "require": {
@@ -1618,20 +1848,20 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-11-28T17:29:30+00:00"
+            "time": "2026-11-28T17:31:03+00:00"
         },
         {
             "name": "sevj/switchyard-ui",
-            "version": "v0.1.7",
+            "version": "v0.1.8",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-ui.git",
-                "reference": "016c1171af7551e80799a4f2be5e7fb57fabdd85"
+                "reference": "b6e4a3cf7de2127fdc5530848c1156e46170ae38"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-ui/zipball/016c1171af7551e80799a4f2be5e7fb57fabdd85",
-                "reference": "016c1171af7551e80799a4f2be5e7fb57fabdd85",
+                "url": "https://api.github.com/repos/sevj/switchyard-ui/zipball/b6e4a3cf7de2127fdc5530848c1156e46170ae38",
+                "reference": "b6e4a3cf7de2127fdc5530848c1156e46170ae38",
                 "shasum": ""
             },
             "require": {
@@ -1692,28 +1922,28 @@
                 "twig",
                 "ui"
             ],
-            "time": "2026-11-28T17:29:03+00:00"
+            "time": "2026-11-28T17:32:09+00:00"
         },
         {
             "name": "sevj/tollbooth",
-            "version": "dev-feature/suite-roles",
+            "version": "v0.27.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "843d702f3193be90f1050fcfbb2e1f9c73bede87"
+                "reference": "fbe1d1242df6a684d8b2db1d9de18a52bcfcba51"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/843d702f3193be90f1050fcfbb2e1f9c73bede87",
-                "reference": "843d702f3193be90f1050fcfbb2e1f9c73bede87",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/fbe1d1242df6a684d8b2db1d9de18a52bcfcba51",
+                "reference": "fbe1d1242df6a684d8b2db1d9de18a52bcfcba51",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.4",
                 "phpdocumentor/type-resolver": "^1.9 || ^2.0",
                 "phpstan/phpdoc-parser": "^2.0",
-                "sevj/switchyard-kit": "dev-feature/suite-pages",
-                "sevj/switchyard-ui": "^0.1.4",
+                "sevj/switchyard-kit": "^0.3",
+                "sevj/switchyard-ui": "^0.1.8",
                 "symfony/config": "^7.4 || ^8.0",
                 "symfony/console": "^7.4 || ^8.0",
                 "symfony/dependency-injection": "^7.4 || ^8.0",
@@ -1801,7 +2031,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-28T17:23:10+00:00"
+            "time": "2026-11-28T17:37:35+00:00"
         },
         {
             "name": "symfony/cache",
@@ -5100,6 +5330,102 @@
             "published-time": "2026-11-28T12:12:00+00:00"
         },
         {
+            "name": "symfony/scheduler",
+            "version": "v8.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/scheduler.git",
+                "reference": "f5f0bc4a0f5f6803750dbf535223d36c732b728c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/scheduler/zipball/f5f0bc4a0f5f6803750dbf535223d36c732b728c",
+                "reference": "f5f0bc4a0f5f6803750dbf535223d36c732b728c",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.4.1",
+                "symfony/clock": "^7.4|^8.0",
+                "symfony/deprecation-contracts": "^2.5|^3"
+            },
+            "conflict": {
+                "symfony/cache": "<8.2",
+                "symfony/cache-contracts": "<3.8.1",
+                "symfony/config": "<8.2",
+                "symfony/console": "<8.2",
+                "symfony/dependency-injection": "<8.2",
+                "symfony/messenger": "<8.2"
+            },
+            "require-dev": {
+                "dragonmantank/cron-expression": "^3.1",
+                "symfony/cache": "^8.2",
+                "symfony/config": "^8.2",
+                "symfony/console": "^8.2",
+                "symfony/dependency-injection": "^8.2",
+                "symfony/event-dispatcher": "^7.4|^8.0",
+                "symfony/lock": "^7.4|^8.0",
+                "symfony/messenger": "^8.2",
+                "symfony/serializer": "^7.4|^8.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Symfony\\Component\\Scheduler\\": ""
+                },
+                "exclude-from-classmap": [
+                    "/Tests/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Sergey Rabochiy",
+                    "email": "upyx.00@gmail.com"
+                },
+                {
+                    "name": "Fabien Potencier",
+                    "email": "fabien@symfony.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Provides scheduling through Symfony Messenger",
+            "homepage": "https://symfony.com",
+            "keywords": [
+                "cron",
+                "schedule",
+                "scheduler"
+            ],
+            "support": {
+                "source": "https://github.com/symfony/scheduler/tree/v8.2.0"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-11-25T07:45:33+00:00",
+            "published-time": "2026-11-28T12:12:05+00:00"
+        },
+        {
             "name": "symfony/security-bundle",
             "version": "v8.2.0",
             "source": {
@@ -6218,6 +6544,91 @@
             "published-time": "2026-11-28T12:11:50+00:00"
         },
         {
+            "name": "symfony/uid",
+            "version": "v8.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/uid.git",
+                "reference": "99e23541e3c9f3ef266be02ff7556671bbdd4544"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/uid/zipball/99e23541e3c9f3ef266be02ff7556671bbdd4544",
+                "reference": "99e23541e3c9f3ef266be02ff7556671bbdd4544",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.4.1"
+            },
+            "conflict": {
+                "symfony/console": "<8.2",
+                "symfony/dependency-injection": "<8.1"
+            },
+            "require-dev": {
+                "symfony/config": "^7.4|^8.0",
+                "symfony/console": "^8.2",
+                "symfony/dependency-injection": "^8.1",
+                "symfony/http-kernel": "^7.4|^8.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Symfony\\Component\\Uid\\": ""
+                },
+                "exclude-from-classmap": [
+                    "/Tests/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Grégoire Pineau",
+                    "email": "lyrixx@lyrixx.info"
+                },
+                {
+                    "name": "Nicolas Grekas",
+                    "email": "p@tchwork.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Provides an object-oriented API to generate and represent UIDs",
+            "homepage": "https://symfony.com",
+            "keywords": [
+                "UID",
+                "ulid",
+                "uuid"
+            ],
+            "support": {
+                "source": "https://github.com/symfony/uid/tree/v8.2.0"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-10-22T16:53:57+00:00",
+            "published-time": "2026-11-28T12:13:01+00:00"
+        },
+        {
             "name": "symfony/validator",
             "version": "v8.2.0",
             "source": {
@@ -6658,9 +7069,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "sevj/fluxx": 20,
-        "sevj/switchyard-kit": 20,
-        "sevj/tollbooth": 20
+        "sevj/fluxx": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

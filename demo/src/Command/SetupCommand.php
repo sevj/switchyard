@@ -63,7 +63,7 @@ final readonly class SetupCommand
             $io->writeln('Suite user table created.');
         }
 
-        $viewer = ['fluxx' => AccessLevel::Viewer, 'tollbooth' => AccessLevel::Viewer];
+        $viewer = ['fluxx' => AccessLevel::Viewer, 'tollbooth' => AccessLevel::Viewer, 'headway' => AccessLevel::Viewer];
 
         foreach ([[self::ADMIN_EMAIL, 'Demo admin', true, []], [self::VIEWER_EMAIL, 'Demo viewer', false, $viewer]] as [$email, $name, $admin, $access]) {
             $user = $this->suiteStore->findByEmail($email);

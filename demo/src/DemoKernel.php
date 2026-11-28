@@ -18,6 +18,7 @@ use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Switchyard\Kit\SwitchyardKitBundle;
 use Switchyard\Ui\SwitchyardUiBundle;
+use Headway\HeadwayBundle;
 use Tollbooth\TollboothBundle;
 
 /**
@@ -59,6 +60,7 @@ final class DemoKernel extends Kernel
         yield new SwitchyardUiBundle();
         yield new SwitchyardKitBundle();
         yield new TollboothBundle();
+        yield new HeadwayBundle();
     }
 
     public function getProjectDir(): string
@@ -106,6 +108,8 @@ final class DemoKernel extends Kernel
                         'dsn' => '%env(MESSENGER_TRANSPORT_FLUXX_DSN)%',
                         'retry_strategy' => ['max_retries' => 3, 'multiplier' => 2],
                     ],
+                    // Headway's job runs, read by the headway-jobs worker.
+                    'headway_jobs' => '%env(MESSENGER_TRANSPORT_HEADWAY_DSN)%',
                 ],
                 'routing' => [
                     RunWorkflowStepMessage::class => 'fluxx',
@@ -141,10 +145,11 @@ final class DemoKernel extends Kernel
                 ['path' => '^/switchyard/health\.json', 'roles' => 'PUBLIC_ACCESS'],
                 ['path' => '^/switchyard/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
                 // The login page is anonymous: the products' asset routes (and switchyard-ui's) must be public.
-                ['path' => '^/switchyard/(fluxx|tollbooth)/assets', 'roles' => 'PUBLIC_ACCESS'],
+                ['path' => '^/switchyard/(fluxx|tollbooth|headway)/assets', 'roles' => 'PUBLIC_ACCESS'],
                 ['path' => '^/switchyard/users', 'roles' => 'ROLE_SWITCHYARD_ADMIN'],
                 ['path' => '^/switchyard/fluxx', 'roles' => 'ROLE_FLUXX_VIEWER'],
                 ['path' => '^/(switchyard/tollbooth|_tollbooth)', 'roles' => 'ROLE_TOLLBOOTH_VIEWER'],
+                ['path' => '^/switchyard/headway', 'roles' => 'ROLE_HEADWAY_VIEWER'],
                 ['path' => '^/switchyard', 'roles' => 'ROLE_USER'],
                 // Fluxx's old URLs, kept for their redirects to /switchyard/fluxx.
                 ['path' => '^/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
@@ -156,6 +161,9 @@ final class DemoKernel extends Kernel
             'security' => ['enabled' => true],
             'health' => ['token' => '%env(SWITCHYARD_HEALTH_TOKEN)%'],
         ]);
+
+        // Headway runs the products' maintenance tasks and the jobs on Fluxx's workflows: no crontab.
+        $container->extension('headway', ['connection' => 'default']);
 
         $container->extension('fluxx', [
             'runtime' => ['transport_name' => 'fluxx'],
@@ -213,6 +221,7 @@ final class DemoKernel extends Kernel
         $routes->import($this->getProjectDir().'/vendor/sevj/fluxx/config/routes.yaml');
         $routes->import('.', 'tollbooth');
         $routes->import('.', 'switchyard');
+        $routes->import('@HeadwayBundle/config/routes.php');
         $routes->add('demo_home', '/')->controller(Controller\HomeController::class);
     }
 }
