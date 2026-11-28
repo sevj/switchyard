@@ -569,6 +569,14 @@ roles:
 - The firewall and `access_control` stay the host's. No role hierarchy to the host's `ROLE_ADMIN`:
   during the transition Fluxx accepts `ROLE_ADMIN` or `ROLE_SWITCHYARD_ADMIN` itself, and maps
   `ROLE_FLUXX_VIEWER` to `ROLE_FLUXX_USER`.
+- The login page is anonymous, and its stylesheet and scripts come from switchyard-ui's asset route,
+  mounted under a product's prefix (in the demo, `/switchyard/tollbooth/assets`). So the host makes the
+  products' asset paths public, before any rule that needs a role:
+  `- { path: ^/switchyard/(fluxx|tollbooth)/assets, roles: PUBLIC_ACCESS }`. Without it, the login page
+  shows unstyled.
+- The user's language (My account) is kept in the session and applied by switchyard-ui 0.1.4's
+  `LocalePreferenceInterface` to every page whose route prefix is registered (`switchyard_`, `fluxx_`,
+  `tollbooth_dashboard`).
 - Fluxx's users move with a Fluxx minor: copied on their first login (hash included) and by
   `fluxx:user:migrate`; Fluxx's `ROLE_ADMIN` users become suite admins (decided 2026-11-28: they are
   usually the same people). Email change, password reset by email and personal API tokens are out of
