@@ -491,10 +491,11 @@ the `Sec-Fetch-Site` and `Origin` checks. The kit's confirm-and-post button (2.2
 
 ### 6.1 Today
 
-- `github.com/sevj/fluxx` (58 tags, v1.23.3) and `github.com/sevj/tollbooth` (34 tags, v0.25.1).
-- Neither is on Packagist: hosts install them from the Git repositories.
-- Neither has CI. Fluxx is tested by hand in throwaway containers; Tollbooth has a Docker Compose
-  setup (PHP, PostgreSQL) and a demo application.
+- `github.com/sevj/fluxx` (v1.24.0), `github.com/sevj/tollbooth` (v0.26.1) and
+  `github.com/sevj/switchyard`. **All repositories are public** (decided).
+- Neither product is on Packagist yet: hosts install them from the Git repositories.
+- Both run the shared CI (6.4) since 2026-11-28. Before that, Fluxx was tested by hand in throwaway
+  containers; Tollbooth has a Docker Compose setup (PHP, PostgreSQL) and a demo application.
 
 ### 6.2 Repositories
 
@@ -540,8 +541,17 @@ calls, so the checks are the same everywhere:
 - **screenshots in the kit** (2.4): the demo host renders reference pages of every product in every
   theme, compared with the accepted images.
 
-If the repositories stay private, Actions minutes are billed: the matrix is trimmed (lowest and
-highest only) on pull requests and complete on the main branch and on tags.
+The workflow is `.github/workflows/php-package.yml`; a package calls it from its own `ci.yml` with
+`uses: sevj/switchyard/.github/workflows/php-package.yml@main`. Today it runs:
+
+- a quality job on PHP 8.4 with the highest dependencies: the `cs`, `stan` and `deptrac` Composer
+  scripts;
+- the tests on PHP 8.4 and 8.5, each with the lowest dependencies (Symfony 7.4) and the highest
+  (Symfony 8.x), with an optional PostgreSQL 17 service.
+
+Still to add: Twig lint, the translation parity check, the downstream check and the screenshots
+(they come with the kit). The repositories are public, so Actions minutes are free and the whole
+matrix runs on every push and pull request.
 
 ### 6.5 Demo host
 
@@ -567,8 +577,6 @@ check and Tollbooth's separate demo. It is used for:
 ### 6.7 Open questions
 
 - When does Tollbooth go 1.0: with its move onto the kit, or later?
-- Do the repositories become public when the packages go on Packagist, or stay private with
-  Packagist pointing at public mirrors?
 
 ## 7. Migration plan
 
