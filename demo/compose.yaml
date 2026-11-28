@@ -9,6 +9,7 @@ x-app: &app
     - .:/app
     - vendor:/app/vendor
     - cache:/cache
+    - ../../signalbox:/packages/signalbox:ro   # Signalbox spike
   environment: &app-env
     TZ: UTC
     TMPDIR: /cache/tmp
@@ -33,6 +34,7 @@ services:
       - cache:/cache
       - composer-cache:/tmp/composer
       - ${USERPROFILE:-~}/.ssh:/ssh:ro
+      - ../../signalbox:/packages/signalbox:ro   # Signalbox spike
     depends_on:
       postgres:
         condition: service_healthy

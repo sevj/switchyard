@@ -21,6 +21,12 @@ use Switchyard\Ui\SwitchyardUiBundle;
 use Flagman\FlagmanBundle;
 use Headway\HeadwayBundle;
 use Tollbooth\TollboothBundle;
+use Signalbox\SignalboxBundle;
+
+// Signalbox spike: the package is mounted from ../../signalbox, not installed through Composer.
+if (is_dir('/packages/signalbox/src')) {
+    (require \dirname(__DIR__).'/vendor/autoload.php')->addPsr4('Signalbox\\', '/packages/signalbox/src/');
+}
 
 /**
  * One host application with both products, configured as the products' READMEs ask a host to do it.
@@ -50,6 +56,8 @@ final class DemoKernel extends Kernel
         Api\Catalog\RequestStockSync::class,
         Api\Partner\ListStock::class,
         Api\Partner\UpdateStock::class,
+        Spike\FakeCrm::class,
+        Spike\SignalboxSpikeCommand::class,
     ];
 
     public function registerBundles(): iterable
@@ -64,6 +72,7 @@ final class DemoKernel extends Kernel
         yield new TollboothBundle();
         yield new HeadwayBundle();
         yield new FlagmanBundle();
+        yield new SignalboxBundle();
     }
 
     public function getProjectDir(): string
@@ -174,6 +183,24 @@ final class DemoKernel extends Kernel
         // Flagman turns the products' signals into alerts; the demo sends no mail (MAILER_DSN is null).
         $container->extension('flagman', ['sender' => 'alerts@demo.test']);
 
+        // Signalbox spike: the fake CRM is served by this application, under /fake/crm.
+        $container->extension('signalbox', [
+            'partners' => [
+                'crm' => [
+                    'base_uri' => 'http://web:8000/fake/crm/',
+                    'timeout' => 2,
+                    'auth' => [
+                        'type' => 'client_credentials',
+                        'token_url' => 'http://web:8000/fake/crm/oauth/token',
+                        'client_id' => Spike\FakeCrm::CLIENT_ID,
+                        'client_secret' => Spike\FakeCrm::CLIENT_SECRET,
+                        'renew_before' => 10,
+                    ],
+                    'log' => ['bodies' => 'failures'],
+                ],
+            ],
+        ]);
+
         $container->extension('fluxx', [
             'runtime' => ['transport_name' => 'fluxx'],
         ]);
@@ -233,5 +260,8 @@ final class DemoKernel extends Kernel
         $routes->import('@HeadwayBundle/config/routes.php');
         $routes->import('@FlagmanBundle/config/routes.php');
         $routes->add('demo_home', '/')->controller(Controller\HomeController::class);
+        $routes->add('fake_crm_token', '/fake/crm/oauth/token')->controller([Spike\FakeCrm::class, 'token'])->methods(['POST']);
+        $routes->add('fake_crm_contact', '/fake/crm/contacts/{id}')->controller([Spike\FakeCrm::class, 'contact'])->methods(['GET']);
+        $routes->add('fake_crm_contacts', '/fake/crm/contacts')->controller([Spike\FakeCrm::class, 'createContact'])->methods(['POST']);
     }
 }
