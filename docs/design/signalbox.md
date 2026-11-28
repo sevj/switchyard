@@ -395,6 +395,11 @@ Decided with the user on 2026-11-29:
 - **Shared parts stay in Signalbox** until a second use appears (suite.md 2.3 promotion rule), even
   where they look like Tollbooth's monitoring.
 - **Screens are drawn on a mockup first**, validated before they are built.
+- **One log for every send**: a single send log with a channel column (`http`, `mail`, `sms`,
+  `chat`, `file`), and one side table per channel for what is its own (recipients and template for
+  a message, path and checksum for a file). Partners, problems, health and causes stay shared. The V1
+  stores HTTP calls in it already, so V2 adds channels without a migration of the log; the Calls
+  screen becomes **Sends**, filtered by channel.
 
 Still open:
 
@@ -402,8 +407,6 @@ Still open:
   order) for filtering, through a context API?
 - **Message retention**: 7 days of bodies when enabled, and should recipients be masked for viewers
   by default?
-- **One log or two**: messages and files in the call log with a channel column, or their own tables
-  and screens?
 
 ## 14. First steps
 
