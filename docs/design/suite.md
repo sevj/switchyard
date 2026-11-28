@@ -230,7 +230,7 @@ No free customisation: a host cannot set its own colours, fonts or logo. Instead
   a theme changes surfaces, lines, text and accent, and only adjusts status tones for contrast.
 
 The default theme is today's Tollbooth palette (warm graphite, amber accent). The rest of the list
-is open (2.8).
+is open (2.9).
 
 ### 2.6 Decisions
 
@@ -279,7 +279,28 @@ Decided with the user on that page (2026-11-28):
   the screen width).
 - **Form fields use the mono face**, like every value the suite shows.
 
-### 2.8 Open questions
+### 2.8 Suite pages (decided 2026-11-28)
+
+Drawn in `docs/design/suite-pages.html` (seven screens, demo data, Headway as a third product) and
+reviewed by the user. The URLs follow 4.5.
+
+- **Home**: `/switchyard` exists and is where a user lands after logging in. It shows what needs
+  attention, worst first, one card per installed product, and the suite's recent activity.
+- **Side menu of the kit's pages**: lists the suite pages and also the installed products.
+- **Search (Ctrl K)**: results grouped by product and type. Each product filters its own results by
+  the user's roles; users appear in the results for suite admins only; a product that does not answer
+  within its time budget is left out of the results rather than slowing them down.
+- **Users**: access is given per user and per product (5.4).
+- **My account**: every user changes their own name, password, language and theme.
+- **Still open**:
+  - where "needs attention" comes from: health checks only, or also a provider each product
+    implements;
+  - whether each product chooses the figures on its home card (a summary provider) or the kit
+    imposes them; the recommendation is that each product chooses;
+  - whether `/switchyard/health.json` sits behind the firewall or answers with a token; the
+    recommendation is a token, like Tollbooth's probes.
+
+### 2.9 Open questions
 
 - Which themes besides the default, and how many (three or four at most, so each one stays
   checked)?
@@ -518,10 +539,14 @@ roles:
 |---|---|
 | `ROLE_<PRODUCT>_VIEWER` | read every screen of the product |
 | `ROLE_<PRODUCT>_OPERATOR` | viewer + operational actions (relaunch, cancel, retry, release a lock; issue, rotate, revoke a key) |
-| `ROLE_<PRODUCT>_ADMIN` | operator + configuration of the product |
-| `ROLE_SWITCHYARD_ADMIN` | admin of every product + users |
+| `ROLE_SWITCHYARD_ADMIN` | everything in every product, its configuration included, plus users and the suite pages |
 
-- The user screen assigns these roles product by product.
+- **Decided (2026-11-28)**: two levels per product, viewer and operator, plus the suite admin. There is
+  no per-product admin role for now: configuring a product (Fluxx's runtime settings and users,
+  Tollbooth's rate limit plans) is the suite admin's. A per-product admin can be added later without
+  breaking anyone, as a role between operator and suite admin.
+- The user screen gives each user, product by product, no access, viewer or operator, and a suite
+  admin switch (mockup: `docs/design/suite-pages.html`, screens 4 and 5).
 - In host-managed mode the host maps its own roles onto these (role hierarchy), as the docs show.
 - **Compatibility**: Fluxx's `ROLE_ADMIN` keeps granting Fluxx admin until the next major, behind a
   setting that is on by default and logs a deprecation. After that, an application admin is not a
