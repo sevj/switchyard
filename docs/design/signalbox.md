@@ -70,7 +70,6 @@ host client code / SDK
   → error mapping (turns failures into PartnerCallFailed, extracts the partner's message)
   → call log      (records every attempt, whatever the caller does with the response)
   → auth          (adds credentials, renews the token, replays once on 401)
-  → retry         (Symfony RetryableHttpClient, idempotent methods only by default)
   → http_client   (the host's, with its own options)
 ```
 
@@ -111,11 +110,8 @@ signalbox:
       errors:
         message: [error_description, errors.0.message, message]  # first path found wins
         code: [error, errors.0.errorCode]
-      retry:
-        max: 2
-        statuses: [429, 502, 503, 504]
       log:
-        bodies: false                    # true | false | failures; truncated, redacted
+        bodies: false                    # default; true | failures; truncated, redacted
         redact: [password, client_secret, '*token*']
 
     carrier:
@@ -269,7 +265,7 @@ Built on the kit (shell, panels, tables, status badges, live refresh). Permissio
 
 - **Partners**: one row per partner: auth state, calls and error rate over the last hour (sparkline),
   p95 latency, open problems, last failure. Sorted worst first.
-- **Partner detail**: configuration summary (base URI, auth type, timeouts, retry; never the
+- **Partner detail**: configuration summary (base URI, auth type, timeouts, body logging; never the
   secrets), token state (last renewal, expiry, last renewal error), traffic chart (calls, failures by
   category), open problems, recent calls. Actions (operator): **Test connection** (renew the token
   and call an optional `health_path`), **Renew token now**.
@@ -377,18 +373,28 @@ Homonyms checked on 2026-11-28:
 
 Other candidates considered: Waybill, Coupler, Railhead, Pantograph, Interchange.
 
-## 13. Open questions
+## 13. Decisions and open questions
 
-- **Several credentials per partner**: one partner, one credential per customer or tenant of the host
-  (a carrier account per shop). V1 assumes one credential per partner; is that true on our projects?
+Decided with the user on 2026-11-29:
+
+- **One credential per partner** in V1. Several credentials for one partner (a carrier account per
+  shop) are rare on our projects: the auth layer keeps a credential key internally so a tenant can be
+  added later, without building it now.
+- **No retries in Signalbox**: it records and reports a failure; retrying is left to the callers and
+  to Fluxx (step retries). The only replay is the one after a 401 and a token renewal, which is
+  authentication, not a retry. The `retry` decorator and its configuration are dropped from V1.
+- **Bodies are not logged by default** (`log.bodies: false`, like Tollbooth); a partner turns on
+  `failures` or `true`.
+- **Spike on a fake partner in the demo**: OAuth2 client credentials with short-lived tokens, tokens
+  revoked early (401), and badly shaped errors, rather than a real partner of a project.
+- **Shared parts stay in Signalbox** until a second use appears (suite.md 2.3 promotion rule), even
+  where they look like Tollbooth's monitoring.
+- **Screens are drawn on a mockup first**, validated before they are built.
+
+Still open:
+
 - **Context of a call**: besides Fluxx runs, should the host be able to tag calls (a customer id, an
   order) for filtering, through a context API?
-- **Retries**: keep Symfony's retry with conservative defaults, or leave retries to the callers and
-  Fluxx, and only report?
-- **Body logging default**: `false` (safer, like Tollbooth) or `failures` (more useful)?
-- **Where the shared parts live**: the call log and per-minute aggregation look like Tollbooth's
-  monitoring; worth moving into the kit or the contracts, or kept separate until a second use
-  appears (suite.md 2.3 promotion rule)?
 - **Message retention**: 7 days of bodies when enabled, and should recipients be masked for viewers
   by default?
 - **One log or two**: messages and files in the call log with a channel column, or their own tables
@@ -396,8 +402,7 @@ Other candidates considered: Waybill, Coupler, Railhead, Pantograph, Interchange
 
 ## 14. First steps
 
-1. **Spike** on a real partner of one of our projects: decorate its existing client, run it with a
-   client-credentials partner, check the 401 replay, the error extraction and the call log against
-   real failures.
-2. Settle the name and the open questions above.
+1. **Mockup** of the screens (section 9), validated by the user.
+2. **Spike** on a fake partner in the demo (section 13): a client-credentials partner whose tokens
+   expire quickly; check the 401 replay, the error extraction and the call log against its failures.
 3. Then the V1 in the order of section 2: auth, errors, log, correlation with Fluxx, screens, health.
