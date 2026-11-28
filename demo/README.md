@@ -107,8 +107,8 @@ screen, and prints the ones that do not answer 200.
   `vendor/` and the cache live in Docker volumes: going through the Windows bind mount is slow, and
   Symfony's glob service discovery can skip classes there. For the same reason the demo lists its
   services one by one in `src/DemoKernel.php`.
-- **Versions.** Every Switchyard package comes from a release: Fluxx ^2.2, Tollbooth ^0.28, Headway ^0.4.2,
-  switchyard-kit ^0.3.4, switchyard-ui ^0.1.8 and switchyard-contracts ^0.3. `composer.json` allows
+- **Versions.** Every Switchyard package comes from a release: Fluxx ^2.3, Tollbooth ^0.29, Headway ^0.5,
+  switchyard-kit ^1.0, switchyard-ui ^1.0 and switchyard-contracts ^1.0. `composer.json` allows
   Symfony 7.4 and 8; `composer.lock` pins what was tested. Run `composer update "sevj/*"` in the `php`
   service (with the SSH mount, as `init` does) to take new releases.
 - **One login.** The suite's users (switchyard-kit) sign in once for every product, through one firewall

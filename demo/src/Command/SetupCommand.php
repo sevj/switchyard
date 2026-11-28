@@ -8,7 +8,6 @@ use Doctrine\DBAL\Connection;
 use Switchyard\Demo\Store;
 use Switchyard\Kit\User\AccessLevel;
 use Switchyard\Kit\User\UserManager as SuiteUsers;
-use Switchyard\Kit\User\UserStore;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
@@ -29,7 +28,6 @@ final readonly class SetupCommand
         private Connection $db,
         private Store $store,
         private DoctrineCallStorage $monitoring,
-        private UserStore $suiteStore,
         private SuiteUsers $suiteUsers,
     ) {
     }
@@ -50,14 +48,14 @@ final readonly class SetupCommand
         }
 
         // The suite's users log in everywhere (Fluxx 2.1 hands its users over to switchyard-kit).
-        if ([] !== $this->suiteStore->setup()) {
+        if ($this->suiteUsers->setup()) {
             $io->writeln('Suite user table created.');
         }
 
         $viewer = ['fluxx' => AccessLevel::Viewer, 'tollbooth' => AccessLevel::Viewer, 'headway' => AccessLevel::Viewer];
 
         foreach ([[self::ADMIN_EMAIL, 'Demo admin', true, []], [self::VIEWER_EMAIL, 'Demo viewer', false, $viewer]] as [$email, $name, $admin, $access]) {
-            $user = $this->suiteStore->findByEmail($email);
+            $user = $this->suiteUsers->findByEmail($email);
 
             if (null === $user) {
                 $this->suiteUsers->create($email, self::ADMIN_PASSWORD, $name, $admin, $access);
