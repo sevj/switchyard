@@ -63,10 +63,18 @@ final readonly class SetupCommand
             $io->writeln('Suite user table created.');
         }
 
-        foreach ([[self::ADMIN_EMAIL, 'Demo admin', true, []], [self::VIEWER_EMAIL, 'Demo viewer', false, ['fluxx' => AccessLevel::Viewer]]] as [$email, $name, $admin, $access]) {
-            if (null === $this->suiteStore->findByEmail($email)) {
+        $viewer = ['fluxx' => AccessLevel::Viewer, 'tollbooth' => AccessLevel::Viewer];
+
+        foreach ([[self::ADMIN_EMAIL, 'Demo admin', true, []], [self::VIEWER_EMAIL, 'Demo viewer', false, $viewer]] as [$email, $name, $admin, $access]) {
+            $user = $this->suiteStore->findByEmail($email);
+
+            if (null === $user) {
                 $this->suiteUsers->create($email, self::ADMIN_PASSWORD, $name, $admin, $access);
                 $io->writeln(\sprintf('Suite user %s created.', $email));
+            } elseif ($user->suiteAdmin !== $admin || $user->access != $access) {
+                // The demo's users keep the access this command gives them.
+                $this->suiteUsers->update($user, $user->displayName, $admin, $access, true);
+                $io->writeln(\sprintf('Suite user %s: access reset.', $email));
             }
         }
 

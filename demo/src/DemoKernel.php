@@ -158,7 +158,14 @@ final class DemoKernel extends Kernel
 
         $container->extension('tollbooth', [
             'path_prefix' => '/api',
-            'auth' => ['default' => ['api_key'], 'api_keys' => DemoKeys::config()],
+            // The suite's roles decide: viewers read, operators manage API keys, suite admins edit plans.
+            'dashboard' => ['access' => 'roles'],
+            'auth' => [
+                'default' => ['api_key'],
+                'api_keys' => DemoKeys::config(),
+                // Keys created from the dashboard live in the database, next to the ones above.
+                'doctrine_keys' => ['enabled' => true],
+            ],
             'groups' => [
                 'catalog' => [
                     'namespace' => 'Switchyard\\Demo\\Api\\Catalog',
@@ -173,6 +180,8 @@ final class DemoKernel extends Kernel
                 ],
             ],
             'rate_limit' => [
+                // Plans edited from the dashboard live in the database; the ones below stay read-only.
+                'doctrine_plans' => ['enabled' => true],
                 'plans' => [
                     'free' => ['burst' => '5/10 seconds', 'minute' => '20/minute'],
                     'pro' => ['burst' => '50/10 seconds', 'minute' => '300/minute'],

@@ -90,20 +90,44 @@ for path in /switchyard/fluxx/runtime /switchyard/fluxx/runtime/snapshot /switch
     check "$path"
 done
 
-# A Fluxx viewer reaches Fluxx, without its admin screens, and neither Tollbooth nor the users.
+# The key and plan actions, on the pages that carry them. The stored key comes from install.sh.
+KEY=$(psql "SELECT id FROM tollbooth_api_key WHERE name = 'reporting-tool'")
+actions() {
+    curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard/tollbooth/catalog/consumers/$KEY" "$BASE/switchyard/tollbooth/catalog/consumers" "$BASE/switchyard/tollbooth/catalog/configuration" \
+        | grep -Eo '(action|href)="[^"]*/(rotate|revoke|plan|keys/new|plans/new|delete)"' | sed 's/.*\///; s/"$//' | sort -u | tr '\n' ' '
+}
+buttons=$(actions)
+if [ "$buttons" != "new plan revoke rotate " ]; then FAILED=$((FAILED + 1)); fi
+echo "key and plan buttons for the admin: $buttons(expected new plan revoke rotate)"
+
+# A viewer of Fluxx and Tollbooth reads both, without their admin screens and actions, and not the users.
 WHO=viewer
 login viewer@demo.test
 expect 200 /switchyard/fluxx/workflows
 expect 200 /switchyard/fluxx/runs
 expect 403 /switchyard/fluxx/runtime
 expect 403 /switchyard/fluxx/users
-expect 403 /switchyard/tollbooth/catalog/map
 expect 403 /switchyard/users
 expect 200 /switchyard/account
+# A Tollbooth viewer reads every screen, without the key and plan actions.
+expect 200 /switchyard/tollbooth/catalog/map
+expect 200 /switchyard/tollbooth/catalog/consumers/webshop00001
+expect 200 /switchyard/tollbooth/catalog/configuration
+expect 403 /switchyard/tollbooth/catalog/consumers/keys/new
+expect 403 /switchyard/tollbooth/catalog/configuration/plans/new
+post() {
+    status=$(curl -s -o /dev/null -w '%{http_code}' -c "$JAR" -b "$JAR" -X POST "$BASE$2")
+    if [ "$status" != "$1" ]; then FAILED=$((FAILED + 1)); fi
+    echo "$status POST $2 ($WHO, expected $1)"
+}
+for action in rotate plan revoke; do post 403 "/switchyard/tollbooth/catalog/consumers/$KEY/$action"; done
+buttons=$(actions)
+if [ -n "$buttons" ]; then FAILED=$((FAILED + 1)); fi
+echo "key and plan buttons for the viewer: ${buttons:-none} (expected none)"
 # The launcher's links only, not the user menu's.
 links=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard/fluxx/workflows" | grep -o '<a href="[^"]*" role="menuitem"' | grep -Ev '/switchyard/(account|logout)"' | sed 's/<a href="\([^"]*\)".*/\1/' | tr '\n' ' ')
-if [ "$links" != "/switchyard/fluxx " ]; then FAILED=$((FAILED + 1)); fi
-echo "launcher for the viewer: $links(expected /switchyard/fluxx only)"
+if [ "$links" != "/switchyard/fluxx /switchyard/tollbooth " ]; then FAILED=$((FAILED + 1)); fi
+echo "launcher for the viewer: $links(expected /switchyard/fluxx /switchyard/tollbooth)"
 
 rm -f "$JAR"
 echo "$FAILED page(s) did not answer as expected."

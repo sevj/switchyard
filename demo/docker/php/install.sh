@@ -18,4 +18,11 @@ if [ ! -f vendor/autoload.php ] || [ composer.json -nt vendor/autoload.php ] || 
 fi
 
 php bin/console cache:clear --no-warmup -q
+php bin/console tollbooth:api-key:setup -q
+php bin/console tollbooth:plan:setup -q
 php bin/console demo:setup
+
+# One key stored in the database, so the dashboard's rotate and revoke actions have something to act on.
+if php bin/console dbal:run-sql "SELECT 1 FROM tollbooth_api_key WHERE name = 'reporting-tool'" | grep -q 'empty result set'; then
+    php bin/console tollbooth:api-key:generate reporting-tool --plan=pro --store -q
+fi
