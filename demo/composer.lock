@@ -1440,12 +1440,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "cac96e3a202d72c19826f4fae3aa9fb817d01377"
+                "reference": "b32e14ad86d92a91cc6abbf8c1d12172c7c14007"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/cac96e3a202d72c19826f4fae3aa9fb817d01377",
-                "reference": "cac96e3a202d72c19826f4fae3aa9fb817d01377",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/b32e14ad86d92a91cc6abbf8c1d12172c7c14007",
+                "reference": "b32e14ad86d92a91cc6abbf8c1d12172c7c14007",
                 "shasum": ""
             },
             "require": {
@@ -1534,7 +1534,7 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-28T17:11:04+00:00"
+            "time": "2026-11-28T17:12:49+00:00"
         },
         {
             "name": "sevj/switchyard-kit",
@@ -1542,12 +1542,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "86d6ce9d60eaf8234c58f16894c8a566c4d44e39"
+                "reference": "4590cc5034c3bdb78cb8344e559f2c0788bbaec7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/86d6ce9d60eaf8234c58f16894c8a566c4d44e39",
-                "reference": "86d6ce9d60eaf8234c58f16894c8a566c4d44e39",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/4590cc5034c3bdb78cb8344e559f2c0788bbaec7",
+                "reference": "4590cc5034c3bdb78cb8344e559f2c0788bbaec7",
                 "shasum": ""
             },
             "require": {
@@ -1618,7 +1618,7 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-11-28T17:13:17+00:00"
+            "time": "2026-11-28T17:16:03+00:00"
         },
         {
             "name": "sevj/switchyard-ui",
