@@ -203,8 +203,8 @@ do the same job.
 
 ### 2.4 Constraints
 
-- **Version floor**: the kit supports the lowest PHP and Symfony versions of the products (today
-  Fluxx: PHP 8.3, Symfony 7.3; Tollbooth: PHP 8.4, Symfony 7.4). Section 4 fixes the policy.
+- **Version floor**: the UI package and the kit follow the suite's floor (4.3: PHP 8.4,
+  Symfony 7.4).
 - **Accessible in both themes**: text contrast AA, keyboard navigation, real buttons and links,
   `prefers-color-scheme` respected in automatic mode.
 - **Visual stability**: a minor release of the kit must not change a product's screens unexpectedly.
@@ -363,7 +363,7 @@ scheduler), then Tollbooth → Fluxx (an API call that starts a workflow).
 | Twig namespace | `@Fluxx` | `@TollboothDashboard` | `@<Product>`, kit `@SwitchyardKit` |
 | Translation domain | `fluxx` (en, fr) | `tollbooth` (en, fr) | `<product>`, kit `switchyard`; en and fr required |
 | Database tables | `fluxx_*` | `tollbooth_*` | `<product>_*` |
-| PHP / Symfony | ^8.3 / ^7.3 or ^8.0 | >=8.4 / ^7.4 or ^8.0 | one shared floor (4.3) |
+| PHP / Symfony | ^8.3 / ^7.3 or ^8.0 (before 1.24) | >=8.4 / ^7.4 or ^8.0 (before 0.26) | one shared floor: PHP 8.4, Symfony 7.4 (4.3) |
 | Quality tools | PHPUnit only | PHPUnit, PHPStan, PHP-CS-Fixer, Deptrac | Tollbooth's set and config everywhere |
 | CI | none in the repository | none in the repository | one shared workflow (section 6) |
 
@@ -383,13 +383,15 @@ the hosts' `require` lines change.
 
 ### 4.3 Supported versions
 
-- **One floor for the whole suite**, raised together: **PHP 8.3** (some Fluxx hosts run it) and
-  **Symfony 7.4 LTS**, plus Symfony 8.
-  - The kit and the contracts must support that floor, since every product requires them.
-  - Fluxx keeps PHP 8.3 and moves from Symfony 7.3 to 7.4 LTS.
-  - Tollbooth moves from PHP 8.4 down to 8.3. A quick search found no 8.4-only syntax in its code
-    (property hooks, asymmetric visibility, `new` without parentheses, `array_find`…); its tests
-    must pass on PHP 8.3 to confirm.
+- **One floor for the whole suite**, raised together: **PHP 8.4** and **Symfony 7.4 LTS**, plus
+  Symfony 8 (decided).
+  - Why 8.4 and not 8.3: Fluxx already needed PHP 8.4 in practice, since every DoctrineBundle version
+    it accepts (3.2 and later) requires it; no known Fluxx host runs PHP 8.3 (the hosts seen run 8.4
+    and 8.5).
+  - The UI package, the kit and the contracts support that floor, since every product requires them.
+  - Fluxx: Symfony 7.3 → 7.4 LTS and `"php": "^8.4"` (1.24).
+  - Tollbooth 0.26 accepts PHP 8.3 (it was lowered before this was known; its tests pass on 8.3).
+    Its next minor goes back to 8.4 with the rest of the suite.
 - The floor rises only with a minor release of every product at once, announced in the changelogs.
 
 ### 4.4 Behaviour every product follows
@@ -519,7 +521,7 @@ the kit and the products become frequent and painful. Not before.
 GitHub Actions. The `sevj/switchyard` repository holds one reusable workflow that every package
 calls, so the checks are the same everywhere:
 
-- PHP 8.3 to the latest PHP, Symfony 7.4 and 8.x, lowest and highest dependencies;
+- PHP 8.4 to the latest PHP, Symfony 7.4 and 8.x, lowest and highest dependencies;
 - PHPUnit, PHPStan, PHP-CS-Fixer, Deptrac (4.1);
 - integration services when a package needs them: PostgreSQL (and MySQL, SQLite where supported),
   Redis for Fluxx;
@@ -600,7 +602,7 @@ Small, independent changes, each released on its own:
 
 - Fluxx: licence MIT; Symfony floor 7.4; PHPStan, PHP-CS-Fixer and Deptrac added (with a baseline
   for what exists).
-- Tollbooth: Composer name `sevj/tollbooth`; PHP floor 8.3, proven by its tests on PHP 8.3.
+- Tollbooth: Composer name `sevj/tollbooth` (done in 0.26.0).
 - `sevj/switchyard`: the shared CI workflow, called by Fluxx and Tollbooth.
 - Demo host, first version: today's Fluxx and Tollbooth installed side by side, with workers and
   demo data. It is the reference for the screenshots of the next phases.
