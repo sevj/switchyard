@@ -419,3 +419,44 @@ Nothing is left open; new questions go here.
 2. **Spike** on a fake partner in the demo (section 13): a client-credentials partner whose tokens
    expire quickly; check the 401 replay, the error extraction and the call log against its failures.
 3. Then the V1 in the order of section 2: auth, errors, log, correlation with Fluxx, screens, health.
+
+## 15. Spike findings (2026-11-29)
+
+Run in the demo (branch `spike/signalbox` of this repository) against a fake CRM served by the demo
+itself: OAuth2 client credentials with one-minute tokens, each new token revoking the previous one,
+5 % of calls revoking the token early, 10 % of token requests answering 503 with an HTML page,
+contacts refused with a list of errors, 500 HTML pages, answers slower than the client's timeout.
+The package code is the start of `sevj/signalbox` (branch `feature/partner-client`), not throwaway.
+
+What held:
+
+- **One decorator does it all**: an `AsyncDecoratorTrait` client (`PartnerTransport`) adds the
+  credentials and the request id, sees the 401 in the first chunk, drops the token, renews it and
+  calls `AsyncContext::replaceRequest()`: the caller only sees the replayed response. The chain of
+  section 3 is one class, not five.
+- **Logging on completion** works for responses nobody reads: the passthru runs on the last chunk,
+  or from the response's destructor. Error bodies are read (up to 64 KB) whatever `log.bodies` says,
+  only to extract the message.
+- **The lock**: two workers calling at the same instant, cache emptied, five rounds: one token
+  request per round. When the token endpoint fails, the waiting worker tries again after the lock
+  instead of failing too.
+- **Extraction**: the partner's message and code came out of a JSON list of errors
+  (`[{"message", "errorCode"}]`), an OAuth error (`error`, `error_description`) and an HTML page
+  (its `<title>`), with no per-partner configuration.
+- **Exceptions**: `PartnerClientFailed`, `PartnerServerFailed`, `PartnerRedirectionFailed` and
+  `PartnerTransportFailed` extend `PartnerCallFailed` and implement HttpClient's interfaces, so
+  `catch (ClientExceptionInterface)` still works. Message example:
+  `crm rejected POST /fake/crm/contacts (400 INVALID_EMAIL_ADDRESS): Email: invalid email address: jean.dupont@exemple`.
+- **Log**: one row per call in `signalbox_send` (with the `channel` column), endpoint templates
+  (`/contacts/{id}`), token endpoint calls logged as calls of the partner, secrets masked.
+
+What changes in the design:
+
+- `PartnerCallFailed` is the base class, thrown as one of four subclasses (one interface each): a
+  single class cannot implement both the client and the server interfaces without breaking existing
+  `catch` blocks.
+- A response destroyed unread still throws Symfony's own exception from its destructor (the log has
+  the partner's message, the exception does not). Acceptable: the caller ignored the response.
+- When the token endpoint is down and no token is cached, every call tries to renew, one at a time.
+  To decide before V1: remember a failed renewal for a few seconds so calls fail fast meanwhile.
+  This is not a retry, it is the opposite; to confirm with the user.
