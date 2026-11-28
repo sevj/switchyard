@@ -40,14 +40,22 @@ the timetable, Signalbox controls the departures, Flagman raises the alarm.
 
 | Product | Role | Status |
 |---|---|---|
-| Fluxx | Workflows that move data between systems: a DAG of steps over Messenger, loops, polling, relaunch | Released (1.23) |
-| Tollbooth | API management: endpoints, consumers, keys, plans and quotas, request log, changes | Released (0.26) |
-| Headway (`sevj/headway`) | Recurring jobs and crons: definitions, history, missed and overlapping runs, manual trigger ([headway.md](headway.md)) | Next; planned, not built yet |
-| Signalbox (`sevj/signalbox`) | Outbound calls to partner systems: a decorated HTTP client per partner, tokens, partner errors extracted and classified, call log, links to Fluxx runs ([signalbox.md](signalbox.md)) | Planned, not built yet |
-| Flagman (`sevj/flagman`) | Alerts: products emit events and states through the contracts; rules, grouping, acknowledgement, silences, automatic resolution, channels through Symfony Notifier ([flagman.md](flagman.md)) | Planned, not built yet |
+| Fluxx | Workflows that move data between systems: a DAG of steps over Messenger, loops, polling, relaunch | Released (2.3) |
+| Tollbooth | Everything that comes in. Today API management: endpoints, consumers, keys, plans and quotas, request log, changes. After 1.0, an inbound module: webhooks, files, mailboxes ([tollbooth-inbound.md](tollbooth-inbound.md)) | Released (0.29) |
+| Headway (`sevj/headway`) | Recurring jobs and crons: definitions, history, missed and overlapping runs, manual trigger ([headway.md](headway.md)) | Released (0.5) |
+| Signalbox (`sevj/signalbox`) | Everything that goes out. V1: calls to partner systems, a decorated HTTP client per partner, tokens, partner errors extracted and classified, call log, links to Fluxx runs. V2: messages, files, deferred outcomes ([signalbox.md](signalbox.md)) | Planned, not built yet |
+| Flagman (`sevj/flagman`) | Alerts: products emit events and states through the contracts; rules, grouping, acknowledgement, silences, automatic resolution, channels through Symfony Notifier ([flagman.md](flagman.md)) | Released (0.2) |
 
 A new product joins the suite when it belongs to the operations layer. Back-office features that
 don't (content editing, generic admin screens) stay out.
+
+**In and out (decided 2026-11-28).** Tollbooth handles everything that comes into the application,
+Signalbox everything that goes out, whatever the channel (HTTP, mail, files). When a partner answers
+a send later (a delivery report, an acknowledgement file), Tollbooth receives the answer and
+publishes a deferred outcome through the contracts; Signalbox attaches it to its send. File
+exchanges ("Freight") are therefore not a product of their own: inbound files are Tollbooth's,
+outbound files Signalbox's. Ideas looked at and left out the same day: a Messenger console (Fluxx
+already shows its transports and workers), data consistency checks.
 
 ### 1.4 Why a suite and not separate packages
 
@@ -395,7 +403,10 @@ The value of the suite (1.4, point 4) depends on following an object from one pr
   - `CategorizedFailure`: lets Fluxx classify a partner error as business or technical
     ([signalbox.md](signalbox.md) 6.3);
   - `SignalEvent`, `SignalStateProviderInterface`, `AlertTypeProviderInterface`: the signals products
-    emit for Flagman, with no dependency on it ([flagman.md](flagman.md) 4).
+    emit for Flagman, with no dependency on it ([flagman.md](flagman.md) 4);
+  - `DeferredOutcome`: a partner's later answer to a send, published by Tollbooth and attached to
+    the send by Signalbox ([tollbooth-inbound.md](tollbooth-inbound.md) 9, [signalbox.md](signalbox.md)
+    11.3). Added to the contracts when the first of the two ships on it.
 
 First cross-product flows to build, in this order: Headway → Fluxx (first case, it comes with
 Headway), then Tollbooth → Fluxx (an API call that starts a workflow).

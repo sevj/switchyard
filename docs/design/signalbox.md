@@ -1,8 +1,14 @@
 # Signalbox — design
 
-Status: draft, 2026-11-28. Signalbox is the suite's product for outbound calls: the calls the
-application makes to partner systems. Product id `signalbox`, Composer name `sevj/signalbox`,
-namespace `Signalbox\` (section 11).
+Status: draft, 2026-11-28. Signalbox is the suite's product for **everything that goes out** of the
+application: first the calls it makes to partner systems, then (V2) the messages it sends and the
+files it drops at partners (section 11). Product id `signalbox`, Composer name `sevj/signalbox`,
+namespace `Signalbox\` (section 12).
+
+Decided 2026-11-28: Tollbooth handles everything that comes in (APIs, webhooks, files, mailboxes,
+[tollbooth-inbound.md](tollbooth-inbound.md)), Signalbox everything that goes out. When a partner
+answers a send later, Tollbooth receives the answer and Signalbox attaches it to the send, through
+the contracts (section 11.3).
 
 Read with [suite.md](suite.md): this product follows the suite's kit, extension points and
 conventions (sections 2 to 5 there) and only describes what is its own.
@@ -37,9 +43,12 @@ same authentication handling, error reporting, call log and screens, without rew
 4. Call log with secrets redacted, bodies off by default; correlation with Fluxx runs.
 5. Screens: partners, partner detail, problems (grouped errors), calls. Health checks.
 
+**V2**, beyond HTTP calls (section 11): messages (mails through Mailer, SMS and chat through
+Notifier), files dropped at partners (Flysystem), and deferred outcomes reported by Tollbooth.
+
 **Later**: refresh tokens with human consent (authorization code, "reconnect" flow), outgoing rate
 limits matching the partner's quotas, circuit breaker, Guzzle middleware, manual replay of safe
-calls, private-key JWT client authentication, mTLS certificate expiry, webhooks as a use case.
+calls, private-key JWT client authentication, mTLS certificate expiry.
 
 **Non-goals**:
 
@@ -279,7 +288,76 @@ Through the kit's `HealthCheckProviderInterface` (suite.md 3.4):
 - token cache pool local to the machine while several workers run (warning);
 - call log pruning not run for more than two retention periods (warning).
 
-## 11. Name
+## 11. Beyond calls (V2)
+
+Signalbox covers everything the application sends out. A mail provider, an SMS gateway or a
+partner's SFTP is a **partner** like the others: the same partner key, credentials that expire,
+classified errors, a log, a health. V1 stays on HTTP calls; this section is the V2.
+
+### 11.1 Messages
+
+Mails through Symfony Mailer, SMS and chat messages through Notifier.
+
+- **Capture**: listeners on Mailer's and Notifier's message events (before sending, sent, failed).
+  The host keeps calling `$mailer->send()` or `$notifier->send()`; nothing to change in its code.
+  This also covers SMTP, which does not go through HttpClient. Providers reached through their HTTP
+  API are not logged twice: the provider's HTTP calls are attached to the message.
+- **What is stored per message**: partner (the transport, `brevo`, `smtp`), channel (mail, sms,
+  chat), recipients, subject, the Twig template when there is one, size and attachments (names and
+  sizes), the provider's message id, the cause (suite.md 3.5), and its timeline.
+- **Statuses**: `queued` → `sent` (accepted by the provider) → `delivered`, `bounced` (hard or
+  soft), `complained` (marked as spam), or `failed` before the provider accepted it. Without
+  deferred outcomes (section 11.3) a message stops at `sent`.
+- **Personal data**: bodies are not stored by default; `messages.bodies: true` keeps them for a short
+  retention (default 7 days), to show the message as rendered. Recipients can be masked on screen for
+  viewers. Retention is stricter than for calls and set apart.
+- **Blocked addresses**: a hard bounce or a complaint blocks the address; the before-sending listener
+  drops blocked recipients and records it, so the provider's reputation is not burnt. Operators
+  unblock an address from the screen.
+- **Screens**: a **Messages** tab (filter by recipient, template, status, period, cause: "the
+  customer says they got nothing" answered in seconds), message detail (rendered HTML when kept,
+  headers, timeline, **Resend**), templates (volume and failure rate per template), blocked
+  addresses.
+- **Health**: bounce rate over a threshold per partner, no message sent for a long time while the
+  usual volume is high, no outcome received from a provider that normally reports them.
+
+### 11.2 Files
+
+Files dropped at partners: an order file on a carrier's SFTP, an export to an ERP's bucket.
+
+- **Storages** come from Flysystem (`league/flysystem-bundle`, suggested): the host declares each
+  storage once, and the same storage can be read by Tollbooth inbound when the partner answers on it.
+- **How it plugs in**: as for HTTP clients, a decorator around the host's Flysystem storage per
+  partner (`signalbox.files.carrier`, implementing `FilesystemOperator`). Writes, moves and deletes
+  are logged; failures are classified (network, auth, permission, no space, rejected) and thrown
+  as `PartnerCallFailed` with the partner's message when there is one.
+- **What is stored per file**: partner, path, size, SHA-256, duration, attempts, cause, outcome.
+  The content itself is not kept by default (`files.keep: true` keeps a copy for a retention).
+- **Credentials that expire** (SSH keys, passwords, access keys): `expires_at` on the partner, the
+  same health check as static HTTP credentials.
+- **Screens**: files appear in the partner detail and in a **Files** filter of the log.
+
+### 11.3 Deferred outcomes
+
+Many sends only get their real answer later: a mail delivered or bounced, a 202 followed by
+"order processed", an acknowledgement file next to the file we dropped.
+
+- **When sending**, Signalbox records the **reference** the partner will use to answer: the
+  provider's message id for messages, the file name for files, and for calls a value read from the
+  response (`outcomes.reference: job.id`, a JSON path) or the request id header.
+- **Tollbooth receives the answer** (a webhook, an acknowledgement file) and dispatches the
+  contracts' `DeferredOutcome` event: partner key, reference, status (progress, succeeded, failed),
+  reason, partner code and the reception as evidence ([tollbooth-inbound.md](tollbooth-inbound.md)
+  section 9). The host can also dispatch it from its own code.
+- **Signalbox listens**, finds the send by partner and reference, adds the outcome to its timeline
+  and links to the reception. A failed outcome counts as a failure of the partner (problems, health,
+  a `signalbox.send.failed` signal for Flagman).
+- **Optional expectation** per partner: `outcomes.expect_within: 2 hours`; a send still without
+  outcome after that becomes `no_outcome` and shows in the problems.
+- **Without Tollbooth**, statuses stop at "accepted by the partner", unless the host dispatches
+  `DeferredOutcome` itself. The docs say so; Signalbox has no webhook receiver of its own.
+
+## 12. Name
 
 **Signalbox**, chosen on 2026-11-28. The signal box authorises departures and knows which line is
 down, as the product does for calls to partners (an open circuit breaker is a red signal). It
@@ -299,7 +377,7 @@ Homonyms checked on 2026-11-28:
 
 Other candidates considered: Waybill, Coupler, Railhead, Pantograph, Interchange.
 
-## 12. Open questions
+## 13. Open questions
 
 - **Several credentials per partner**: one partner, one credential per customer or tenant of the host
   (a carrier account per shop). V1 assumes one credential per partner; is that true on our projects?
@@ -311,8 +389,12 @@ Other candidates considered: Waybill, Coupler, Railhead, Pantograph, Interchange
 - **Where the shared parts live**: the call log and per-minute aggregation look like Tollbooth's
   monitoring; worth moving into the kit or the contracts, or kept separate until a second use
   appears (suite.md 2.3 promotion rule)?
+- **Message retention**: 7 days of bodies when enabled, and should recipients be masked for viewers
+  by default?
+- **One log or two**: messages and files in the call log with a channel column, or their own tables
+  and screens?
 
-## 13. First steps
+## 14. First steps
 
 1. **Spike** on a real partner of one of our projects: decorate its existing client, run it with a
    client-credentials partner, check the 401 replay, the error extraction and the call log against

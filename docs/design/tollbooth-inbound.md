@@ -1,0 +1,293 @@
+# Tollbooth inbound — design
+
+Status: draft, 2026-11-28. A **module of Tollbooth**, not a new product: everything that reaches the
+application from outside without being a call to one of its APIs. It replaces the "Freight" product
+idea (file exchanges), folded into Tollbooth when the suite settled who handles what (suite.md 1.3).
+
+Read with [suite.md](suite.md) for the kit, extension points and conventions, and with
+[signalbox.md](signalbox.md) section 11 for the outbound side and the deferred outcomes.
+
+## 1. Why
+
+Tollbooth guards the application's APIs. A lot of what partners send never goes through them:
+
+- **webhooks**: a payment provider, a carrier, an e-signature service or a mail provider pushes
+  events to a URL of ours;
+- **files**: a partner drops a CSV on its SFTP every morning, an ERP exports to an S3 bucket, a
+  supplier writes into a folder we expose;
+- **mails**: a supplier sends its price list as an attachment to a shared mailbox (later, section 7).
+
+On our projects these are hand-written each time (a controller, a cron that lists a folder) and
+they share the same failures:
+
+- **they break silently**: the file was not dropped this morning, the webhook stopped after the
+  partner rotated its secret, and nobody notices until a customer does;
+- **duplicates**: a webhook delivered twice, a file read twice, processed twice;
+- **the original is lost**: once handled, nobody can look at what was received, or handle it again
+  after a fix;
+- **no thread**: nothing says which workflow a file started, or which file a broken import came from.
+
+## 2. The split between the products (decided 2026-11-28)
+
+| | Inbound | Outbound |
+|---|---|---|
+| HTTP | **Tollbooth**: API calls, webhooks | **Signalbox**: calls, and the HTTP APIs of mail/SMS providers |
+| Not HTTP | **Tollbooth inbound**: files, mailboxes | **Signalbox**: files dropped at partners, mails through SMTP |
+
+Tollbooth is the gate for everything that comes in, Signalbox for everything that goes out. When a
+partner answers a send later (a delivery report, an acknowledgement file), Tollbooth receives the
+answer and publishes a **deferred outcome** through the contracts; Signalbox, if installed, attaches
+it to its send (section 9).
+
+## 3. Scope
+
+**V1 of the module**, shipped in Tollbooth 1.x, **after Tollbooth 1.0** so it does not delay it:
+
+1. Sources declared in configuration; one **reception** per item received, with its raw content kept.
+2. Webhooks: endpoint, signature check, deduplication, quick acknowledgement, asynchronous handling.
+3. Files through Flysystem: polling a partner's storage, watching a drop folder of ours.
+4. Expectations: "at least one event every 6 h", "a file every weekday by 8:00".
+5. Handling by a host handler or a Fluxx workflow, replay from the kept original.
+6. Deferred outcomes published for Signalbox.
+7. Screens, health checks, signals for Flagman.
+
+**Later**: mailboxes (section 7), content checks before handling (CSV header, JSON schema), PGP
+decryption of files, push from the partner into our own SFTP server.
+
+**Non-goals**:
+
+- not a parser or a mapping layer: reading the CSV or the event is the handler's job (or Fluxx's);
+- not an SFTP server and not a file transfer tool: the module reads storages the host already has;
+- no scheduler: polling runs from Headway, or from a command in a host cron when Headway is absent;
+- no dependency on Signalbox, Fluxx, Headway or Flagman: each link goes through the contracts.
+
+## 4. Concepts
+
+- **Source**: a named origin with a channel (`webhook`, `files`, later `mailbox`), a way to check the
+  sender, an expectation, and a handler. Its key is the **partner key**: the same key names the same
+  partner in Signalbox (`carrier`, `brevo`), so outcomes find their send without a mapping table.
+- **Reception**: one received item: a webhook event, a file, later a mail. It records the source,
+  the received time, the external id (event id, file name), the fingerprint, the size, the
+  verification result, the raw content (in the inbound storage, section 8.3) and what handled it.
+- **States** of a reception:
+
+| State | Meaning |
+|---|---|
+| `received` | stored, waiting for its handler (Messenger) |
+| `handled` | the handler succeeded |
+| `failed` | the handler threw; can be replayed |
+| `quarantined` | the handler declared the content unreadable (`UnreadableReception`); waits for a person |
+| `duplicate` | same external id or fingerprint as an earlier reception; kept for the record, not handled |
+| `rejected` | refused at the gate: bad signature, unknown sender, too large; never handled |
+
+## 5. Configuration
+
+```yaml
+tollbooth:
+  inbound:
+    enabled: true                       # off by default: nothing changes for API-only hosts
+    storage: tollbooth.inbound.storage  # Flysystem storage holding the raw contents
+    retention: { content: 30 days, receptions: 90 days }
+
+    sources:
+      stripe:
+        channel: webhook
+        path: /hooks/stripe             # under Tollbooth's route loader, outside API groups
+        verify:
+          type: hmac
+          header: Stripe-Signature
+          secret: '%env(STRIPE_WEBHOOK_SECRET)%'
+          scheme: stripe                # built-in schemes: plain, stripe-like timestamped
+          tolerance: 300
+        event_id: id                    # JSON path used for deduplication
+        expect: { at_least_one_every: 6 hours }
+        handler: App\Billing\StripeEventHandler
+
+      brevo:
+        channel: webhook
+        path: /hooks/brevo
+        verify: { type: request_parser, parser: mailer.webhook.request_parser.brevo }
+        outcomes: mailer                # delivery reports become deferred outcomes (section 9)
+
+      carrier:
+        channel: files
+        storage: carrier.sftp           # Flysystem storage declared by the host
+        path: /out
+        pattern: 'orders_*.csv'
+        stable_for: 60 seconds          # skip files still being written
+        after: { move_to: /archive }    # move_to | delete | leave (then known by fingerprint)
+        expect: { schedule: '0 8 * * 1-5', grace: 30 minutes }
+        workflow: carrier_orders_import # or handler:
+        outcomes:
+          pattern: '*.ack'              # acknowledgement files answer our sends
+          reference: '{basename}'       # the name of the file we sent
+        credentials_expire_at: '2027-03-31'
+```
+
+## 6. Channels
+
+### 6.1 Webhooks
+
+- **Endpoint**: one route per source, registered by Tollbooth's route loader outside the API groups
+  (no envelope, no consumer, no OpenAPI document). The request still goes through Tollbooth's call
+  collection, so latency and status codes show on the Requests screen under `inbound:<source>`.
+- **Verification**, in order: optional IP allow list, then one of
+  - `hmac`: header, secret, algorithm, optional timestamp and tolerance (replays refused);
+  - `request_parser`: any Symfony Webhook `RequestParserInterface`, which already covers the mail
+    and SMS providers Symfony supports (signature and payload decoding come for free);
+  - `provider`: a host service implementing `InboundVerifierInterface`.
+  A failed check stores a `rejected` reception (headers and size only, not the body) and answers
+  401/403.
+- **Quick acknowledgement**: the raw body is stored, the reception created, the handling dispatched
+  on Messenger, and the partner gets its 2xx right away. A duplicate also gets a 2xx (partners
+  retry until they do) but is not handled again.
+- Optional per source: a maximum body size, a rate limit reusing Tollbooth's limiters.
+
+### 6.2 Files
+
+- **Storages** come from Flysystem (`league/flysystem-bundle`, a suggested dependency): SFTP, S3,
+  local or any adapter. The host declares each storage once; Signalbox can write to the same one
+  (signalbox.md 11.2). Credentials stay in the host's configuration.
+- **Polling**: `tollbooth:inbound:poll [source]`, also exposed as a recurring task through the
+  contracts' `RecurringTaskProviderInterface`, so Headway runs it on the source's own frequency
+  (default every 5 minutes) and shows its history. One poll at a time per source (Symfony Lock).
+- **A poll**: list files matching the pattern; skip files changed less than `stable_for` ago; skip
+  files already known (path, size and modification time, then a SHA-256 of the content); copy the
+  file into the inbound storage, streamed, never loaded in memory; apply `after`; create the
+  reception and dispatch its handling.
+- **Drop folders of ours** are the same thing on a storage the host owns (a bucket, a local folder
+  the partner writes to through the host's own SFTP server).
+- **Credentials that expire** (SSH keys, SFTP passwords, access keys given by the partner):
+  `credentials_expire_at` feeds a health check, as Signalbox does for static credentials.
+
+## 7. Mailboxes (later)
+
+Each mail in a watched IMAP folder becomes a reception; its attachments are its files. Filters on
+the sender and the subject; the sender allow list is the only verification and the docs say how weak
+it is. After handling, the mail is moved to a folder or flagged. The IMAP library is still to pick.
+
+## 8. Handling
+
+### 8.1 Handlers
+
+Two ways, one per source:
+
+- **A host handler**: a service implementing `InboundHandlerInterface::handle(Reception $reception)`.
+  `Reception` gives the metadata and a stream on the raw content. Throwing `UnreadableReception`
+  quarantines it; any other exception marks it `failed` and Messenger's retry applies.
+- **A Fluxx workflow**: started with the trigger `tollbooth` and the reception as its cause
+  (`tollbooth:reception:<id>`). The workflow reads the content through the reference. Fluxx's run
+  links back to the reception, and the reception shows the run.
+
+### 8.2 Replay
+
+Any `failed` or `quarantined` reception, and a `handled` one if the operator insists (strong
+confirmation), can be handled again from its kept original. Replay of several receptions at once
+from a filtered list, with the kit's confirmations. Each replay is a new attempt on the same
+reception, listed in its history.
+
+### 8.3 Storage and retention
+
+Raw contents live in the inbound storage (a Flysystem storage, a local folder by default);
+receptions in Doctrine tables `tollbooth_inbound_reception`, `tollbooth_inbound_attempt`,
+`tollbooth_inbound_source_state`. Contents are pruned after `retention.content`, metadata after
+`retention.receptions`, by a recurring task. Webhook headers are kept without secrets
+(`Authorization`, signature headers, configured ones).
+
+## 9. Deferred outcomes
+
+Some receptions answer a send of ours: a mail provider reporting "delivered" or "bounced", a partner
+calling back "order processed" after a 202, an acknowledgement file next to the file we dropped.
+Tollbooth publishes them; Signalbox attaches them to the send. Neither depends on the other.
+
+### 9.1 The contract
+
+Proposed for `sevj/switchyard-contracts`, namespace `Switchyard\Contracts\Outcome`, `@experimental`
+like `Signal` until Signalbox ships on it. Added when the first product needs it, not before.
+
+```php
+/** A partner reports, after the fact, what became of something we sent it. */
+final readonly class DeferredOutcome
+{
+    public function __construct(
+        public string $partner,            // the partner key, the same in Tollbooth and Signalbox
+        public string $reference,          // what the partner calls our send: a message id, a job id, a file name
+        public OutcomeStatus $status,
+        public ?string $reason = null,     // one line for people: "mailbox does not exist"
+        public ?string $code = null,       // the partner's code: "hard_bounce", "INVALID_ADDRESS"
+        public ?ObjectReference $evidence = null, // the reception that carried it: tollbooth:reception:01JE…
+        public ?\DateTimeImmutable $occurredAt = null,
+    ) {}
+}
+
+enum OutcomeStatus: string
+{
+    case Progress = 'progress';   // still on its way: opened, in transit, deferred by the receiving server
+    case Succeeded = 'succeeded'; // delivered, processed, accepted by the partner's business rules
+    case Failed = 'failed';       // bounced, refused, rejected by the partner
+}
+```
+
+It is dispatched through the host's event dispatcher, like `SignalEvent`: nobody listens when
+Signalbox is not installed.
+
+### 9.2 Who produces it
+
+- `outcomes: mailer` on a webhook source: Symfony's `MailerDeliveryEvent` and `SmsEvent` remote
+  events are mapped to outcomes (delivered → succeeded, bounce → failed with the reason…), the
+  reference being the provider's message id.
+- `outcomes: { pattern, reference }` on a file source: matching files are receptions answering a
+  file we sent; an optional handler decides succeeded or failed from their content.
+- `outcomes: { status: …, reference: … }` with JSON paths on a generic webhook source.
+- The host itself, from its own handler, when the mapping needs code.
+
+## 10. Correlation and signals
+
+- Cause reference `tollbooth:reception:<id>` for what a reception starts (Fluxx runs, outcomes); the
+  reference resolver links it to the reception page.
+- Signals for Flagman, declared through `AlertTypeProviderInterface`:
+  `tollbooth.inbound.missing` (expectation missed), `tollbooth.inbound.rejected` (verification
+  failures over a threshold), `tollbooth.inbound.failed` (handler failures),
+  `tollbooth.inbound.quarantined`.
+
+## 11. Screens
+
+An **Inbound** section in Tollbooth's menu, only when the module is enabled. Permissions:
+`tollbooth.inbound.view`, `tollbooth.inbound.operate` (replay, release from quarantine, poll now).
+
+- **Sources**: one row per source: channel, last reception, next expected one, state (on time, late,
+  missing), receptions and failures over 24 h, credentials expiry. Worst first.
+- **Source detail**: configuration summary without secrets, expectation timeline (expected vs
+  received, a missed day stands out), recent receptions, poll history. Action: **Poll now**.
+- **Receptions**: the log, filtered by source, state, period and cause; bulk replay.
+- **Reception detail**: metadata, verification result, raw content viewer (JSON pretty-printed, CSV
+  as a table preview, download), attempts, what it started (Fluxx runs, outcomes and their sends in
+  Signalbox), **Replay**, **Release from quarantine**.
+
+## 12. Health checks
+
+- expectation missed: warning when late, critical after the grace;
+- verification failures over the last hour above a threshold (a rotated secret, critical);
+- handler failures, quarantine not empty (warning);
+- poll not run for three periods, storage unreachable (critical);
+- credentials expiring within 30 days (warning), 7 days or expired (critical);
+- content pruning late (warning).
+
+## 13. Open questions
+
+- **Which channels first**: do our partners mostly drop files on SFTP, on S3, or send mails? It
+  decides whether mailboxes join the V1.
+- **Handlers**: keep both host handlers and Fluxx workflows, or Fluxx only (fewer concepts, but
+  Fluxx becomes needed for files)?
+- **Content retention** defaults: 30 days of originals is useful for replays but keeps personal data;
+  per-source override is planned, what default?
+- **A shared partner record**: the same partner exists in Tollbooth (inbound) and Signalbox
+  (outbound). V1 relies on the shared partner key; a common partner page (kit or contracts) can come
+  later.
+
+## 14. First steps
+
+1. Tollbooth 1.0 first.
+2. Spike on a real case of one of our projects: one webhook source with HMAC and one SFTP source,
+   end to end with a Fluxx workflow, duplicates and a missed expectation.
+3. Settle the open questions, then the V1 in the order of section 3.
