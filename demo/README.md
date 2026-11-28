@@ -64,7 +64,7 @@ Two groups under `/api`, authenticated with `X-Api-Key`:
 
 | Group | Endpoints | Consumers |
 | --- | --- | --- |
-| `catalog` (`/api/catalog`) | `GET /products`, `GET /products/{id}`, `POST /orders`, `GET /orders/{id}`, `GET /reports/sales` (slow, own limit of 20/minute) | `web-shop` (plan pro), `mobile-app` (plan free: its bursts get 429s), `erp-connector` (plan partner) |
+| `catalog` (`/api/catalog`) | `GET /products`, `GET /products/{id}`, `POST /orders`, `GET /orders/{id}`, `GET /reports/sales` (slow, own limit of 20/minute), `POST /stock-syncs` (starts Fluxx's catalog_sync: the run's "Started by" opens the call, and the call lists the run under "Started") | `web-shop` (plan pro), `mobile-app` (plan free: its bursts get 429s), `erp-connector` (plan partner) |
 | `partner` (`/api/partner`) | `GET /stock`, `PUT /stock/{productId}` | `fluxx-sync` (Fluxx's catalog_sync), `erp-connector` |
 
 Keys (derived from the consumer names, see `src/DemoKeys.php`):
@@ -80,6 +80,7 @@ Keys (derived from the consumer names, see `src/DemoKeys.php`):
 curl -H "X-Api-Key: tb_live_webshop00001_webshopDemo2026webshopDemo2026we" http://localhost:8090/api/catalog/products/p_001
 curl -H "X-Api-Key: tb_live_webshop00001_webshopDemo2026webshopDemo2026we" -H "Content-Type: application/json" \
      -d '{"product_id": "p_002", "quantity": 2}' http://localhost:8090/api/catalog/orders
+curl -X POST -H "X-Api-Key: tb_live_erpconnect01_erpconnectorDemo2026erpconnector" http://localhost:8090/api/catalog/stock-syncs
 ```
 
 ## Commands

@@ -63,6 +63,12 @@ final readonly class TrafficCommand
         $product = \sprintf('p_%03d', random_int(1, 40));
         $roll = random_int(1, 100);
 
+        // About every ten minutes at one call per second, the ERP asks for a stock sync: an API call that
+        // starts a Fluxx run, linked both ways (Tollbooth → Fluxx).
+        if (1 === random_int(1, 600)) {
+            return [['erp-connector', 'POST', '/catalog/stock-syncs', null]];
+        }
+
         return match (true) {
             $roll <= 18 => [['web-shop', 'GET', '/catalog/products?page='.random_int(1, 2), null]],
             $roll <= 34 => [['web-shop', 'GET', '/catalog/products/'.(random_int(1, 20) > 1 ? $product : 'p_999'), null]],

@@ -46,6 +46,7 @@ final class DemoKernel extends Kernel
         Api\Catalog\CreateOrder::class,
         Api\Catalog\GetOrder::class,
         Api\Catalog\SalesReport::class,
+        Api\Catalog\RequestStockSync::class,
         Api\Partner\ListStock::class,
         Api\Partner\UpdateStock::class,
     ];
