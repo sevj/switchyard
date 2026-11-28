@@ -296,8 +296,10 @@ reviewed by the user. The URLs follow 4.5.
   summary provider of the kit; the kit does not impose them.
 - **`/switchyard/health.json`**: answers with a token, for monitoring tools that cannot log in, as
   Tollbooth's `health.json` does; it is not behind the login.
-- **Still open**: where "needs attention" comes from: health checks only, or also a provider each
-  product implements.
+- **"Needs attention"** (decided 2026-11-28): the warning and critical health checks only, for now
+  (switchyard-kit 0.3). A product's own items (failures in a row, missed runs, keys about to expire)
+  would come through an `AttentionProviderInterface`, which the kit can add later without changing
+  the existing providers.
 
 ### 2.9 Open questions
 
