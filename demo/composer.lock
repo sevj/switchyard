@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8a00fe36cda7740d4621ba5376fa9ab2",
+    "content-hash": "751349c3931db9c5d254f1e0b84b39d6",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -1436,16 +1436,16 @@
         },
         {
             "name": "sevj/fluxx",
-            "version": "v1.24.0",
+            "version": "dev-feature/switchyard-kit",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "5ff1ef7f2e8b7a9a8e0ad1e9c01fd94ef80fd53f"
+                "reference": "cdbe33a06bb7f348729c190c1a96a9603f67ba05"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/5ff1ef7f2e8b7a9a8e0ad1e9c01fd94ef80fd53f",
-                "reference": "5ff1ef7f2e8b7a9a8e0ad1e9c01fd94ef80fd53f",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/cdbe33a06bb7f348729c190c1a96a9603f67ba05",
+                "reference": "cdbe33a06bb7f348729c190c1a96a9603f67ba05",
                 "shasum": ""
             },
             "require": {
@@ -1479,7 +1479,12 @@
                 "friendsofphp/php-cs-fixer": "^3.95",
                 "phpstan/phpstan": "^2.3",
                 "phpunit/phpunit": "^12.4 || ^13.0",
+                "psr/log": "^3.0",
+                "sevj/switchyard-kit": "dev-feature/shell",
                 "symfony/validator": "^7.4 || ^8.0"
+            },
+            "suggest": {
+                "sevj/switchyard-kit": "To list Fluxx in the launcher of the other Switchyard back offices (Tollbooth...)"
             },
             "type": "symfony-bundle",
             "extra": {
@@ -1527,7 +1532,7 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-28T13:41:50+00:00"
+            "time": "2026-11-28T15:15:52+00:00"
         },
         {
             "name": "sevj/switchyard-kit",
@@ -6647,6 +6652,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
+        "sevj/fluxx": 20,
         "sevj/switchyard-kit": 20,
         "sevj/tollbooth": 20
     },

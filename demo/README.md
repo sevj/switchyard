@@ -106,7 +106,8 @@ screen, and prints the ones that do not answer 200.
   `vendor/` and the cache live in Docker volumes: going through the Windows bind mount is slow, and
   Symfony's glob service discovery can skip classes there. For the same reason the demo lists its
   services one by one in `src/DemoKernel.php`.
-- **Versions.** Fluxx 1.24 as released. Tollbooth comes from its unreleased branch
+- **Versions.** Fluxx comes from its unreleased branch `feature/switchyard-kit` (it declares itself
+  as a suite product, so Tollbooth's pages show the suite bar). Tollbooth comes from its unreleased branch
   `feature/switchyard-kit`: its dashboard is drawn in the shell of sevj/switchyard-kit (branch
   `feature/shell`) with sevj/switchyard-ui 0.1, whose bundles the demo kernel registers before
   Tollbooth's. `composer.json` allows Symfony 7.4 and 8; `composer.lock` pins what
