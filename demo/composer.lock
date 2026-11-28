@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c8571b947b8f00627cdcb56fc768b1ae",
+    "content-hash": "315c9d724fef8918d6ea9c15949f897f",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -1501,16 +1501,16 @@
         },
         {
             "name": "sevj/fluxx",
-            "version": "dev-feature/kit-shell",
+            "version": "v2.0.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "58601a90149a27ba1ecdee1460eab5eb43c49eea"
+                "reference": "6dfb873a8d7f982bbc9533ca2e0c4d0aeaa2450d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/58601a90149a27ba1ecdee1460eab5eb43c49eea",
-                "reference": "58601a90149a27ba1ecdee1460eab5eb43c49eea",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/6dfb873a8d7f982bbc9533ca2e0c4d0aeaa2450d",
+                "reference": "6dfb873a8d7f982bbc9533ca2e0c4d0aeaa2450d",
                 "shasum": ""
             },
             "require": {
@@ -1599,7 +1599,7 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-28T17:33:02+00:00"
+            "time": "2026-11-28T17:39:54+00:00"
         },
         {
             "name": "sevj/headway",
@@ -7068,9 +7068,7 @@
     "packages-dev": [],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "sevj/fluxx": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

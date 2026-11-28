@@ -17,7 +17,7 @@
         "doctrine/dbal": "^4.0",
         "doctrine/doctrine-bundle": "^3.2",
         "doctrine/orm": "^3.7",
-        "sevj/fluxx": "dev-feature/kit-shell",
+        "sevj/fluxx": "^2.0",
         "sevj/headway": "^0.1.1",
         "sevj/switchyard-contracts": "^0.1",
         "sevj/switchyard-ui": "^0.1.8",
