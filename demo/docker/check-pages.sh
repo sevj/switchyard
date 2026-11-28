@@ -81,6 +81,9 @@ expect 200 /switchyard/fluxx/runs
 expect 403 /switchyard/fluxx/runtime
 expect 403 /switchyard/fluxx/users
 expect 403 /switchyard/tollbooth/catalog/map
+links=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard/fluxx/workflows" | grep -o '<a href="[^"]*" role="menuitem"' | sed 's/<a href="\([^"]*\)".*/\1/' | tr '\n' ' ')
+if [ "$links" != "/switchyard/fluxx " ]; then FAILED=$((FAILED + 1)); fi
+echo "launcher for the viewer: $links(expected /switchyard/fluxx only)"
 
 rm -f "$JAR"
 echo "$FAILED page(s) did not answer as expected."

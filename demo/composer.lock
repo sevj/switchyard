@@ -1538,12 +1538,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "fdb41b6d648fd420029a5660e03d502fd327d5a3"
+                "reference": "d1951dfe42a250a0bc4f0c102930ef7d2f05da2c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/fdb41b6d648fd420029a5660e03d502fd327d5a3",
-                "reference": "fdb41b6d648fd420029a5660e03d502fd327d5a3",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/d1951dfe42a250a0bc4f0c102930ef7d2f05da2c",
+                "reference": "d1951dfe42a250a0bc4f0c102930ef7d2f05da2c",
                 "shasum": ""
             },
             "require": {
@@ -1564,10 +1564,11 @@
                 "phpstan/phpstan": "^2.3",
                 "phpunit/phpunit": "^12.4 || ^13.4",
                 "symfony/security-core": "^7.4 || ^8.0",
+                "symfony/security-http": "^7.4 || ^8.0",
                 "symfony/yaml": "^7.4 || ^8.0"
             },
             "suggest": {
-                "symfony/security-bundle": "To show the logged-in user in the suite bar"
+                "symfony/security-bundle": "To show the logged-in user in the suite bar and list only the products they can open"
             },
             "default-branch": true,
             "type": "symfony-bundle",
@@ -1610,7 +1611,7 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-11-28T14:51:14+00:00"
+            "time": "2026-11-28T15:46:53+00:00"
         },
         {
             "name": "sevj/switchyard-ui",
