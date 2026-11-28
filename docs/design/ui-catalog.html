@@ -1,0 +1,1178 @@
+<title>Switchyard UI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a component catalogue; each block = name + class + live sample + note. Tokens below are the draft of switchyard-ui's tokens (from Tollbooth's dashboard). */
+:root{
+  --sy-bg:#0D0E10;--sy-side:#0F1012;--sy-bar:#08090A;--sy-panel:#131518;--sy-block:#15171A;--sy-raise:#1A1D21;--sy-hover:#22262B;--sy-sel:#2A2E34;
+  --sy-line:#24282D;--sy-line-soft:#1F2226;--sy-line-strong:#2C3036;--sy-edge:#4C525A;
+  --sy-text:#EDEAE3;--sy-text-strong:#F4F1EA;--sy-text-soft:#D9D6CF;--sy-muted:#9C988F;--sy-faint:#8A867D;--sy-nav:#A29E95;
+  --sy-accent:#F0B429;--sy-accent-soft:#FFD27A;--sy-accent-hover:#FFC94D;--sy-on-accent:#0D0E10;
+  --sy-ok:#8FD69C;--sy-bad:#FF8A7A;--sy-warn:#FFB36B;--sy-violet:#C3A8FF;--sy-neutral:#C9C5BC;--sy-dim:#6B7078;--sy-off:#5E5A53;--sy-off-line:#3A3E44;
+  --sy-row-hover:#17191C;--sy-row-sel:#1D2024;--sy-row-bad:#1C1A1A;--sy-row-warn:#16140F;--sy-sunken:#101215;--sy-btn-text:#E4E1DA;
+  --sy-tint-ok:#1D2A20;--sy-tint-bad:#2D1D1B;--sy-tint-accent:#33290F;--sy-tint-warn:#33240F;--sy-tint-violet:#2A2335;--sy-tint-neutral:#24272B;--sy-border-bad:#4A2A26;
+  --sy-stripe-a:#15171A;--sy-stripe-b:#181A1D;--sy-scrim:rgba(5,6,7,.62);
+  --sy-cyan:#3FD3E6;--sy-pink:#F28AB5;--sy-blue:#6AA6FF;--sy-teal:#4FD1C5;
+  --sy-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sy-sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){
+  --sy-bg:#F6F5F2;--sy-side:#EFEDE8;--sy-bar:#E9E6E0;--sy-panel:#FFFFFF;--sy-block:#FCFBF9;--sy-raise:#F3F1EC;--sy-hover:#E9E6E0;--sy-sel:#D8D4CC;
+  --sy-line:#E2DFD8;--sy-line-soft:#ECE9E3;--sy-line-strong:#D3CFC6;--sy-edge:#A39E94;
+  --sy-text:#211F1B;--sy-text-strong:#0F0E0C;--sy-text-soft:#3A3631;--sy-muted:#6B675F;--sy-faint:#827C72;--sy-nav:#5C5852;
+  --sy-accent:#A86A00;--sy-accent-soft:#7E4F00;--sy-accent-hover:#8F5A00;--sy-on-accent:#FFFFFF;
+  --sy-ok:#2E7D3F;--sy-bad:#C23B28;--sy-warn:#B25A0B;--sy-violet:#7348C2;--sy-neutral:#5A554D;--sy-dim:#9A958C;--sy-off:#B1ABA1;--sy-off-line:#CFCAC1;
+  --sy-row-hover:#F3F1EC;--sy-row-sel:#ECE9E3;--sy-row-bad:#FDF1EE;--sy-row-warn:#FCF7EB;--sy-sunken:#F6F5F2;--sy-btn-text:#2A2723;
+  --sy-tint-ok:#E3F2E6;--sy-tint-bad:#FBE6E1;--sy-tint-accent:#F7EBD2;--sy-tint-warn:#FBEADB;--sy-tint-violet:#EEE6FA;--sy-tint-neutral:#ECE9E3;--sy-border-bad:#E8B7AE;
+  --sy-stripe-a:#FCFBF9;--sy-stripe-b:#F2F0EB;--sy-scrim:rgba(33,31,27,.38);
+  --sy-cyan:#0A7E90;--sy-pink:#B8367A;--sy-blue:#2D5FC9;--sy-teal:#127A72;
+  color-scheme:light;
+}}
+:root[data-theme=light]{
+  --sy-bg:#F6F5F2;--sy-side:#EFEDE8;--sy-bar:#E9E6E0;--sy-panel:#FFFFFF;--sy-block:#FCFBF9;--sy-raise:#F3F1EC;--sy-hover:#E9E6E0;--sy-sel:#D8D4CC;
+  --sy-line:#E2DFD8;--sy-line-soft:#ECE9E3;--sy-line-strong:#D3CFC6;--sy-edge:#A39E94;
+  --sy-text:#211F1B;--sy-text-strong:#0F0E0C;--sy-text-soft:#3A3631;--sy-muted:#6B675F;--sy-faint:#827C72;--sy-nav:#5C5852;
+  --sy-accent:#A86A00;--sy-accent-soft:#7E4F00;--sy-accent-hover:#8F5A00;--sy-on-accent:#FFFFFF;
+  --sy-ok:#2E7D3F;--sy-bad:#C23B28;--sy-warn:#B25A0B;--sy-violet:#7348C2;--sy-neutral:#5A554D;--sy-dim:#9A958C;--sy-off:#B1ABA1;--sy-off-line:#CFCAC1;
+  --sy-row-hover:#F3F1EC;--sy-row-sel:#ECE9E3;--sy-row-bad:#FDF1EE;--sy-row-warn:#FCF7EB;--sy-sunken:#F6F5F2;--sy-btn-text:#2A2723;
+  --sy-tint-ok:#E3F2E6;--sy-tint-bad:#FBE6E1;--sy-tint-accent:#F7EBD2;--sy-tint-warn:#FBEADB;--sy-tint-violet:#EEE6FA;--sy-tint-neutral:#ECE9E3;--sy-border-bad:#E8B7AE;
+  --sy-stripe-a:#FCFBF9;--sy-stripe-b:#F2F0EB;--sy-scrim:rgba(33,31,27,.38);
+  --sy-cyan:#0A7E90;--sy-pink:#B8367A;--sy-blue:#2D5FC9;--sy-teal:#127A72;
+  color-scheme:light;
+}
+:root[data-theme=dark]{color-scheme:dark}
+
+/* ============ switchyard-ui draft (everything prefixed sy-) ============ */
+@layer switchyard{
+*{box-sizing:border-box}
+body{margin:0;background:var(--sy-bg);color:var(--sy-text);font-family:var(--sy-sans)}
+a{color:var(--sy-accent);text-decoration:none}
+a:hover{color:var(--sy-accent-soft)}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:2px solid var(--sy-accent);outline-offset:1px}
+.sy-m{font-family:var(--sy-mono)}.sy-mu{color:var(--sy-muted)}
+.sy-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sy-th{font:500 11px var(--sy-mono);color:var(--sy-faint);text-transform:uppercase;letter-spacing:.06em}
+
+/* icons */
+.sy-icon{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.sy-icon.sm{width:12px;height:12px}
+
+/* suite bar */
+.sy-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-height:40px;padding:6px 16px;background:var(--sy-bar);border-bottom:1px solid var(--sy-line);font:12px var(--sy-mono)}
+.sy-bar-brand{display:flex;align-items:center;gap:8px;color:var(--sy-muted);font:600 11px var(--sy-mono);letter-spacing:.06em}
+.sy-launch{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;border:1px solid var(--sy-line-strong);background:var(--sy-raise);color:var(--sy-btn-text);font:500 12px var(--sy-sans);cursor:pointer}
+.sy-bar-search{margin-left:auto;display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;width:300px;max-width:100%;background:var(--sy-panel);border:1px solid var(--sy-line);color:var(--sy-faint);font:12px var(--sy-sans)}
+.sy-bar-search kbd,.sy-kbd{margin-left:auto;font:10px var(--sy-mono);color:var(--sy-faint);border:1px solid var(--sy-line-strong);padding:0 4px}
+.sy-bar-health,.sy-bar-user{display:flex;align-items:center;gap:8px;color:var(--sy-text-soft)}
+.sy-avatar{width:24px;height:24px;flex:none;display:grid;place-items:center;background:var(--sy-tint-accent);color:var(--sy-accent);font:700 10px var(--sy-mono)}
+
+/* side menu */
+.sy-side{width:232px;max-width:100%;padding:18px 12px;border-right:1px solid var(--sy-line-soft);display:flex;flex-direction:column;gap:4px;background:var(--sy-side)}
+.sy-brand{display:flex;align-items:center;gap:10px;padding:4px 12px 18px;color:var(--sy-text)}
+.sy-brand span{font:700 16px var(--sy-mono);letter-spacing:-.02em}
+.sy-nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;color:var(--sy-nav);font-size:14px}
+.sy-nav:hover{color:var(--sy-text);background:var(--sy-row-hover)}
+.sy-nav.on{background:var(--sy-row-sel);color:var(--sy-text-strong)}
+.sy-nav.on .sy-icon{stroke:var(--sy-accent)}
+.sy-nav .sy-count{margin-left:auto;font:11px var(--sy-mono);color:var(--sy-muted)}
+.sy-count.running{color:var(--sy-accent)}.sy-count.bad{color:var(--sy-bad)}.sy-count.warning{color:var(--sy-warn)}
+.sy-sep{height:1px;background:var(--sy-line-soft);margin:12px 4px}
+.sy-side-label{font:500 10px var(--sy-mono);color:var(--sy-faint);text-transform:uppercase;letter-spacing:.06em;padding:0 12px 6px}
+.sy-side-foot{margin-top:auto;padding:16px 12px 0;display:flex;flex-direction:column;gap:6px;font:11px var(--sy-mono);color:var(--sy-faint)}
+.sy-theme{display:flex;border:1px solid var(--sy-line)}
+.sy-theme button{flex:1;height:24px;background:transparent;border:0;color:var(--sy-faint);font:11px var(--sy-mono);cursor:pointer}
+.sy-theme button[aria-pressed=true]{background:var(--sy-raise);color:var(--sy-text)}
+
+/* top bar */
+.sy-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:64px;border-bottom:1px solid var(--sy-line-soft);padding:12px 0}
+.sy-crumbs{font:13px var(--sy-mono);color:var(--sy-muted)}
+.sy-crumbs a{color:var(--sy-muted)}.sy-crumbs .slash{color:var(--sy-edge)}.sy-crumbs .here{color:var(--sy-text)}
+.sy-env{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;background:var(--sy-raise);border:1px solid var(--sy-line-strong);font:12px var(--sy-mono)}
+
+/* page head */
+.sy-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.sy-head h1{margin:0 0 6px;font-size:26px;font-weight:600;letter-spacing:-.02em}
+.sy-head .sub{font:13px var(--sy-mono);color:var(--sy-muted)}
+.sy-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* buttons */
+.sy-btn{height:32px;padding:0 12px;background:var(--sy-raise);border:1px solid var(--sy-line-strong);color:var(--sy-btn-text);font:500 13px var(--sy-sans);display:inline-flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}
+.sy-btn:hover{background:var(--sy-hover);color:var(--sy-btn-text)}
+.sy-btn.pri{background:var(--sy-accent);border-color:var(--sy-accent);color:var(--sy-on-accent);font-weight:600}
+.sy-btn.pri:hover{background:var(--sy-accent-hover)}
+.sy-btn.dng{color:var(--sy-bad);border-color:var(--sy-border-bad)}
+.sy-btn.dng.solid{background:var(--sy-bad);border-color:var(--sy-bad);color:var(--sy-on-accent);font-weight:600}
+.sy-btn.sm{height:28px;font-size:12px;padding:0 10px}
+.sy-btn.ghost{background:transparent;border-color:transparent}
+.sy-btn:disabled,.sy-btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+
+/* segmented control, filter chips, search */
+.sy-segs{display:flex;background:var(--sy-panel);border:1px solid var(--sy-line);padding:1px;width:max-content;max-width:100%;flex-wrap:wrap}
+.sy-segs.inset{background:var(--sy-side)}
+.sy-seg{display:inline-flex;align-items:center;height:30px;padding:0 12px;color:var(--sy-muted);font:500 12px var(--sy-mono);background:none;border:0;cursor:pointer}
+.sy-seg:hover{color:var(--sy-text)}
+.sy-seg[aria-pressed=true],.sy-seg.sel{background:var(--sy-sel);color:var(--sy-text-strong)}
+.sy-filters{display:flex;flex-wrap:wrap;gap:8px}
+.sy-flt{height:32px;padding:0 10px;background:var(--sy-panel);border:1px solid var(--sy-line);color:var(--sy-neutral);font:12px var(--sy-mono);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.sy-flt b{color:var(--sy-text);font-weight:500}
+.sy-flt.on{border-color:var(--sy-edge)}
+.sy-search{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;width:280px;max-width:100%;background:var(--sy-panel);border:1px solid var(--sy-line)}
+.sy-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--sy-text);font:13px var(--sy-sans)}
+.sy-search input::placeholder{color:var(--sy-faint)}
+
+/* status */
+.sy-dot{width:7px;height:7px;flex:none;display:inline-block;background:var(--sy-dim)}
+.sy-badge{display:inline-flex;align-items:center;gap:6px;font:600 10px var(--sy-mono);padding:2px 6px;letter-spacing:.02em;white-space:nowrap;background:var(--sy-tint-neutral);color:var(--sy-neutral)}
+.sy-badge.lg{font-size:12px;padding:4px 8px}
+.ok{--tone:var(--sy-ok);--tint:var(--sy-tint-ok)}
+.warning{--tone:var(--sy-warn);--tint:var(--sy-tint-warn)}
+.bad{--tone:var(--sy-bad);--tint:var(--sy-tint-bad)}
+.info{--tone:var(--sy-dim);--tint:var(--sy-tint-neutral)}
+.neutral{--tone:var(--sy-neutral);--tint:var(--sy-tint-neutral)}
+.running{--tone:var(--sy-accent);--tint:var(--sy-tint-accent)}
+.waiting{--tone:var(--sy-violet);--tint:var(--sy-tint-violet)}
+.off{--tone:var(--sy-off);--tint:var(--sy-tint-neutral)}
+.sy-dot.ok,.sy-dot.warning,.sy-dot.bad,.sy-dot.info,.sy-dot.neutral,.sy-dot.running,.sy-dot.waiting,.sy-dot.off{background:var(--tone)}
+.sy-badge.ok,.sy-badge.warning,.sy-badge.bad,.sy-badge.info,.sy-badge.neutral,.sy-badge.running,.sy-badge.waiting,.sy-badge.off{background:var(--tint);color:var(--tone)}
+.sy-badge.solid{background:var(--tone);color:var(--sy-on-accent)}
+.sy-badge.striped{background:repeating-linear-gradient(135deg,var(--tint) 0 5px,transparent 5px 9px);box-shadow:inset 0 0 0 1px var(--tint)}
+.sy-dot.pulse{animation:sy-pulse 1.6s ease-in-out infinite}
+@keyframes sy-pulse{50%{opacity:.35}}
+.sy-tag{font:600 10px var(--sy-mono);padding:2px 5px;background:var(--sy-tint-accent);color:var(--sy-accent);letter-spacing:.02em}
+.sy-chip{font:12px var(--sy-mono);padding:3px 8px;background:var(--sy-raise);border:1px solid var(--sy-line-strong);color:var(--sy-text-soft);display:inline-flex;align-items:center;gap:6px}
+.sy-step{display:inline-flex;align-items:center;gap:7px;font:500 12px var(--sy-mono);padding:3px 9px 3px 7px;color:var(--st,var(--sy-neutral));background:color-mix(in srgb,var(--st,var(--sy-neutral)) 14%,transparent);white-space:nowrap}
+.sy-step i{width:7px;height:7px;flex:none;display:inline-block;background:currentColor}
+.sy-step.read{--st:var(--sy-cyan)}
+.sy-step.transform{--st:var(--sy-violet)}
+.sy-step.splitter{--st:var(--sy-accent)}
+.sy-step.write{--st:var(--sy-ok)}
+.sy-step.linker{--st:var(--sy-pink)}
+.sy-step.check{--st:var(--sy-blue)}
+.sy-step.join{--st:var(--sy-faint);background:transparent;box-shadow:inset 0 0 0 1px var(--sy-line-strong)}
+.sy-step.loop{--st:var(--sy-teal);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--sy-teal) 18%,transparent) 0 6px,color-mix(in srgb,var(--sy-teal) 8%,transparent) 6px 12px)}
+.sy-step.poll{--st:var(--sy-violet);background:transparent;box-shadow:inset 0 0 0 1px var(--sy-violet)}
+.sy-step.poll i{border-radius:50%}
+
+/* containers */
+.sy-panel{background:var(--sy-panel);border:1px solid var(--sy-line)}
+.sy-ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:12px 20px;border-bottom:1px solid var(--sy-line)}
+.sy-ph h2{margin:0;font-size:14px;font-weight:600}
+.sy-ph h2 small{font:400 12px var(--sy-mono);color:var(--sy-muted);margin-left:6px}
+.sy-tabs{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--sy-line);padding:0 12px}
+.sy-tabs [role=tab]{height:44px;padding:0 12px;background:transparent;border:0;color:var(--sy-muted);font:500 12px var(--sy-mono);cursor:pointer}
+.sy-tabs [role=tab][aria-selected=true]{color:var(--sy-text-strong);box-shadow:inset 0 -2px 0 var(--sy-accent)}
+.sy-tabs .ct{font:11px var(--sy-mono);color:var(--sy-muted);margin-left:auto;padding-right:8px}
+.sy-empty{padding:28px 20px;color:var(--sy-muted);font-size:13px;display:flex;align-items:center;gap:10px}
+
+/* notices */
+.sy-notice{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;background:var(--sy-panel);border:1px solid var(--sy-line);font-size:13px}
+.sy-notice .sy-dot{margin-top:6px}
+.sy-notice.bad{border-color:var(--sy-border-bad);background:var(--sy-row-bad)}
+.sy-notice.warning{background:var(--sy-row-warn)}
+.sy-notice b{font-weight:600}
+
+/* figures */
+.sy-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--sy-line);border:1px solid var(--sy-line)}
+.sy-kpi{background:var(--sy-panel);padding:16px 18px 12px;min-width:0}
+.sy-kpi .value{display:flex;align-items:baseline;gap:10px;margin:8px 0 10px}
+.sy-kpi .value strong{font:600 26px var(--sy-mono);font-variant-numeric:tabular-nums}
+.sy-kpi .value small{font-size:15px;color:var(--sy-muted);font-weight:600}
+.sy-kpi .delta{font:12px var(--sy-mono);color:var(--sy-muted)}
+.sy-kpi .delta.good{color:var(--sy-ok)}.sy-kpi .delta.bad{color:var(--sy-bad)}
+.sy-kpi svg{display:block;width:100%;height:28px}
+.sy-spark-line{fill:none;stroke:var(--sy-accent);stroke-width:1.5}
+.sy-spark-area{fill:var(--sy-tint-accent);stroke:none}
+.sy-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--sy-line);border:1px solid var(--sy-line)}
+.sy-stat{background:var(--sy-panel);padding:14px 18px}
+.sy-stat .v{font:600 22px var(--sy-mono);margin-top:6px;font-variant-numeric:tabular-nums}
+.sy-stat .v small{font-size:13px;color:var(--sy-muted);font-weight:400}
+.sy-stat .v.bad{color:var(--sy-bad)}
+.sy-quota{display:flex;align-items:center;gap:10px;font:12px var(--sy-mono)}
+.sy-bar-track{height:6px;background:var(--sy-line-soft);flex:1;display:block;min-width:60px}
+.sy-bar-track span{display:block;height:6px;background:var(--sy-accent)}
+.sy-bar-track.full span{background:repeating-linear-gradient(135deg,var(--sy-accent) 0 5px,var(--sy-bg) 5px 9px)}
+.sy-bar-track.ok span{background:var(--sy-ok)}
+.sy-progress{display:flex;height:6px;background:var(--sy-line-soft)}
+.sy-progress .ok{background:var(--sy-ok)}.sy-progress .bad{background:var(--sy-bad)}.sy-progress .rest{background:repeating-linear-gradient(135deg,var(--sy-accent) 0 5px,var(--sy-bg) 5px 9px)}
+
+/* tables */
+.sy-table-wrap{container-type:inline-size;overflow-x:auto}
+.sy-table{display:grid;grid-template-columns:var(--cols);min-width:var(--min,0)}
+.sy-tr{display:contents}
+.sy-tr>*{padding:10px 14px;border-bottom:1px solid var(--sy-line-soft);font:12px var(--sy-mono);color:var(--sy-text-soft);display:flex;align-items:center;gap:8px;min-width:0}
+.sy-tr>*:first-child{padding-left:20px}.sy-tr>*:last-child{padding-right:20px}
+.sy-tr.head>*{font:500 10px var(--sy-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sy-faint);padding-top:9px;padding-bottom:9px;border-bottom-color:var(--sy-line)}
+a.sy-tr:hover>*{background:var(--sy-row-hover);color:var(--sy-text-strong)}
+.sy-tr.bad>*{background:var(--sy-row-bad)}
+.sy-tr.sel>*{background:var(--sy-row-sel)}
+.sy-tr .r{justify-content:flex-end;text-align:right}
+.sy-tr .strong{color:var(--sy-text);font:600 13px var(--sy-sans)}
+.sy-tr small{font-size:11px;color:var(--sy-faint)}
+.sy-tr .cell-stack{flex-direction:column;align-items:flex-start;gap:3px}
+.sy-sort{color:inherit;display:inline-flex;gap:4px}
+.sy-sort.on{color:var(--sy-text)}
+.sy-group{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 20px;background:var(--sy-sunken);border-bottom:1px solid var(--sy-line-soft);font:600 12px var(--sy-mono);color:var(--sy-neutral);cursor:pointer}
+.sy-group .n{margin-left:auto;font-weight:400;color:var(--sy-muted)}
+.sy-cell-label{display:none}
+@container (max-width:560px){
+  .sy-table{display:block;min-width:0}
+  .sy-tr{display:block;border-bottom:1px solid var(--sy-line)}
+  .sy-tr.head{display:none}
+  .sy-tr>*{border:0;padding:4px 16px;justify-content:space-between}
+  .sy-tr>*:first-child{padding-top:12px}.sy-tr>*:last-child{padding-bottom:12px}
+  .sy-tr .r{justify-content:space-between}
+  .sy-cell-label{display:inline;font:500 10px var(--sy-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sy-faint)}
+  .sy-group{display:flex}
+}
+.sy-foot{font:12px var(--sy-mono);color:var(--sy-muted);padding:12px 20px;border-top:1px solid var(--sy-line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.sy-pages{display:flex;gap:2px;align-items:center}
+.sy-pages a,.sy-pages span{min-width:28px;height:28px;display:inline-grid;place-items:center;padding:0 6px;font:12px var(--sy-mono);color:var(--sy-muted);border:1px solid transparent}
+.sy-pages a:hover{background:var(--sy-row-hover);color:var(--sy-text)}
+.sy-pages [aria-current]{border-color:var(--sy-edge);color:var(--sy-text-strong);background:var(--sy-raise)}
+.sy-kv{display:grid;grid-template-columns:130px minmax(0,1fr);gap:9px 14px;font:12px var(--sy-mono);padding:16px 20px}
+.sy-kv dt{color:var(--sy-faint)}.sy-kv dd{margin:0;overflow-wrap:anywhere}
+.sy-kv .sep{grid-column:1/-1;height:1px;background:var(--sy-line-soft);margin:2px 0}
+
+/* forms */
+.sy-form{padding:20px;display:flex;flex-direction:column;gap:18px}
+.sy-field{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.sy-field>label,.sy-field>span{font-weight:600}
+.sy-field input,.sy-field select,.sy-field textarea{min-height:36px;padding:0 10px;background:var(--sy-bg);border:1px solid var(--sy-line-strong);color:var(--sy-text);font:13px var(--sy-mono);width:100%}
+.sy-field textarea{padding:8px 10px;line-height:1.6;resize:vertical}
+.sy-field input:focus,.sy-field select:focus,.sy-field textarea:focus{outline:2px solid var(--sy-accent);outline-offset:0}
+.sy-field [aria-invalid=true]{border-color:var(--sy-bad)}
+.sy-field small{color:var(--sy-muted);font-size:12px}
+.sy-field .err{color:var(--sy-bad);font-size:12px}
+.sy-check{display:flex;gap:10px;align-items:flex-start;font-size:13px}
+.sy-check input{width:16px;height:16px;margin:1px 0 0;accent-color:var(--sy-accent)}
+.sy-form-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+
+/* code */
+.sy-code{margin:0;padding:16px 20px;font:12.5px/1.7 var(--sy-mono);color:var(--sy-text-soft);overflow-x:auto;background:var(--sy-panel)}
+.sy-code .at{color:var(--sy-accent)}.sy-code .kw{color:var(--sy-violet)}.sy-code .s{color:var(--sy-ok)}.sy-code .nu{color:var(--sy-warn)}
+
+/* live */
+.sy-live{display:inline-flex;align-items:center;gap:8px;font:12px var(--sy-mono);color:var(--sy-muted)}
+.sy-live b{font-weight:500;color:var(--sy-text-soft)}
+.sy-live.error b{color:var(--sy-bad)}.sy-live.offline b{color:var(--sy-warn)}
+.sy-spinner{width:10px;height:10px;border:1.5px solid var(--sy-line-strong);border-top-color:var(--sy-accent);border-radius:50%;animation:sy-spin .8s linear infinite}
+@keyframes sy-spin{to{transform:rotate(360deg)}}
+.sy-skeleton{display:flex;flex-direction:column;gap:10px;padding:16px 20px}
+.sy-skeleton i{display:block;height:12px;background:linear-gradient(90deg,var(--sy-line-soft),var(--sy-raise),var(--sy-line-soft));background-size:200% 100%;animation:sy-shimmer 1.4s linear infinite}
+@keyframes sy-shimmer{to{background-position:-200% 0}}
+
+/* dialog */
+.sy-dialog{background:var(--sy-panel);border:1px solid var(--sy-line-strong);box-shadow:0 20px 50px rgba(0,0,0,.35);width:440px;max-width:100%}
+.sy-dialog header{padding:18px 20px 6px;display:flex;gap:12px;align-items:flex-start}
+.sy-dialog h3{margin:0 0 6px;font-size:16px;font-weight:600}
+.sy-dialog p{margin:0;font-size:13px;color:var(--sy-text-soft);line-height:1.5}
+.sy-dialog .body{padding:12px 20px;display:flex;flex-direction:column;gap:14px}
+.sy-dialog footer{padding:14px 20px;border-top:1px solid var(--sy-line);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.sy-dialog .what{font:12px var(--sy-mono);background:var(--sy-sunken);border:1px solid var(--sy-line);padding:8px 10px;color:var(--sy-text)}
+
+/* icon-only button */
+.sy-btn.icon{width:32px;padding:0;justify-content:center}
+.sy-btn.icon.sm{width:28px}
+
+/* switch */
+.sy-switch{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1px solid var(--sy-line);background:var(--sy-panel);cursor:pointer}
+.sy-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.sy-switch .knob{flex:none;width:34px;height:18px;margin-top:1px;background:var(--sy-line-strong);position:relative;transition:background .15s}
+.sy-switch .knob::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;background:var(--sy-text-soft);transition:transform .15s}
+.sy-switch input:checked+.knob{background:var(--sy-accent)}
+.sy-switch input:checked+.knob::after{transform:translateX(16px);background:var(--sy-on-accent)}
+.sy-switch input:focus-visible+.knob{outline:2px solid var(--sy-accent);outline-offset:2px}
+.sy-switch .txt{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.sy-switch .txt b{font-weight:600}
+.sy-switch .txt small{color:var(--sy-muted);font-size:12px;line-height:1.5}
+
+/* legend */
+.sy-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font:11px var(--sy-mono);color:var(--sy-muted)}
+.sy-legend span{display:inline-flex;align-items:center;gap:6px}
+.sy-legend i{width:10px;height:10px;display:inline-block;background:var(--tone,var(--sy-dim))}
+.sy-legend i.line{height:0;width:18px;border-top:2px solid var(--tone,var(--sy-dim))}
+.sy-legend i.dash{height:0;width:18px;border-top:1px dashed var(--sy-edge);background:none}
+
+/* bar chart */
+.sy-chart{padding:16px 20px 12px;display:flex;flex-direction:column;gap:8px}
+.sy-chart svg{display:block;width:100%;height:170px;overflow:visible}
+.sy-chart .grid line{stroke:var(--sy-line-soft);stroke-width:1}
+.sy-chart .tick{font:10px var(--sy-mono);fill:var(--sy-faint)}
+.sy-chart .b-ok{fill:var(--sy-sel)}.sy-chart .b-bad{fill:var(--sy-bad)}
+.sy-chart .hover rect{fill:var(--sy-accent)}
+.sy-tip{position:absolute;transform:translate(-50%,-100%);margin-top:-8px;background:var(--sy-raise);border:1px solid var(--sy-line-strong);padding:6px 8px;font:11px var(--sy-mono);color:var(--sy-text);white-space:nowrap;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.sy-tip b{font-weight:600}
+
+/* collapsible block */
+.sy-collapse{border:1px solid var(--sy-line);background:var(--sy-panel)}
+.sy-collapse>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 14px;font:12px var(--sy-mono);color:var(--sy-text-soft);cursor:pointer}
+.sy-collapse>summary::-webkit-details-marker{display:none}
+.sy-collapse>summary .sy-icon{transition:transform .15s;color:var(--sy-muted)}
+.sy-collapse[open]>summary .sy-icon{transform:rotate(180deg)}
+.sy-collapse>summary .meta{margin-left:auto;color:var(--sy-faint);font-size:11px}
+.sy-collapse[open]>summary{border-bottom:1px solid var(--sy-line-soft)}
+
+/* error box */
+.sy-error{border:1px solid var(--sy-border-bad);background:var(--sy-row-bad)}
+.sy-error .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;border-bottom:1px solid var(--sy-border-bad)}
+.sy-error .msg{padding:12px 16px 4px;font:13px/1.5 var(--sy-mono);color:var(--sy-text);overflow-wrap:anywhere}
+.sy-error .where{padding:0 16px 12px;font:11px var(--sy-mono);color:var(--sy-muted);overflow-wrap:anywhere}
+.sy-error .top time{margin-left:auto;font:11px var(--sy-mono);color:var(--sy-muted)}
+
+/* health checks */
+.sy-checks{display:flex;flex-direction:column}
+.sy-check-row{display:grid;grid-template-columns:10px minmax(140px,190px) minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--sy-line-soft);font-size:13px}
+.sy-check-row:last-child{border-bottom:0}
+.sy-check-row.warning{background:var(--sy-row-warn)}.sy-check-row.bad{background:var(--sy-row-bad)}
+.sy-check-row .n{font:12px var(--sy-mono);color:var(--sy-text)}
+.sy-check-row .t{font:12px var(--sy-mono);color:var(--sy-faint);text-align:right}
+.sy-facts{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px 20px;border-top:1px solid var(--sy-line);font:11px var(--sy-mono);color:var(--sy-muted)}
+.sy-facts b{color:var(--sy-text-soft);font-weight:500}
+
+/* activity feed */
+.sy-feed{display:flex;flex-direction:column}
+.sy-feed-row{display:grid;grid-template-columns:64px 10px minmax(0,1fr);gap:12px;align-items:baseline;padding:9px 20px;border-bottom:1px solid var(--sy-line-soft);font:12px var(--sy-mono);color:var(--sy-text-soft)}
+.sy-feed-row:last-child{border-bottom:0}
+.sy-feed-row time{color:var(--sy-faint)}
+.sy-feed-row .sy-dot{align-self:center}
+.sy-feed-row.fresh{animation:sy-fresh 1.6s ease-out}
+@keyframes sy-fresh{from{background:var(--sy-tint-accent)}to{background:transparent}}
+
+/* custom step tone */
+.sy-step.custom{--st:var(--step-tone)}
+
+/* login */
+.sy-login{width:360px;max-width:100%;background:var(--sy-panel);border:1px solid var(--sy-line)}
+.sy-login .top{padding:22px 24px 8px;display:flex;align-items:center;gap:10px}
+.sy-login .top span{font:700 16px var(--sy-mono)}
+.sy-menu{background:var(--sy-raise);border:1px solid var(--sy-line-strong);padding:6px;width:260px;max-width:100%}
+.sy-menu .lbl{font:500 10px var(--sy-mono);color:var(--sy-faint);text-transform:uppercase;letter-spacing:.06em;padding:6px 10px 8px}
+.sy-menu a,.sy-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;color:var(--sy-text-soft);font:12px var(--sy-mono);background:none;border:0;cursor:pointer;text-align:left}
+.sy-menu a:hover,.sy-menu button:hover,.sy-menu [aria-current]{background:var(--sy-sel);color:var(--sy-text-strong)}
+.sy-menu .sep{height:1px;background:var(--sy-line);margin:6px 0}
+}
+
+/* ============ catalogue page chrome (not part of the package) ============ */
+.cat{max-width:1180px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.cat-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--sy-line)}
+.cat-head h1{margin:0 0 6px;font:700 28px var(--sy-mono);letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
+.cat-head p{margin:0;color:var(--sy-muted);font-size:14px;max-width:62ch;line-height:1.5}
+.toc{display:flex;flex-wrap:wrap;gap:4px 14px;padding:14px 0 8px;font:12px var(--sy-mono)}
+.toc a{color:var(--sy-muted)}.toc a:hover{color:var(--sy-text)}
+.cat h2.sec{font:600 12px var(--sy-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--sy-faint);margin:44px 0 14px;display:flex;align-items:center;gap:10px}
+.cat h2.sec::after{content:"";flex:1;height:1px;background:var(--sy-line)}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px}
+.blk{border:1px solid var(--sy-line);background:var(--sy-bg);min-width:0;display:flex;flex-direction:column}
+.blk.wide{grid-column:1/-1}
+.blk-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--sy-line-soft)}
+.blk-h b{font-size:13px;font-weight:600}
+.blk-h code{font:11px var(--sy-mono);color:var(--sy-accent)}
+.stage{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;flex:1}
+.stage.row{flex-direction:row;flex-wrap:wrap;align-items:center}
+.stage.sunk{background:var(--sy-sunken)}
+.note{padding:10px 14px;border-top:1px solid var(--sy-line-soft);font-size:12px;color:var(--sy-muted);line-height:1.55}
+.note b{color:var(--sy-text-soft);font-weight:600}
+.q{color:var(--sy-accent);font-weight:600}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sw{border:1px solid var(--sy-line);background:var(--sy-panel)}
+.sw i{display:block;height:40px;border-bottom:1px solid var(--sy-line)}
+.sw span{display:block;padding:6px 8px;font:11px var(--sy-mono);color:var(--sy-text-soft)}
+.sw small{display:block;padding:0 8px 7px;font:10px var(--sy-mono);color:var(--sy-faint)}
+.typerow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--sy-line-soft)}
+.typerow code{font:11px var(--sy-mono);color:var(--sy-faint)}
+.map{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:8px 14px;align-items:center;font:12px var(--sy-mono)}
+.map .hd{font:500 10px var(--sy-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--sy-faint)}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.icons div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px;border:1px solid var(--sy-line-soft);font:10px var(--sy-mono);color:var(--sy-muted)}
+.icons .sy-icon{width:20px;height:20px;color:var(--sy-text)}
+.shell-demo{display:flex;flex-direction:column;border:1px solid var(--sy-line);min-height:420px;overflow:hidden}
+.shell-demo .body{display:flex;flex:1;min-width:0}
+.shell-demo main{flex:1;min-width:0;padding:0 24px 24px;display:flex;flex-direction:column;gap:20px}
+.narrow{width:380px;max-width:100%;border:1px dashed var(--sy-edge)}
+.cat-foot{margin-top:48px;padding-top:16px;border-top:1px solid var(--sy-line);font:12px var(--sy-mono);color:var(--sy-faint);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+@media (max-width:720px){.shell-demo .body{flex-direction:column}.shell-demo .sy-side{width:100%;border-right:0;border-bottom:1px solid var(--sy-line-soft)}.typerow{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-workflows" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="4.5" height="4.5"/><rect x="10" y="10" width="4.5" height="4.5"/><path d="M6 3.75h4.25a2 2 0 0 1 2 2V10"/><rect x="1.5" y="10" width="4.5" height="4.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 16 16"><path d="M1.5 3h2M6 3h8.5M1.5 8h2M6 8h8.5M1.5 13h2M6 13h8.5"/></symbol>
+  <symbol id="i-play-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M6.5 5.2v5.6L11 8z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 16 16"><path d="M2 14.5V9M6 14.5V4M10 14.5V7M14 14.5V1.5"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9"/><path d="M6 1v2.5M10 1v2.5M6 12.5V15M10 12.5V15M1 6h2.5M1 10h2.5M12.5 6H15M12.5 10H15"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 16 16"><path d="M1.5 8.5h3l1.5-4 3 7.5 1.5-3.5h4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 16 16"><path d="M2 14v-1.5A3.5 3.5 0 0 1 5.5 9h1A3.5 3.5 0 0 1 10 12.5V14M6 7a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM11 2.2a2.5 2.5 0 0 1 0 4.6M12.5 9.2A3.5 3.5 0 0 1 14.5 12.5V14"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/></symbol>
+  <symbol id="i-map" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="5" height="5"/><rect x="9.5" y="1.5" width="5" height="5"/><rect x="1.5" y="9.5" width="5" height="5"/><path d="M6.5 4h3M4 6.5v3"/></symbol>
+  <symbol id="i-table" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12"/><path d="M1.5 6h13M6 6v8"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 16 16"><path d="M1.5 5h11M10 2.5 12.5 5 10 7.5M14.5 11h-11M6 8.5 3.5 11 6 13.5"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 16 16"><circle cx="4" cy="3.5" r="1.8"/><circle cx="12" cy="12.5" r="1.8"/><path d="M4 5.3V14.5M12 10.7V6.5a2 2 0 0 0-2-2H7M8.5 3 7 4.5 8.5 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="3" height="3"/><rect x="6.5" y="1.5" width="3" height="3"/><rect x="11.5" y="1.5" width="3" height="3"/><rect x="1.5" y="6.5" width="3" height="3"/><rect x="6.5" y="6.5" width="3" height="3"/><rect x="11.5" y="6.5" width="3" height="3"/><rect x="1.5" y="11.5" width="3" height="3"/><rect x="6.5" y="11.5" width="3" height="3"/><rect x="11.5" y="11.5" width="3" height="3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.5 2.5v11l9-5.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><path d="M5 3v10M11 3v10"/></symbol>
+  <symbol id="i-relaunch" viewBox="0 0 16 16"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2v3h3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m3.5 3.5 9 9M12.5 3.5l-9 9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="m2.5 8.5 3.5 3.5 7.5-8"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 16 16"><path d="M8 1.5 15 14H1z"/><path d="M8 6v4M8 11.8v.4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="9" height="9"/><path d="M10.5 5.5v-4h-9v9h4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 16 16"><circle cx="5" cy="11" r="3.5"/><path d="M7.5 8.5 14 2M11.5 4.5l2 2M9.5 6.5l1.5 1.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 16 16"><path d="M6 2.5H2.5v11H6M10.5 5l3 3-3 3M13.5 8H6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 16 16"><path d="m4.5 6 3.5 3.5L11.5 6"/></symbol>
+  <symbol id="i-external" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5 7 9M11.5 9.5v4h-9v-9h4"/></symbol>
+  <symbol id="i-code" viewBox="0 0 16 16"><path d="M5 4 1.5 8 5 12M11 4l3.5 4-3.5 4M9.5 2.5l-3 11"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 16 16"><path d="M1.5 2.5h13L9.5 8.5v5l-3-1.5v-3.5z"/></symbol>
+</svg>
+
+<div class="cat">
+  <header class="cat-head">
+    <div>
+      <h1><svg width="26" height="26" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"/><path d="M1 12h14" style="stroke:var(--sy-edge)"/></svg>switchyard-ui</h1>
+      <p>Catalogue des composants partagés par Fluxx, Tollbooth et les produits à venir. Chaque bloc donne la classe CSS du paquet. La feuille de style de cette page est le premier jet de <span class="sy-m">switchyard.css</span>.</p>
+    </div>
+    <div class="sy-theme" role="group" aria-label="Thème de la page" style="width:240px">
+      <button type="button" data-theme-choice="auto" aria-pressed="true">auto</button>
+      <button type="button" data-theme-choice="light" aria-pressed="false">clair</button>
+      <button type="button" data-theme-choice="dark" aria-pressed="false">sombre</button>
+    </div>
+  </header>
+  <nav class="toc" aria-label="Sections">
+    <a href="#fondations">Fondations</a><a href="#statuts">Statuts</a><a href="#shell">Shell</a><a href="#page">Page</a><a href="#boutons">Boutons et contrôles</a><a href="#confirmations">Confirmations</a><a href="#chiffres">Chiffres</a><a href="#listes">Listes</a><a href="#formulaires">Formulaires</a><a href="#contenu">Contenu</a><a href="#sante">Santé</a><a href="#direct">En direct</a><a href="#acces">Accès</a><a href="#icones">Icônes</a>
+  </nav>
+
+  <!-- ================= FONDATIONS ================= -->
+  <h2 class="sec" id="fondations">Fondations</h2>
+  <div class="blocks">
+    <section class="blk wide">
+      <div class="blk-h"><b>Surfaces et texte</b><code>--sy-*</code></div>
+      <div class="stage">
+        <div class="swatches">
+          <div class="sw"><i style="background:var(--sy-bg)"></i><span>bg</span><small>fond de page</small></div>
+          <div class="sw"><i style="background:var(--sy-side)"></i><span>side</span><small>menu latéral</small></div>
+          <div class="sw"><i style="background:var(--sy-bar)"></i><span>bar</span><small>barre suite</small></div>
+          <div class="sw"><i style="background:var(--sy-panel)"></i><span>panel</span><small>panneaux, tableaux</small></div>
+          <div class="sw"><i style="background:var(--sy-raise)"></i><span>raise</span><small>boutons, menus</small></div>
+          <div class="sw"><i style="background:var(--sy-sel)"></i><span>sel</span><small>sélection</small></div>
+          <div class="sw"><i style="background:var(--sy-line)"></i><span>line</span><small>bordures</small></div>
+          <div class="sw"><i style="background:var(--sy-edge)"></i><span>edge</span><small>traits forts, flèches</small></div>
+          <div class="sw"><i style="background:var(--sy-text)"></i><span>text</span><small>texte courant</small></div>
+          <div class="sw"><i style="background:var(--sy-muted)"></i><span>muted</span><small>texte secondaire</small></div>
+          <div class="sw"><i style="background:var(--sy-faint)"></i><span>faint</span><small>libellés, en-têtes</small></div>
+          <div class="sw"><i style="background:var(--sy-accent)"></i><span>accent</span><small>action, en cours</small></div>
+        </div>
+      </div>
+      <div class="note">Les valeurs sont celles de Tollbooth aujourd'hui, en sombre et en clair (bouton en haut à droite). Seule nouveauté : <b>bar</b>, un fond plus profond pour la barre suite.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Typographie</b><code>--sy-sans · --sy-mono</code></div>
+      <div class="stage">
+        <div class="typerow"><code>titre de page 26/600</code><span style="font-size:26px;font-weight:600;letter-spacing:-.02em">Exécutions actives</span></div>
+        <div class="typerow"><code>titre de panneau 14/600</code><span style="font-size:14px;font-weight:600">Chronologie</span></div>
+        <div class="typerow"><code>texte 13/400</code><span style="font-size:13px">Le run a été relancé depuis l'étape write_shopify.</span></div>
+        <div class="typerow"><code>donnée mono 12</code><span class="sy-m" style="font-size:12px">01JDQ7K2M4 · 3 min 12 s</span></div>
+        <div class="typerow"><code>chiffre mono 26/600</code><span class="sy-m" style="font-size:26px;font-weight:600">12 480</span></div>
+        <div class="typerow"><code>libellé mono 11 maj.</code><span class="sy-th">Dernière exécution</span></div>
+      </div>
+      <div class="note">Inter pour le texte, JetBrains Mono pour les données, les codes et les libellés. Les deux polices sont livrées avec le paquet, sans CDN.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Forme</b><code>0 radius · 1px</code></div>
+      <div class="stage row">
+        <div class="sy-panel" style="padding:14px 16px;font-size:13px">Angles droits partout</div>
+        <span class="sy-btn">Bouton</span><span class="sy-badge running">EN COURS</span>
+        <div style="width:100%;font-size:12px;color:var(--sy-muted);line-height:1.6">Pas d'arrondi ni d'ombre, sauf pour les menus et les dialogues qui passent au-dessus de la page. Les blocs voisins sont séparés par une grille à 1 px (<span class="sy-m">gap:1px</span> sur fond <span class="sy-m">line</span>), comme les tuiles de chiffres.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= STATUTS ================= -->
+  <h2 class="sec" id="statuts">Statuts</h2>
+  <div class="blocks">
+    <section class="blk">
+      <div class="blk-h"><b>Tons</b><code>.sy-badge.&lt;ton&gt; · .sy-dot.&lt;ton&gt;</code></div>
+      <div class="stage">
+        <div class="map">
+          <span class="hd">ton</span><span class="hd">sens</span><span class="hd">rendu</span>
+          <span>ok</span><span class="sy-mu">réussi, sain</span><span><span class="sy-dot ok"></span> <span class="sy-badge ok">TERMINÉ</span></span>
+          <span>running</span><span class="sy-mu">en cours, action</span><span><span class="sy-dot running pulse"></span> <span class="sy-badge running">EN COURS</span></span>
+          <span>waiting</span><span class="sy-mu">attente prévue</span><span><span class="sy-dot waiting"></span> <span class="sy-badge waiting">ATTENTE</span></span>
+          <span>warning</span><span class="sy-mu">à surveiller</span><span><span class="sy-dot warning"></span> <span class="sy-badge warning">AVERTISSEMENT</span></span>
+          <span>bad</span><span class="sy-mu">échec, critique</span><span><span class="sy-dot bad"></span> <span class="sy-badge bad">ÉCHOUÉ</span></span>
+          <span>neutral</span><span class="sy-mu">en file, inactif</span><span><span class="sy-dot neutral"></span> <span class="sy-badge neutral">EN ATTENTE</span></span>
+          <span>info</span><span class="sy-mu">pour information</span><span><span class="sy-dot info"></span> <span class="sy-badge info">INFO</span></span>
+          <span>off</span><span class="sy-mu">annulé, désactivé</span><span><span class="sy-dot off"></span> <span class="sy-badge off">ANNULÉ</span></span>
+        </div>
+      </div>
+      <div class="note">Huit tons pour toute la suite. Chaque produit associe ses statuts à un ton, il ne choisit jamais une couleur. Variantes : <span class="sy-m">.solid</span> pour le titre d'une page de détail, <span class="sy-m">.striped</span> pour « partiel ».</div>
+    </section>
+
+    <section class="blk" id="statuts-fluxx">
+      <div class="blk-h"><b>Statuts de Fluxx</b><code>proposition</code></div>
+      <div class="stage">
+        <div class="map">
+          <span class="hd">statut</span><span class="hd">ton</span><span class="hd">rendu</span>
+          <span>pending</span><span class="sy-mu">neutral</span><span class="sy-badge neutral">EN ATTENTE</span>
+          <span>relaunched</span><span class="sy-mu">info</span><span class="sy-badge info">RELANCÉE</span>
+          <span>retrying</span><span class="sy-mu">warning</span><span class="sy-badge warning">EN RÉESSAI</span>
+          <span>waiting</span><span class="sy-mu">waiting</span><span class="sy-badge waiting">ATTENTE PRÉVUE</span>
+          <span>running</span><span class="sy-mu">running</span><span class="sy-badge running">EN COURS</span>
+          <span>completed</span><span class="sy-mu">ok</span><span class="sy-badge ok">TERMINÉE</span>
+          <span>completed_with_warnings</span><span class="sy-mu">ok + striped</span><span class="sy-badge ok striped">TERMINÉE · AVERT.</span>
+          <span>partially_failed</span><span class="sy-mu">bad + striped</span><span class="sy-badge bad striped">ÉCHEC PARTIEL</span>
+          <span>failed</span><span class="sy-mu">bad</span><span class="sy-badge bad">ÉCHOUÉE</span>
+          <span>cancelled</span><span class="sy-mu">off</span><span class="sy-badge off">ANNULÉE</span>
+        </div>
+      </div>
+      <div class="note"><span class="q">À valider :</span> « terminée avec avertissements » et « échec partiel » en version hachurée de ok et bad, plutôt qu'avec deux couleurs de plus.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Types d'étapes de Fluxx</b><code>.sy-step.&lt;type&gt;</code></div>
+      <div class="stage row">
+        <span class="sy-step read"><i></i>Lecture</span>
+        <span class="sy-step splitter"><i></i>Répartiteur</span>
+        <span class="sy-step transform"><i></i>Transformation</span>
+        <span class="sy-step write"><i></i>Écriture</span>
+        <span class="sy-step linker"><i></i>Association</span>
+        <span class="sy-step join"><i></i>Jonction</span>
+        <span class="sy-step check"><i></i>Contrôle</span>
+        <span class="sy-step loop"><i></i>Boucle</span>
+        <span class="sy-step poll"><i></i>Attente</span>
+        <span class="sy-step custom" style="--step-tone:#4FA3D9"><i></i>Enrichissement (perso)</span>
+      </div>
+      <div class="note">Les couleurs de Fluxx aujourd'hui, ajustées aux deux thèmes : lecture cyan, transformation violet, répartiteur ambre, écriture vert, association rose, contrôle bleu, jonction neutre. Deux nouvelles : <b>boucle</b> sarcelle hachurée et <b>attente</b> violet en contour. Pour ne pas les confondre avec les statuts, un type est une pastille en minuscules sur fond teinté, un statut un badge en capitales. Un type propre à l'hôte garde la couleur hex qu'il déclare.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Tags et chips</b><code>.sy-tag · .sy-chip</code></div>
+      <div class="stage row">
+        <span class="sy-tag">DÉPRÉCIÉ</span><span class="sy-tag" style="background:var(--sy-tint-bad);color:var(--sy-bad)">CASSANT</span>
+        <span class="sy-chip">PIM</span><span class="sy-mu">→</span><span class="sy-chip" style="border-color:var(--sy-edge)">Shopify</span>
+        <span class="sy-chip"><svg class="sy-icon sm"><use href="#i-key"/></svg>tb_live_mobile…</span>
+      </div>
+      <div class="note">Tag : un marqueur court en majuscules. Chip : une valeur courte (système, clé, code), en mono.</div>
+    </section>
+  </div>
+
+  <!-- ================= SHELL ================= -->
+  <h2 class="sec" id="shell">Shell</h2>
+  <div class="blocks">
+    <section class="blk wide">
+      <div class="blk-h"><b>Barre suite, menu du produit, barre du haut</b><code>.sy-bar · .sy-side · .sy-top</code></div>
+      <div class="stage" style="padding:0">
+        <div class="shell-demo">
+          <header class="sy-bar">
+            <span class="sy-bar-brand"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"/><path d="M1 12h14" style="stroke:var(--sy-edge)"/></svg>SWITCHYARD</span>
+            <button class="sy-launch" type="button"><svg class="sy-icon sm"><use href="#i-grid"/></svg>Produits</button>
+            <a class="sy-bar-search" href="#direct"><svg class="sy-icon sm"><use href="#i-search"/></svg>Rechercher dans la suite<kbd>Ctrl K</kbd></a>
+            <a class="sy-bar-health" href="#statuts"><span class="sy-dot warning"></span>1 avertissement</a>
+            <span class="sy-bar-user"><span class="sy-avatar">OP</span>ops@example.com</span>
+          </header>
+          <div class="body">
+            <nav class="sy-side" aria-label="Fluxx">
+              <a class="sy-brand" href="#shell"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="7" height="7" style="fill:var(--sy-text)"/><rect x="15" y="14" width="7" height="7" style="fill:var(--sy-accent)"/><path d="M9 6.5h4.5a2 2 0 0 1 2 2V14" style="fill:none;stroke:var(--sy-accent);stroke-width:2"/><rect x="2" y="14" width="7" height="7" style="fill:none;stroke:var(--sy-edge);stroke-width:1.5"/></svg><span>fluxx</span></a>
+              <a class="sy-nav on" href="#shell" aria-current="page"><svg class="sy-icon"><use href="#i-workflows"/></svg>Workflows<span class="sy-count">14</span></a>
+              <a class="sy-nav" href="#shell"><svg class="sy-icon"><use href="#i-list"/></svg>Exécutions</a>
+              <a class="sy-nav" href="#shell"><svg class="sy-icon"><use href="#i-play-circle"/></svg>Runs en cours<span class="sy-count running">3</span></a>
+              <a class="sy-nav" href="#shell"><svg class="sy-icon"><use href="#i-chart"/></svg>Statistiques</a>
+              <div class="sy-sep"></div>
+              <div class="sy-side-label">Admin</div>
+              <a class="sy-nav" href="#shell"><svg class="sy-icon"><use href="#i-cpu"/></svg>Runtime</a>
+              <a class="sy-nav" href="#shell"><svg class="sy-icon"><use href="#i-pulse"/></svg>Santé<span class="sy-count warning">1</span></a>
+              <a class="sy-nav" href="#shell"><svg class="sy-icon"><use href="#i-sliders"/></svg>Configuration</a>
+              <div class="sy-side-foot">
+                <div style="display:flex;align-items:center;gap:8px;color:var(--sy-muted)"><span class="sy-dot ok"></span>3 workers actifs</div>
+                <div class="sy-theme"><button type="button" aria-pressed="false">auto</button><button type="button" aria-pressed="false">clair</button><button type="button" aria-pressed="true">sombre</button></div>
+                <div>fluxx 1.25 · symfony 8.2</div>
+              </div>
+            </nav>
+            <main>
+              <div class="sy-top">
+                <div class="sy-crumbs"><a href="#shell">workflows</a> <span class="slash">/</span> <span class="here">sync_products</span></div>
+                <label class="sy-search" style="margin-left:auto"><svg class="sy-icon sm" style="color:var(--sy-faint)"><use href="#i-filter"/></svg><span class="sy-sr">Filtrer</span><input id="shell-filter" placeholder="Filtrer cette page" autocomplete="off"><span class="sy-kbd">/</span></label>
+                <div class="sy-segs" role="group" aria-label="Période"><button class="sy-seg" type="button">1h</button><button class="sy-seg" type="button" aria-pressed="true">24h</button><button class="sy-seg" type="button">7j</button></div>
+                <span class="sy-env"><span class="sy-dot running"></span>prod</span>
+              </div>
+              <div class="sy-head">
+                <div><h1>Synchronisation produits</h1><div class="sub">sync_products · PIM → Shopify · cron */5</div></div>
+                <div class="sy-actions"><button class="sy-btn" type="button"><svg class="sy-icon sm"><use href="#i-relaunch"/></svg>Relancer</button><button class="sy-btn pri" type="button"><svg class="sy-icon sm" style="fill:currentColor;stroke:none"><use href="#i-play"/></svg>Lancer</button></div>
+              </div>
+            </main>
+          </div>
+        </div>
+      </div>
+      <div class="note">La barre suite n'apparaît qu'à partir de deux produits installés. Avec un seul, la page commence directement à la barre du haut et l'utilisateur passe dans le pied du menu. Le menu ne liste que les entrées du produit courant. Le filtre de la page utilise <span class="sy-m">/</span>, pour laisser <span class="sy-m">Ctrl K</span> à la recherche dans toute la suite (<span class="sy-m">⌘ K</span> marche aussi sur Mac, mais on affiche Ctrl K).</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Lanceur de produits</b><code>.sy-menu</code></div>
+      <div class="stage sunk">
+        <div class="sy-menu" role="menu" aria-label="Produits">
+          <div class="lbl">Produits installés</div>
+          <a href="#shell" role="menuitem" aria-current="page"><svg class="sy-icon"><use href="#i-workflows"/></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">fluxx</b><small class="sy-mu">3 runs en cours</small></span></a>
+          <a href="#shell" role="menuitem"><svg class="sy-icon"><use href="#i-map"/></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">tollbooth</b><small class="sy-mu">1 changement cassant</small></span></a>
+          <a href="#shell" role="menuitem"><svg class="sy-icon"><use href="#i-clock"/></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">headway</b><small class="sy-mu">prochain tick 14:06</small></span></a>
+          <div class="sep"></div>
+          <a href="#statuts" role="menuitem"><svg class="sy-icon"><use href="#i-pulse"/></svg>Santé de la suite</a>
+          <a href="#acces" role="menuitem"><svg class="sy-icon"><use href="#i-users"/></svg>Utilisateurs</a>
+        </div>
+      </div>
+      <div class="note">Une ligne d'état par produit, fournie par chaque produit. Les pages de la suite (santé, utilisateurs) arrivent en bas.</div>
+    </section>
+
+    <section class="blk" id="menu-utilisateur">
+      <div class="blk-h"><b>Menu utilisateur</b><code>.sy-menu</code></div>
+      <div class="stage sunk">
+        <div class="sy-menu" role="menu" aria-label="Compte">
+          <div class="lbl">ops@example.com · admin suite</div>
+          <a href="#acces" role="menuitem"><svg class="sy-icon"><use href="#i-users"/></svg>Mon compte</a>
+          <div class="sep"></div>
+          <div class="sy-theme" style="margin:4px 10px 8px"><button type="button" aria-pressed="true">auto</button><button type="button" aria-pressed="false">clair</button><button type="button" aria-pressed="false">sombre</button></div>
+          <a href="#acces" role="menuitem"><svg class="sy-icon"><use href="#i-logout"/></svg>Se déconnecter</a>
+        </div>
+      </div>
+      <div class="note"><span class="q">À valider :</span> avec la barre suite, le choix du thème vit dans ce menu. Sans la barre, il reste dans le pied du menu latéral.</div>
+    </section>
+  </div>
+
+  <!-- ================= PAGE ================= -->
+  <h2 class="sec" id="page">Page</h2>
+  <div class="blocks">
+    <section class="blk">
+      <div class="blk-h"><b>Panneau avec onglets</b><code>.sy-panel · .sy-ph · .sy-tabs</code></div>
+      <div class="stage sunk">
+        <div class="sy-panel">
+          <div class="sy-ph"><h2>Exécutions <small>sur 24h</small></h2><a class="sy-m" style="font-size:12px" href="#page">tout voir →</a></div>
+          <div class="sy-tabs" role="tablist" data-demo-tabs>
+            <button type="button" role="tab" aria-selected="true" aria-controls="tp1" id="tb1">Étapes</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="tp2" id="tb2">Rapport</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="tp3" id="tb3">Paramètres</button>
+            <span class="ct">6 étapes</span>
+          </div>
+          <div role="tabpanel" id="tp1" aria-labelledby="tb1" class="sy-empty" style="padding:18px 20px">Contenu de l'onglet Étapes.</div>
+          <div role="tabpanel" id="tp2" aria-labelledby="tb2" class="sy-empty" style="padding:18px 20px" hidden>Contenu de l'onglet Rapport.</div>
+          <div role="tabpanel" id="tp3" aria-labelledby="tb3" class="sy-empty" style="padding:18px 20px" hidden>Contenu de l'onglet Paramètres.</div>
+        </div>
+      </div>
+      <div class="note">L'onglet ouvert est inscrit dans l'URL (<span class="sy-m">#rapport</span>), donc un lien ou un rechargement retombe sur le même. Les onglets chargés à la demande sont dans la section « En direct ».</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Messages</b><code>.sy-notice.&lt;ton&gt;</code></div>
+      <div class="stage sunk">
+        <div class="sy-notice ok"><span class="sy-dot ok"></span><div><b>Run relancé.</b> Le nouveau run 01JDQ9 reprend depuis write_shopify.</div></div>
+        <div class="sy-notice warning"><span class="sy-dot warning"></span><div><b>Aucun worker ne lit fluxx_continue.</b> Les étapes des runs démarrés attendent. Lancez <span class="sy-m">messenger:consume fluxx_continue fluxx</span>.</div></div>
+        <div class="sy-notice bad"><span class="sy-dot bad"></span><div><b>Le run n'a pas pu être annulé.</b> Il s'est terminé entre-temps : rechargez la page.</div></div>
+      </div>
+      <div class="note">Les messages flash et les avertissements de page : une phrase en gras qui dit ce qui se passe, puis ce qu'il faut faire.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>État vide</b><code>.sy-empty</code></div>
+      <div class="stage sunk">
+        <div class="sy-panel"><div class="sy-empty"><span class="sy-dot ok"></span>Aucun run en cours. Les prochains démarreront à 14:10.</div></div>
+        <div class="sy-panel"><div class="sy-empty"><svg class="sy-icon" style="color:var(--sy-faint)"><use href="#i-search"/></svg>Rien ne correspond à « orders ». <a href="#page">Effacer le filtre</a></div></div>
+      </div>
+      <div class="note">Un état vide dit pourquoi c'est vide et propose la suite logique.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Liste clé / valeur</b><code>.sy-kv</code></div>
+      <div class="stage sunk">
+        <div class="sy-panel">
+          <div class="sy-ph"><h2>Vue d'ensemble</h2></div>
+          <dl class="sy-kv">
+            <dt>Workflow</dt><dd>sync_products</dd>
+            <dt>Déclencheur</dt><dd>headway · export_orders_hourly</dd>
+            <dt>Source</dt><dd>PIM</dd>
+            <dt>Cible</dt><dd>Shopify</dd>
+            <span class="sep"></span>
+            <dt>Démarrée</dt><dd>14:02:11</dd>
+            <dt>Terminée</dt><dd class="sy-mu">non terminée</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= BOUTONS ================= -->
+  <h2 class="sec" id="boutons">Boutons et contrôles</h2>
+  <div class="blocks">
+    <section class="blk">
+      <div class="blk-h"><b>Boutons</b><code>.sy-btn · .pri · .dng · .sm · .ghost</code></div>
+      <div class="stage row">
+        <button class="sy-btn pri" type="button"><svg class="sy-icon sm" style="fill:currentColor;stroke:none"><use href="#i-play"/></svg>Lancer</button>
+        <button class="sy-btn" type="button"><svg class="sy-icon sm"><use href="#i-relaunch"/></svg>Relancer</button>
+        <button class="sy-btn" type="button"><svg class="sy-icon sm"><use href="#i-copy"/></svg>Copier cURL</button>
+        <button class="sy-btn dng" type="button"><svg class="sy-icon sm"><use href="#i-x"/></svg>Annuler le run</button>
+        <button class="sy-btn dng solid" type="button">Supprimer</button>
+        <button class="sy-btn sm" type="button">Petit</button>
+        <button class="sy-btn ghost" type="button">Discret</button>
+        <button class="sy-btn" type="button" disabled>Indisponible</button>
+        <button class="sy-btn icon" type="button" aria-label="Relancer"><svg class="sy-icon"><use href="#i-relaunch"/></svg></button>
+        <button class="sy-btn icon sm" type="button" aria-label="Copier l'identifiant"><svg class="sy-icon sm"><use href="#i-copy"/></svg></button>
+        <button class="sy-btn icon dng" type="button" aria-label="Annuler le run"><svg class="sy-icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="note">Un seul bouton principal par écran. Les actions destructives sont en rouge : bordure pour ouvrir la confirmation, plein dans la confirmation elle-même.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Sélecteur segmenté</b><code>.sy-segs · .sy-seg</code></div>
+      <div class="stage">
+        <div class="sy-segs" role="group" aria-label="Période" data-demo-segs><button class="sy-seg" type="button" aria-pressed="false">1h</button><button class="sy-seg" type="button" aria-pressed="true">24h</button><button class="sy-seg" type="button" aria-pressed="false">7j</button><button class="sy-seg" type="button" aria-pressed="false">30j</button></div>
+        <div class="sy-segs inset" role="group" aria-label="Filtre" data-demo-segs><button class="sy-seg" type="button" aria-pressed="true">tous</button><button class="sy-seg" type="button" aria-pressed="false">en erreur</button><button class="sy-seg" type="button" aria-pressed="false">actifs</button></div>
+      </div>
+      <div class="note">Pour 2 à 5 choix exclusifs : période, filtre rapide. La variante <span class="sy-m">.inset</span> s'utilise dans l'en-tête d'un panneau.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Filtres et recherche</b><code>.sy-filters · .sy-flt · .sy-search</code></div>
+      <div class="stage">
+        <label class="sy-search"><svg class="sy-icon sm" style="color:var(--sy-faint)"><use href="#i-search"/></svg><span class="sy-sr">Rechercher un run</span><input id="flt-q" placeholder="Run, workflow, erreur…" autocomplete="off"></label>
+        <div class="sy-filters">
+          <button class="sy-flt on" type="button">workflow <b>sync_products</b> <svg class="sy-icon sm"><use href="#i-x"/></svg></button>
+          <button class="sy-flt on" type="button">statut <b>échouée</b> <svg class="sy-icon sm"><use href="#i-x"/></svg></button>
+          <button class="sy-flt" type="button">déclencheur <svg class="sy-icon sm"><use href="#i-chevron"/></svg></button>
+          <button class="sy-flt" type="button">erreurs <svg class="sy-icon sm"><use href="#i-chevron"/></svg></button>
+        </div>
+      </div>
+      <div class="note">Un filtre actif affiche sa valeur et une croix pour le retirer. Les filtres vivent dans l'URL.</div>
+    </section>
+  </div>
+
+  <!-- ================= CONFIRMATIONS ================= -->
+  <h2 class="sec" id="confirmations">Confirmations</h2>
+  <div class="blocks">
+    <section class="blk">
+      <div class="blk-h"><b>Niveau « confirmer »</b><code>.sy-dialog</code></div>
+      <div class="stage sunk" style="align-items:center">
+        <div class="sy-dialog" role="dialog" aria-labelledby="dlg1">
+          <header><svg class="sy-icon" style="color:var(--sy-warn);margin-top:2px"><use href="#i-alert"/></svg><div><h3 id="dlg1">Annuler ce run ?</h3><p>Les étapes en cours s'arrêtent à la fin de leur lot. Les données déjà écrites dans Shopify restent.</p></div></header>
+          <div class="body"><div class="what">sync_products · 01JDQ7K2M4 · lot 19 / 25</div></div>
+          <footer><button class="sy-btn" type="button">Garder le run</button><button class="sy-btn dng solid" type="button">Annuler le run</button></footer>
+        </div>
+      </div>
+      <div class="note">Pour annuler ou relancer un run, révoquer une clé, libérer un verrou ou désactiver un utilisateur. Le bouton dit exactement l'action (jamais « OK »). Sans JavaScript, le même contenu s'affiche sur une page.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Niveau « fort »</b><code>.sy-dialog + .sy-check</code></div>
+      <div class="stage sunk" style="align-items:center">
+        <div class="sy-dialog" role="dialog" aria-labelledby="dlg2">
+          <header><svg class="sy-icon" style="color:var(--sy-bad);margin-top:2px"><use href="#i-alert"/></svg><div><h3 id="dlg2">Relancer l'étape write_shopify ?</h3><p>Un nouveau run part de cette étape avec le même payload. Les 9 412 produits seront écrits une seconde fois.</p></div></header>
+          <div class="body">
+            <div class="sy-field"><label for="reason">Motif <span class="sy-mu" style="font-weight:400">(facultatif)</span></label><textarea id="reason" rows="2" placeholder="Incident API Shopify du 28/11"></textarea></div>
+            <label class="sy-check" for="ack"><input type="checkbox" id="ack" data-ack> J'ai compris que les écritures déjà faites seront rejouées.</label>
+          </div>
+          <footer><button class="sy-btn" type="button">Annuler</button><button class="sy-btn dng solid" type="button" data-ack-target disabled>Relancer l'étape</button></footer>
+        </div>
+      </div>
+      <div class="note">Pour relancer une étape ou un lot, supprimer un utilisateur ou un plan. Le bouton ne s'active qu'une fois la case cochée (essayez). Pour une suppression, on peut demander de taper le nom à la place de la case.</div>
+    </section>
+  </div>
+
+  <!-- ================= CHIFFRES ================= -->
+  <h2 class="sec" id="chiffres">Chiffres</h2>
+  <div class="blocks">
+    <section class="blk wide">
+      <div class="blk-h"><b>Tuiles de chiffres</b><code>.sy-kpis · .sy-kpi</code></div>
+      <div class="stage">
+        <div class="sy-kpis">
+          <div class="sy-kpi"><div class="sy-th">Exécutions · 24h</div><div class="value"><strong>1 344</strong></div><div class="delta good">+6,2 % vs hier</div><svg viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><polygon class="sy-spark-area" points="0,28 0,18 10,19 20,21 30,22 40,20 50,12 60,7 70,9 80,10 90,6 100,9 110,11 120,8 120,28"/><polyline class="sy-spark-line" points="0,18 10,19 20,21 30,22 40,20 50,12 60,7 70,9 80,10 90,6 100,9 110,11 120,8"/></svg></div>
+          <div class="sy-kpi"><div class="sy-th">Échecs · 24h</div><div class="value"><strong style="color:var(--sy-bad)">17</strong><small>1,3 %</small></div><div class="delta bad">+9 depuis 13:00</div><svg viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><polyline class="sy-spark-line" style="stroke:var(--sy-bad)" points="0,26 10,24 20,26 30,26 40,25 50,22 60,26 70,24 80,14 90,4 100,24 110,25 120,23"/></svg></div>
+          <div class="sy-kpi"><div class="sy-th">Runs en cours</div><div class="value"><strong>3</strong><small>+ 1 en attente</small></div><div class="delta">plus ancien : 3 min 12 s</div></div>
+          <div class="sy-kpi"><div class="sy-th">Durée médiane</div><div class="value"><strong>38</strong><small>s</small></div><div class="delta">p95 4 min 06 s</div></div>
+        </div>
+      </div>
+      <div class="note">Pour le haut d'une page de liste. Chiffre en mono à chiffres tabulaires, évolution colorée seulement quand elle a un sens (bien ou mal), sparkline facultative.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Bande de chiffres et progression</b><code>.sy-stats · .sy-progress</code></div>
+      <div class="stage">
+        <div>
+          <div class="sy-stats">
+            <div class="sy-stat"><div class="sy-th">Traités</div><div class="v">9 412 <small>/ 12 480</small></div></div>
+            <div class="sy-stat"><div class="sy-th">En erreur</div><div class="v bad">89</div></div>
+            <div class="sy-stat"><div class="sy-th">Mémoire max</div><div class="v">148 <small>Mo</small></div></div>
+          </div>
+          <div class="sy-progress" role="img" aria-label="75 % traités dont 0,7 % en erreur"><div class="ok" style="flex:9323"></div><div class="bad" style="flex:89"></div><div class="rest" style="flex:3068"></div></div>
+        </div>
+      </div>
+      <div class="note">Pour le haut d'une page de détail. La barre collée dessous montre réussi / en erreur / reste à faire.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Jauges</b><code>.sy-quota · .sy-bar-track</code></div>
+      <div class="stage">
+        <div class="sy-quota"><span style="width:120px">quota du jour</span><span class="sy-bar-track"><span style="width:27%"></span></span><span>27 %</span></div>
+        <div class="sy-quota"><span style="width:120px">lot 19 / 25</span><span class="sy-bar-track"><span style="width:75%"></span></span><span>75 %</span></div>
+        <div class="sy-quota"><span style="width:120px">limite atteinte</span><span class="sy-bar-track full"><span style="width:100%"></span></span><span style="color:var(--sy-accent)">100 %</span></div>
+        <div class="sy-quota"><span style="width:120px">fluxx_steps</span><span class="sy-bar-track ok"><span style="width:12%"></span></span><span>42 msg</span></div>
+      </div>
+      <div class="note">Une jauge pleine passe en hachures, comme la limite de débit dans Tollbooth aujourd'hui.</div>
+    </section>
+
+    <section class="blk wide">
+      <div class="blk-h"><b>Graphique en barres et légende</b><code>.sy-chart · .sy-legend · .sy-tip</code></div>
+      <div class="stage">
+        <div class="sy-panel">
+          <div class="sy-ph"><h2>Exécutions par jour <small>30 jours</small></h2><div class="sy-segs inset"><button class="sy-seg" type="button">semaine</button><button class="sy-seg" type="button" aria-pressed="true">mois</button><button class="sy-seg" type="button">année</button></div></div>
+          <div class="sy-chart" style="position:relative" data-chart>
+            <svg viewBox="0 0 600 170" preserveAspectRatio="none" role="img" aria-label="Exécutions et erreurs par jour sur 30 jours"></svg>
+            <div class="sy-legend"><span><i class="ok" style="--tone:var(--sy-sel)"></i>exécutions réussies</span><span><i class="bad"></i>en erreur</span><span><i class="dash"></i>moyenne 30 j</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="note">Barres empilées (réussies / en erreur), graduations calculées sur des valeurs rondes, grille discrète, infobulle au survol et au clavier. C'est le premier graphique commun à Fluxx (statistiques) et Tollbooth (trafic). Survolez une barre.</div>
+    </section>
+  </div>
+
+  <!-- ================= LISTES ================= -->
+  <h2 class="sec" id="listes">Listes</h2>
+  <div class="blocks">
+    <section class="blk wide">
+      <div class="blk-h"><b>Tableau</b><code>.sy-table · .sy-tr · .sy-group · .sy-foot · .sy-pages</code></div>
+      <div class="stage">
+        <div class="sy-panel">
+          <div class="sy-ph"><h2>Exécutions <small>12 sur 48</small></h2><div class="sy-segs inset"><button class="sy-seg" type="button" aria-pressed="true">tous</button><button class="sy-seg" type="button" aria-pressed="false">en erreur</button></div></div>
+          <div class="sy-table-wrap">
+            <div class="sy-table" role="table" style="--cols:minmax(200px,2fr) 130px 90px 80px minmax(140px,1fr);--min:700px">
+              <div class="sy-tr head" role="row"><span role="columnheader"><a class="sy-sort on" href="#listes">Workflow ↓</a></span><span role="columnheader">Statut</span><span role="columnheader" class="r"><a class="sy-sort" href="#listes">Traités</a></span><span role="columnheader" class="r">Durée</span><span role="columnheader">Démarrée</span></div>
+              <div class="sy-group" role="row" tabindex="0">Catalogue<span class="n">3 workflows</span></div>
+              <a class="sy-tr" role="row" href="#listes"><span role="cell" class="cell-stack"><span class="sy-cell-label">Workflow</span><span class="strong">Synchronisation produits</span><small>sync_products · 01JDQ7K2M4</small></span><span role="cell"><span class="sy-cell-label">Statut</span><span class="sy-badge running">EN COURS</span></span><span role="cell" class="r"><span class="sy-cell-label">Traités</span>9 412</span><span role="cell" class="r"><span class="sy-cell-label">Durée</span>3 min 12</span><span role="cell"><span class="sy-cell-label">Démarrée</span>14:02:11</span></a>
+              <a class="sy-tr bad" role="row" href="#listes"><span role="cell" class="cell-stack"><span class="sy-cell-label">Workflow</span><span class="strong">Export des commandes</span><small>export_orders · 01JDQ6R1QB</small></span><span role="cell"><span class="sy-cell-label">Statut</span><span class="sy-badge bad">ÉCHOUÉE</span></span><span role="cell" class="r"><span class="sy-cell-label">Traités</span>212</span><span role="cell" class="r"><span class="sy-cell-label">Durée</span>48 s</span><span role="cell"><span class="sy-cell-label">Démarrée</span>14:01:02</span></a>
+              <a class="sy-tr" role="row" href="#listes"><span role="cell" class="cell-stack"><span class="sy-cell-label">Workflow</span><span class="strong">Import des prix</span><small>import_prices · 01JDQ5Z9AA</small></span><span role="cell"><span class="sy-cell-label">Statut</span><span class="sy-badge ok striped">TERMINÉE · AVERT.</span></span><span role="cell" class="r"><span class="sy-cell-label">Traités</span>3 120</span><span role="cell" class="r"><span class="sy-cell-label">Durée</span>1 min 04</span><span role="cell"><span class="sy-cell-label">Démarrée</span>13:45:00</span></a>
+            </div>
+          </div>
+          <div class="sy-foot"><span>3 sur 48 · 20 par page</span><nav class="sy-pages" aria-label="Pages"><a href="#listes" aria-label="Page précédente">‹</a><a href="#listes" aria-current="page">1</a><a href="#listes">2</a><a href="#listes">3</a><span>…</span><a href="#listes">12</a><a href="#listes" aria-label="Page suivante">›</a></nav></div>
+        </div>
+      </div>
+      <div class="note">Une ligne entière est un lien (vrai <span class="sy-m">&lt;a&gt;</span>, au clavier aussi). Ligne en échec sur fond rouge pâle, groupes repliables, tri par en-tête, pagination numérotée. Quand le tableau est étroit, chaque ligne devient une carte avec ses libellés, voir à droite.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Le même tableau sur téléphone</b><code>@container ≤ 560px</code></div>
+      <div class="stage sunk" style="align-items:center">
+        <div class="narrow">
+          <div class="sy-panel">
+            <div class="sy-table-wrap">
+              <div class="sy-table" role="table" style="--cols:minmax(200px,2fr) 130px 90px 80px minmax(140px,1fr)">
+                <div class="sy-tr head" role="row"><span role="columnheader">Workflow</span><span role="columnheader">Statut</span><span role="columnheader" class="r">Traités</span><span role="columnheader" class="r">Durée</span><span role="columnheader">Démarrée</span></div>
+                <a class="sy-tr" role="row" href="#listes"><span role="cell" class="cell-stack"><span class="strong">Synchronisation produits</span><small>sync_products · 01JDQ7K2M4</small></span><span role="cell"><span class="sy-cell-label">Statut</span><span class="sy-badge running">EN COURS</span></span><span role="cell" class="r"><span class="sy-cell-label">Traités</span>9 412</span><span role="cell" class="r"><span class="sy-cell-label">Durée</span>3 min 12</span><span role="cell"><span class="sy-cell-label">Démarrée</span>14:02:11</span></a>
+                <a class="sy-tr bad" role="row" href="#listes"><span role="cell" class="cell-stack"><span class="strong">Export des commandes</span><small>export_orders · 01JDQ6R1QB</small></span><span role="cell"><span class="sy-cell-label">Statut</span><span class="sy-badge bad">ÉCHOUÉE</span></span><span role="cell" class="r"><span class="sy-cell-label">Traités</span>212</span><span role="cell" class="r"><span class="sy-cell-label">Durée</span>48 s</span><span role="cell"><span class="sy-cell-label">Démarrée</span>14:01:02</span></a>
+              </div>
+            </div>
+            <div class="sy-foot"><nav class="sy-pages" aria-label="Pages"><a href="#listes">‹</a><a href="#listes" aria-current="page">1</a><a href="#listes">2</a><span>…</span><a href="#listes">12</a><a href="#listes">›</a></nav></div>
+          </div>
+        </div>
+      </div>
+      <div class="note">Fluxx a ce mode carte sur mobile aujourd'hui, Tollbooth non. Le paquet le donne aux deux. Il suit la largeur du tableau, pas celle de l'écran.</div>
+    </section>
+  </div>
+
+  <!-- ================= FORMULAIRES ================= -->
+  <h2 class="sec" id="formulaires">Formulaires</h2>
+  <div class="blocks">
+    <section class="blk">
+      <div class="blk-h"><b>Champs</b><code>.sy-form · .sy-field · .sy-check · .sy-form-actions</code></div>
+      <div class="stage sunk">
+        <form class="sy-panel" onsubmit="event.preventDefault()">
+          <div class="sy-ph"><h2>Nouvelle clé d'API</h2></div>
+          <div class="sy-form">
+            <div class="sy-field"><label for="f-name">Consommateur</label><input id="f-name" value="erp-orders-sync"><small>Le nom qui apparaîtra dans les journaux et les statistiques.</small></div>
+            <div class="sy-field"><label for="f-plan">Plan</label><select id="f-plan"><option>free</option><option selected>partner</option><option>pro</option></select></div>
+            <div class="sy-field"><label for="f-mail">E-mail de contact</label><input id="f-mail" value="ops@" aria-invalid="true" aria-describedby="f-mail-err"><span class="err" id="f-mail-err">Saisissez une adresse complète, par exemple ops@partenaire.fr.</span></div>
+            <label class="sy-check" for="f-store"><input type="checkbox" id="f-store" checked> Enregistrer la clé en base (sinon elle reste dans la configuration)</label>
+            <div class="sy-form-actions"><button class="sy-btn" type="button">Annuler</button><button class="sy-btn pri" type="submit">Créer la clé</button></div>
+          </div>
+        </form>
+      </div>
+      <div class="note">Libellé au-dessus, aide en dessous, erreur en rouge à la place de l'aide : elle dit quoi corriger. Les champs gardent la police mono, puisqu'on y saisit surtout des valeurs techniques.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Interrupteurs de réglage</b><code>.sy-switch</code></div>
+      <div class="stage sunk">
+        <label class="sy-switch" for="sw1"><input type="checkbox" id="sw1" checked><span class="knob"></span><span class="txt"><b>Récapitulatif quotidien par e-mail</b><small>Chaque matin à 7:00, la liste des runs en échec et en avertissement des dernières 24 h.</small></span></label>
+        <label class="sy-switch" for="sw2"><input type="checkbox" id="sw2"><span class="knob"></span><span class="txt"><b>Purger les payloads après 30 jours</b><small>Les rapports et les statistiques restent. Les payloads purgés ne peuvent plus être rejoués.</small></span></label>
+      </div>
+      <div class="note">Pour la page Configuration de Fluxx (les « toggle cards » d'aujourd'hui). Toute la carte est cliquable, c'est une vraie case à cocher pour le clavier et les lecteurs d'écran.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Code</b><code>.sy-code</code></div>
+      <div class="stage sunk">
+        <div class="sy-panel">
+          <div class="sy-ph"><h2>Payload <small>write_shopify · lot 18</small></h2><button class="sy-btn sm" type="button"><svg class="sy-icon sm"><use href="#i-copy"/></svg>Copier</button></div>
+<pre class="sy-code">{
+  <span class="at">"sku"</span>: <span class="s">"SKU-88412"</span>,
+  <span class="at">"price"</span>: { <span class="at">"amount"</span>: <span class="nu">129.9</span>, <span class="at">"currency"</span>: <span class="s">"EUR"</span> },
+  <span class="at">"published"</span>: <span class="kw">true</span>,
+  <span class="at">"collections"</span>: [<span class="s">"bureau"</span>, <span class="s">"rentrée"</span>]
+}</pre>
+        </div>
+      </div>
+      <div class="note">JSON coloré côté serveur (filtre <span class="sy-m">sy_json</span>). Le PHP coloré reste propre à Tollbooth.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Bloc repliable</b><code>details.sy-collapse</code></div>
+      <div class="stage sunk">
+        <details class="sy-collapse" open>
+          <summary><svg class="sy-icon sm"><use href="#i-chevron"/></svg>Contexte de l'erreur<span class="meta">4 clés · 212 o</span></summary>
+<pre class="sy-code">{
+  <span class="at">"sku"</span>: <span class="s">"SKU-88412"</span>,
+  <span class="at">"attempt"</span>: <span class="nu">2</span>,
+  <span class="at">"retry_after"</span>: <span class="nu">2</span>,
+  <span class="at">"shopify_request_id"</span>: <span class="s">"8c1f…e2"</span>
+}</pre>
+        </details>
+        <details class="sy-collapse">
+          <summary><svg class="sy-icon sm"><use href="#i-chevron"/></svg>Payload d'entrée<span class="meta">500 enregistrements · 1,2 Mo</span></summary>
+          <div class="sy-empty">Aperçu des 20 premiers enregistrements.</div>
+        </details>
+      </div>
+      <div class="note">Un vrai <span class="sy-m">&lt;details&gt;</span> : ouvert ou fermé sans JavaScript. La ligne de résumé dit ce qu'il y a dedans avant de l'ouvrir.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Encadré d'erreur</b><code>.sy-error</code></div>
+      <div class="stage sunk">
+        <div class="sy-error">
+          <div class="top"><span class="sy-badge bad">TECHNIQUE</span><span class="sy-chip">SHOPIFY_429</span><span class="sy-m sy-mu" style="font-size:11px">Signalbox\Partner\RateLimited</span><time datetime="2026-11-28T14:04:51">14:04:51</time></div>
+          <div class="msg">Shopify a répondu 429 Too Many Requests après 2 essais.</div>
+          <div class="where">write_shopify · lot 18 · SKU-88412 · réessai prévu à 14:04:53</div>
+        </div>
+        <div class="sy-error">
+          <div class="top"><span class="sy-badge warning">MÉTIER</span><span class="sy-chip">MISSING_IMAGE</span><time datetime="2026-11-28T14:03:12">14:03:12</time></div>
+          <div class="msg">Image principale manquante : le produit est écrit sans visuel.</div>
+          <div class="where">map_products · lot 12 · 41 produits</div>
+        </div>
+      </div>
+      <div class="note">Catégorie (technique, réessayée / métier, définitive), code, classe, heure, message, puis où ça s'est passé. Le contexte se met dans un bloc repliable en dessous.</div>
+    </section>
+  </div>
+
+  <!-- ================= SANTE ================= -->
+  <h2 class="sec" id="sante">Santé</h2>
+  <div class="blocks">
+    <section class="blk wide">
+      <div class="blk-h"><b>Vérifications et faits</b><code>.sy-checks · .sy-check-row · .sy-facts</code></div>
+      <div class="stage sunk">
+        <div class="sy-panel">
+          <div class="sy-ph"><h2>Fluxx <small>1 avertissement · 5 ok</small></h2><span class="sy-m sy-mu" style="font-size:12px">actualisé il y a 12 s</span></div>
+          <div class="sy-checks">
+            <div class="sy-check-row warning"><span class="sy-dot warning"></span><span class="n">runs en échec</span><span>export_orders échoue depuis 14:01 (3 runs de suite)</span><a class="t" href="#sante">voir les runs →</a></div>
+            <div class="sy-check-row"><span class="sy-dot ok"></span><span class="n">workers</span><span>3 actifs · dernier battement il y a 2 s</span><span class="t">2 s</span></div>
+            <div class="sy-check-row"><span class="sy-dot ok"></span><span class="n">files messenger</span><span>fluxx_steps 42 messages · failed vide</span><span class="t">2 s</span></div>
+            <div class="sy-check-row bad"><span class="sy-dot bad"></span><span class="n">fluxx_continue</span><span>142 messages et aucun worker ne lit la file</span><a class="t" href="#sante">comment corriger →</a></div>
+          </div>
+          <div class="sy-facts"><span>PHP <b>8.5.13</b></span><span>Symfony <b>8.2.0</b></span><span>base <b>PostgreSQL 17</b></span><span>schéma <b>à jour (1.24)</b></span><span>Redis <b>7.4</b></span></div>
+        </div>
+      </div>
+      <div class="note">Une ligne par vérification, la pire en premier, avec un lien vers ce qui explique ou corrige. Les faits en bas sont les informations d'environnement. C'est le même composant pour la page santé de chaque produit et pour celle de la suite.</div>
+    </section>
+  </div>
+
+  <!-- ================= EN DIRECT ================= -->
+  <h2 class="sec" id="direct">En direct</h2>
+  <div class="blocks">
+    <section class="blk">
+      <div class="blk-h"><b>Indicateur d'actualisation</b><code>.sy-live</code></div>
+      <div class="stage">
+        <div class="sy-actions"><span class="sy-live"><span class="sy-spinner"></span><b>Chargement</b></span></div>
+        <div class="sy-actions"><span class="sy-live"><span class="sy-dot running pulse"></span><b>En direct</b> · il y a 2 s</span><button class="sy-btn sm" type="button"><svg class="sy-icon sm"><use href="#i-pause"/></svg>Pause</button></div>
+        <div class="sy-actions"><span class="sy-live"><span class="sy-dot off"></span><b>En pause</b> · arrêté à 14:05:12</span><button class="sy-btn sm" type="button"><svg class="sy-icon sm" style="fill:currentColor;stroke:none"><use href="#i-play"/></svg>Reprendre</button></div>
+        <div class="sy-actions"><span class="sy-live error"><span class="sy-dot bad"></span><b>Erreur</b> · le serveur a répondu 500, nouvel essai dans 10 s</span></div>
+        <div class="sy-actions"><span class="sy-live offline"><span class="sy-dot warning"></span><b>Hors ligne</b> · reprend quand la connexion revient</span></div>
+        <div class="sy-actions"><span class="sy-live"><span class="sy-dot ok"></span><b>Terminé</b> · le run est fini, l'actualisation s'arrête</span></div>
+      </div>
+      <div class="note">Un seul composant pour les 6 actualisations en direct de Fluxx et de Tollbooth. Il garde la position de défilement, ne remplace jamais le contenu pendant une sélection de texte et s'arrête seul quand il n'y a plus rien à suivre.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Contenu chargé à la demande</b><code>.sy-skeleton</code></div>
+      <div class="stage sunk">
+        <div class="sy-panel">
+          <div class="sy-tabs"><button type="button" role="tab" aria-selected="false">Étapes</button><button type="button" role="tab" aria-selected="true">Exécutions</button><button type="button" role="tab" aria-selected="false">Statistiques</button></div>
+          <div class="sy-skeleton" aria-label="Chargement des exécutions" role="status"><i style="width:70%"></i><i style="width:92%"></i><i style="width:55%"></i><i style="width:80%"></i></div>
+          <div class="sy-foot" style="justify-content:flex-start"><span>Sans JavaScript : <a href="#direct">ouvrir l'onglet Exécutions</a></span></div>
+        </div>
+      </div>
+      <div class="note">Remplace le « Loading… » qui restait affiché à vie sans JavaScript dans le détail d'un workflow. Le lien de repli ouvre l'onglet comme une page normale.</div>
+    </section>
+
+    <section class="blk wide">
+      <div class="blk-h"><b>Fil d'activité</b><code>.sy-feed · .sy-feed-row</code></div>
+      <div class="stage sunk">
+        <div class="sy-panel">
+          <div class="sy-ph"><h2>Activité <small>runs en cours</small></h2><span class="sy-live"><span class="sy-dot running pulse"></span><b>En direct</b> · il y a 1 s</span></div>
+          <div class="sy-feed" data-feed>
+            <div class="sy-feed-row"><time>14:05:12</time><span class="sy-dot ok"></span><span>sync_products · lot 18 terminé · 500 produits écrits</span></div>
+            <div class="sy-feed-row"><time>14:05:09</time><span class="sy-dot warning"></span><span>sync_products · write_shopify · réessai 2/3 après un 429</span></div>
+            <div class="sy-feed-row"><time>14:04:58</time><span class="sy-dot running"></span><span>export_orders · relancé depuis read_orders par ops@example.com</span></div>
+            <div class="sy-feed-row"><time>14:04:40</time><span class="sy-dot waiting"></span><span>shipping_status · poll_carrier · prochain essai à 14:10</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="note">Les nouvelles lignes arrivent en haut avec un bref surlignage (il en arrive une toutes les 4 secondes ici). C'est le même composant que le suivi des requêtes en direct de Tollbooth.</div>
+    </section>
+  </div>
+
+  <!-- ================= ACCES ================= -->
+  <h2 class="sec" id="acces">Accès</h2>
+  <div class="blocks">
+    <section class="blk">
+      <div class="blk-h"><b>Connexion</b><code>.sy-login</code></div>
+      <div class="stage sunk" style="align-items:center">
+        <form class="sy-login" onsubmit="event.preventDefault()">
+          <div class="top"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"/><path d="M1 12h14" style="stroke:var(--sy-edge)"/></svg><span>switchyard</span></div>
+          <div class="sy-form" style="padding-top:8px">
+            <div class="sy-notice bad"><span class="sy-dot bad"></span><div>Identifiants incorrects.</div></div>
+            <div class="sy-field"><label for="l-mail">E-mail</label><input id="l-mail" autocomplete="username" value="ops@example.com"></div>
+            <div class="sy-field"><label for="l-pass">Mot de passe</label><input id="l-pass" type="password" autocomplete="current-password" value="secret-secret"></div>
+            <button class="sy-btn pri" type="submit" style="justify-content:center;height:36px">Se connecter</button>
+          </div>
+        </form>
+      </div>
+      <div class="note">Une seule connexion pour toute la suite. Avec un seul produit installé, le logo et le nom sont ceux du produit.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Utilisateurs et rôles</b><code>.sy-table + .sy-badge</code></div>
+      <div class="stage sunk">
+        <div class="sy-panel">
+          <div class="sy-table-wrap">
+            <div class="sy-table" role="table" style="--cols:minmax(160px,1.4fr) minmax(200px,2fr) 70px;--min:460px">
+              <div class="sy-tr head" role="row"><span role="columnheader">Utilisateur</span><span role="columnheader">Rôles</span><span role="columnheader" class="r">Actif</span></div>
+              <a class="sy-tr" role="row" href="#acces"><span role="cell" class="cell-stack"><span class="strong">ops@example.com</span><small>vu il y a 2 min</small></span><span role="cell" style="flex-wrap:wrap"><span class="sy-cell-label">Rôles</span><span class="sy-badge running">SUITE ADMIN</span></span><span role="cell" class="r"><span class="sy-cell-label">Actif</span><span class="sy-dot ok"></span></span></a>
+              <a class="sy-tr" role="row" href="#acces"><span role="cell" class="cell-stack"><span class="strong">support@example.com</span><small>vu hier</small></span><span role="cell" style="flex-wrap:wrap"><span class="sy-cell-label">Rôles</span><span class="sy-badge neutral">FLUXX OPERATOR</span><span class="sy-badge neutral">TOLLBOOTH VIEWER</span></span><span role="cell" class="r"><span class="sy-cell-label">Actif</span><span class="sy-dot ok"></span></span></a>
+              <a class="sy-tr" role="row" href="#acces"><span role="cell" class="cell-stack"><span class="strong">ancien@example.com</span><small>jamais connecté</small></span><span role="cell"><span class="sy-cell-label">Rôles</span><span class="sy-badge neutral">FLUXX VIEWER</span></span><span role="cell" class="r"><span class="sy-cell-label">Actif</span><span class="sy-dot off"></span></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="note">Les rôles par produit de la section 5 du doc (viewer / operator / admin), plus l'admin de suite.</div>
+    </section>
+  </div>
+
+  <!-- ================= ICONES ================= -->
+  <h2 class="sec" id="icones">Icônes</h2>
+  <div class="blocks">
+    <section class="blk wide">
+      <div class="blk-h"><b>Jeu d'icônes</b><code>sy_icon('workflows')</code></div>
+      <div class="stage">
+        <div class="icons" data-icons></div>
+      </div>
+      <div class="note">Trait de 1,4 px sur une grille de 16 px, en <span class="sy-m">currentColor</span>, carré, sans remplissage. Ce sont celles de Tollbooth et de la maquette Fluxx, réunies en un seul jeu.</div>
+    </section>
+  </div>
+
+  <footer class="cat-foot"><span>switchyard-ui · premier jet, 28/11/2026</span><span>Tout le CSS des blocs est préfixé <span class="sy-m">sy-</span> et rangé dans <span class="sy-m">@layer switchyard</span>.</span></footer>
+</div>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const buttons = [...document.querySelectorAll('.cat-head [data-theme-choice]')];
+  const show = () => {
+    const current = root.dataset.theme ?? 'auto';
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.themeChoice === current));
+  };
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      if (b.dataset.themeChoice === 'auto') delete root.dataset.theme; else root.dataset.theme = b.dataset.themeChoice;
+      show();
+    });
+  }
+  show();
+
+  for (const tabs of document.querySelectorAll('[data-demo-tabs]')) {
+    const list = [...tabs.querySelectorAll('[role=tab]')];
+    for (const tab of list) tab.addEventListener('click', () => {
+      for (const other of list) {
+        other.setAttribute('aria-selected', String(other === tab));
+        document.getElementById(other.getAttribute('aria-controls')).hidden = other !== tab;
+      }
+    });
+  }
+
+  for (const group of document.querySelectorAll('[data-demo-segs]')) {
+    for (const seg of group.querySelectorAll('.sy-seg')) seg.addEventListener('click', () => {
+      for (const other of group.querySelectorAll('.sy-seg')) other.setAttribute('aria-pressed', String(other === seg));
+    });
+  }
+
+  const ack = document.querySelector('[data-ack]');
+  const target = document.querySelector('[data-ack-target]');
+  if (ack && target) ack.addEventListener('change', () => { target.disabled = !ack.checked; });
+
+  const chart = document.querySelector('[data-chart]');
+  if (chart) {
+    const svg = chart.querySelector('svg');
+    const ns = 'http://www.w3.org/2000/svg';
+    const days = [];
+    for (let i = 0; i < 30; i++) {
+      const total = Math.round(38 + 10 * Math.sin(i / 3) + (i % 7 === 5 || i % 7 === 6 ? -14 : 0) + (i * 7 % 5));
+      const errors = i === 12 ? 9 : i === 21 ? 6 : (i * 3) % 4 === 0 ? 1 : 0;
+      days.push({ label: `${String((i % 30) + 1).padStart(2, '0')}/11`, ok: total - errors, bad: errors });
+    }
+    const max = 60, left = 28, top = 6, bottom = 150, width = 600, step = (width - left) / days.length;
+    const y = (v) => bottom - (v / max) * (bottom - top);
+    const add = (parent, tag, attrs, text) => { const el = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); if (text !== undefined) el.textContent = text; parent.appendChild(el); return el; };
+    const grid = add(svg, 'g', { class: 'grid' });
+    for (const v of [0, 20, 40, 60]) { add(grid, 'line', { x1: left, x2: width, y1: y(v), y2: y(v) }); add(svg, 'text', { class: 'tick', x: left - 6, y: y(v) + 3, 'text-anchor': 'end' }, v); }
+    const avg = days.reduce((s, d) => s + d.ok + d.bad, 0) / days.length;
+    add(svg, 'line', { x1: left, x2: width, y1: y(avg), y2: y(avg), stroke: 'var(--sy-edge)', 'stroke-dasharray': '4 3' });
+    const tip = document.createElement('div'); tip.className = 'sy-tip'; tip.hidden = true; chart.appendChild(tip);
+    days.forEach((d, i) => {
+      const g = add(svg, 'g', { tabindex: '0', role: 'img', 'aria-label': `${d.label} : ${d.ok + d.bad} exécutions, ${d.bad} en erreur` });
+      const x = left + i * step + 2, w = step - 4;
+      add(g, 'rect', { class: 'b-ok', x, width: w, y: y(d.ok + d.bad), height: y(d.bad) - y(d.ok + d.bad) });
+      if (d.bad) add(g, 'rect', { class: 'b-bad', x, width: w, y: y(d.bad), height: bottom - y(d.bad) });
+      if (i % 5 === 0) add(svg, 'text', { class: 'tick', x: x + w / 2, y: 165, 'text-anchor': 'middle' }, d.label);
+      const show = () => {
+        const box = svg.getBoundingClientRect(), scale = box.width / width;
+        tip.innerHTML = `<b>${d.label}</b> · ${d.ok + d.bad} exécutions · <span style="color:var(--sy-bad)">${d.bad} en erreur</span>`;
+        tip.style.left = `${20 + (x + w / 2) * scale}px`; tip.style.top = `${16 + y(d.ok + d.bad) * (box.height / 170)}px`; tip.hidden = false;
+        g.classList.add('hover');
+      };
+      const hide = () => { tip.hidden = true; g.classList.remove('hover'); };
+      g.addEventListener('mouseenter', show); g.addEventListener('focus', show);
+      g.addEventListener('mouseleave', hide); g.addEventListener('blur', hide);
+    });
+  }
+
+  const feed = document.querySelector('[data-feed]');
+  if (feed && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const events = [['ok', 'sync_products · lot 19 terminé · 500 produits écrits'], ['running', 'import_prices · démarré par headway (toutes les heures)'], ['bad', 'export_orders · read_orders · client inconnu CUST-20931'], ['ok', 'sync_media · terminé en 1 min 28']];
+    let n = 0, s = 13;
+    setInterval(() => {
+      const [tone, text] = events[n++ % events.length];
+      const row = document.createElement('div');
+      row.className = 'sy-feed-row fresh';
+      row.innerHTML = `<time>14:05:${String(s++ % 60).padStart(2, '0')}</time><span class="sy-dot ${tone}"></span><span>${text}</span>`;
+      feed.prepend(row);
+      while (feed.children.length > 6) feed.lastElementChild.remove();
+    }, 4000);
+  }
+
+  const grid = document.querySelector('[data-icons]');
+  if (grid) {
+    for (const symbol of document.querySelectorAll('symbol[id^="i-"]')) {
+      const name = symbol.id.slice(2);
+      const cell = document.createElement('div');
+      cell.innerHTML = `<svg class="sy-icon" aria-hidden="true"><use href="#${symbol.id}"/></svg><span>${name}</span>`;
+      grid.appendChild(cell);
+    }
+  }
+})();
+</script>

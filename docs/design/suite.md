@@ -251,7 +251,35 @@ is open (2.7).
   working without JavaScript through a confirmation page.
 - **No host customisation**, a few built-in themes instead (2.5).
 
-### 2.7 Open questions
+### 2.7 Component catalogue
+
+The components are drawn and validated in a catalogue page before they are coded:
+[ui-catalog.html](ui-catalog.html) (published as a claude.ai artifact for review). Its stylesheet is
+the first draft of `switchyard-ui`'s stylesheet: same `sy-` classes, same tokens, same layer.
+
+Decided with the user on that page (2026-11-28):
+
+- **Status tones**: eight tones for the whole suite (ok, running, waiting, warning, bad, neutral,
+  info, off). A product maps its statuses to tones and never picks a colour. A partial outcome is the
+  striped variant of its tone.
+- **Fluxx run statuses**: pending → neutral, relaunched → info, retrying → warning, waiting → waiting,
+  running → running, completed → ok, completed_with_warnings → ok striped, partially_failed → bad
+  striped, failed → bad, cancelled → off.
+- **Step types keep colours**, Fluxx's current ones adjusted to both themes: read cyan, transform
+  violet, splitter amber, write green, linker pink, check blue, join neutral, plus loop (teal,
+  striped) and poll (violet outline); a host's own step type keeps its declared hex. A step type is a
+  lower-case tinted pill, a status an upper-case badge, so the shared hues are not confused.
+- **Confirmations**: the confirm and strong levels of 2.6 as listed there; the one visible change for
+  Fluxx users is that relaunching a whole run now asks for confirmation.
+- **Shortcuts**: `Ctrl K` searches the whole suite, `/` filters the current page. Only `Ctrl K` is
+  shown (users are on PC and Linux); `⌘ K` also works on a Mac.
+- **Theme choice** sits in the user menu of the suite bar when there is one, in the foot of the side
+  menu otherwise.
+- **Tables turn into cards** below 560 px of table width, in every product (container query, not
+  the screen width).
+- **Form fields use the mono face**, like every value the suite shows.
+
+### 2.8 Open questions
 
 - Which themes besides the default, and how many (three or four at most, so each one stays
   checked)?
