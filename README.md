@@ -1,5 +1,15 @@
 # Switchyard
 
-A suite of Symfony bundles for the operations layer of an application: Fluxx (workflows), Tollbooth (API management) and the packages to come, each installable on its own and built to work together.
+A suite of Symfony bundles for the operations layer of an application, each installable on its own and built
+to work together: Fluxx (workflows), Tollbooth (inbound APIs), Headway (scheduler), Flagman (alerts), and
+Signalbox (outbound calls, being designed). The shared back office is
+[switchyard-kit](https://github.com/sevj/switchyard-kit), the shared look
+[switchyard-ui](https://github.com/sevj/switchyard-ui).
 
-Design: [docs/design/suite.md](docs/design/suite.md).
+This repository holds:
+
+- `docs/`: the suite's design ([docs/design/suite.md](docs/design/suite.md)), one design document per
+  product, and the [compatibility table](docs/compatibility.md);
+- `demo/`: a host application with every product installed, live traffic and jobs on a timetable.
+  `cd demo && docker compose up -d`, then http://localhost:8090 (its home page presents the suite);
+- `.github/workflows/php-package.yml`: the CI every package calls.
