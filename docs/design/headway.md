@@ -55,9 +55,9 @@ parameters asked at "run now", retries with backoff, HTTP jobs through Signalbox
 ## 3. How it runs
 
 ```
-Symfony Scheduler (one schedule per source)
-  → scheduler worker: messenger:consume scheduler_headway (decides what is due)
-  → RunJob message on the product's job transport (async)    (does the work)
+Symfony Scheduler: the host's schedules, decorated (3.1), plus Headway's own `headway`
+  → scheduler worker: messenger:consume scheduler_default scheduler_headway (decides what is due)
+  → RunJob in a RedispatchMessage, to the job transport (headway_jobs)    (does the work)
   → job worker: runs the command, message or target, records the execution
 ```
 
@@ -73,11 +73,90 @@ Symfony Scheduler (one schedule per source)
 - **Heartbeat.** The scheduler worker writes a heartbeat every tick. If it stops, every job is
   missed: that is the first health check (critical).
 
-**To confirm in a spike**:
-- how Symfony's `PreRunEvent`, `PostRunEvent` and `FailureEvent` behave when the actual work runs
-  on another transport;
-- whether wrapping the host's existing `#[AsCronTask]` messages (section 4.1) can be done by
-  decorating the schedule providers without changing the host's code.
+### 3.1 Spike results (2026-11-28)
+
+Spike on Symfony 7.4.25 and PHP 8.4: a small kernel with a host command
+(`#[AsCommand]` + `#[AsPeriodicTask]`), a host service with two methods (`#[AsPeriodicTask]`, and
+`#[AsCronTask]` with `transports:`), a Doctrine transport `headway_jobs` on SQLite, a flock lock store
+and a filesystem cache, all shared between containers. Runs: one scheduler worker and two job
+workers; scheduler worker stopped for 20 seconds; two scheduler workers with and without a lock, the
+first one killed. Symfony 8 is left to the CI matrix.
+
+**What holds**
+
+- **Decorating the host's schedule providers works, with no change to the host's code.** A compiler
+  pass that runs after Symfony's `AddScheduleMessengerPass` decorates every service tagged
+  `scheduler.schedule_provider` (`scheduler.provider.default` built from the attributes, and the
+  host's own `#[AsSchedule]` providers). The decorator returns a new `Schedule` with the same
+  triggers (jitter included), whose messages are `RunJob`. The undecorated provider stays reachable
+  by the job worker. `debug:scheduler` lists the decorated jobs.
+- **The host keeps its worker command.** The host's schedule keeps its transport
+  (`scheduler_default`), so a host that already runs `messenger:consume scheduler_default` changes
+  nothing. Headway's own schedule (product tasks, screen jobs) adds `scheduler_headway`; one process
+  can consume both (`messenger:consume scheduler_default scheduler_headway`).
+- **Stable job ids come from the message**, not from Symfony's recurring message id (a hash that
+  includes the trigger, so it changes with the schedule): `command:<input>` for a command
+  (`command:app:import --source=erp`), `service:<service id>::<method>` for a service method, the
+  message class plus Symfony's static provider id otherwise. Changing a task's arguments therefore
+  changes its id; the host can pin an id (an optional attribute, to design).
+- **Running the host's message on the job worker**: the handler finds the host's recurring message by
+  job id, asks it for its messages with a context rebuilt from the scheduled time, and dispatches
+  each on the bus with a `ReceivedStamp`, so it is handled synchronously in the job worker, inside
+  Headway's recording. A `RedispatchMessage` (the `transports:` option) is unwrapped.
+- **Output and errors**: a command gives back a `RunCommandContext` (output and exit code). A failing
+  command gives a `HandlerFailedException` wrapping `RunCommandFailedException`, whose context still
+  holds the output. A service method returns its result. All of it fits the execution record.
+- **Overlap across workers**: a lock per job (`headway.job.<id>`) held by two job workers gave
+  `skipped_overlap` as expected.
+- **Missed runs**: with `stateful()`, a scheduler worker that restarts replays every occurrence
+  missed while it was down, one by one, each with its own `triggeredAt` and `nextTriggerAt`. That is
+  enough for the per-job policies (section 5) in Headway's message provider: `skip` records the
+  occurrence as missed, `run_once` dispatches only the last missed one (the one whose next
+  occurrence is still in the future) and records the others, `run_all` dispatches them all as
+  `catch_up`.
+- **Lock across scheduler workers**: with a shared lock and shared state, only one worker
+  dispatched. When it was killed, the second one took over within a second, with no duplicate and no
+  gap.
+
+**What the spike changes in the design**
+
+1. **`RunJob` is sent inside a `RedispatchMessage`.** A message yielded by a schedule is handled
+   inside the scheduler worker: it carries a `ReceivedStamp`, so Messenger routing never applies.
+   Routing `RunJob` to `headway_jobs` is not enough; without the redispatch the scheduler worker
+   ran the job itself.
+2. **Host schedules are decorated in place**, not copied into Headway's own schedule (section 3
+   diagram): one Symfony schedule per host schedule plus `headway`, all consumed by the scheduler
+   worker. The heartbeat and the lock are per schedule. `host_schedules` (section 10) becomes
+   the list of host schedules Headway takes over, `all` by default.
+3. **The host's `transports:` option is kept**: when a task names transports, its `RunJob` goes there
+   instead of `headway_jobs`, so a host that sent a heavy task to its own queue keeps it there.
+4. **Symfony's scheduler events change meaning for the host.** They fire twice:
+   - on the scheduler worker, for the `RedispatchMessage`, where `PostRunEvent` means "sent", not
+     "done";
+   - on the job worker, for `RunJob`, because the `ScheduledStamp` travels with the envelope.
+
+   In both cases `getMessage()` is no longer the host's message. Headway records from its own
+   handler and does not rely on these events. The README must warn hosts that listen to them
+   (upgrade note), and Headway can re-dispatch its own events (`JobStarted`, `JobFinished`) for them.
+5. **Headway never uses `processOnlyLastMissedRun()`**: it applies to a whole schedule and hides the
+   missed occurrences, which Headway must see to record them. The per-job policy replaces it.
+6. **Shared state is required, not advised.** Without state, a restarted or new worker starts from
+   "now" and the runs missed meanwhile are invisible. With a lock but no state, a takeover resets the
+   checkpoint the same way. Without a lock, the shared state alone avoided duplicates in the spike, but
+   only by timing: two workers read and write the checkpoint with no protection. Health checks
+   (section 9): no state store (critical), no lock (warning), a lock store local to one server
+   (flock, semaphore) (info, since Headway cannot know how many servers run the worker).
+7. **Missed occurrences are grouped.** After a long outage a frequent job replays every occurrence
+   (a week of an every-minute job is about 10,000). Headway records one `missed` execution per job
+   and outage, with the count and the first and last missed times, not one row each.
+8. **Lock TTLs**: the per-job overlap lock must outlive the run. With an expiring store (Redis,
+   database), the job worker refreshes it while the run lasts, or its TTL is the job's maximum
+   duration. The `wait` overlap policy re-sends `RunJob` with a `DelayStamp` instead of blocking a
+   worker.
+9. **Latency is fine for minute schedules**: the scheduler worker polls every second
+   (`--sleep`), so a run is sent up to a second late, and the Doctrine transport adds 0.1 to
+   0.7 seconds before the job worker starts it. The execution keeps both the scheduled time and the
+   start time.
 
 ## 4. Where jobs come from
 
@@ -227,7 +306,7 @@ headway:
   missed_run_grace: 120            # seconds
   output_lines: 50
   retention: { executions: 30, failures: 90 }   # days
-  host_schedules: [default]        # Symfony schedules to read (4.1)
+  host_schedules: all              # host Symfony schedules Headway takes over (4.1, 3.1), or a list
 ```
 
 Product tasks, screen jobs, pauses and overrides are stored in the database: tables `headway_job`,
@@ -285,10 +364,7 @@ instead, to align when suite.md is updated.
 
 ## 15. First steps
 
-1. **Spike** on Symfony Scheduler:
-   - the dispatch-only scheduler worker with `RunJob` on another transport;
-   - its events, `stateful()` and missed runs, `lock()` across two workers;
-   - reading a host's `#[AsCronTask]` without changing it.
+1. **Spike** on Symfony Scheduler: done on 2026-11-28, results in 3.1.
 2. List the recurring jobs of our current projects (crontabs and Symfony schedules) to check the
    policies and the migration path against real cases.
 3. Contracts for recurring tasks and schedulable targets, then Fluxx as the first target and the
