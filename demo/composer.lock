@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f40109aac7d470d072c12177f869bddc",
+    "content-hash": "434194a00b4fdd598ae5039197142ab4",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -1440,12 +1440,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "b32e14ad86d92a91cc6abbf8c1d12172c7c14007"
+                "reference": "56d7e3b4aba07d29099c0bdbe36a83017a2df8dc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/b32e14ad86d92a91cc6abbf8c1d12172c7c14007",
-                "reference": "b32e14ad86d92a91cc6abbf8c1d12172c7c14007",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/56d7e3b4aba07d29099c0bdbe36a83017a2df8dc",
+                "reference": "56d7e3b4aba07d29099c0bdbe36a83017a2df8dc",
                 "shasum": ""
             },
             "require": {
@@ -1534,7 +1534,7 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-28T17:12:49+00:00"
+            "time": "2026-11-28T17:16:54+00:00"
         },
         {
             "name": "sevj/switchyard-kit",
@@ -1542,12 +1542,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "4590cc5034c3bdb78cb8344e559f2c0788bbaec7"
+                "reference": "0db6a2c97ca04348a2b45bbc100825afa34416e8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/4590cc5034c3bdb78cb8344e559f2c0788bbaec7",
-                "reference": "4590cc5034c3bdb78cb8344e559f2c0788bbaec7",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/0db6a2c97ca04348a2b45bbc100825afa34416e8",
+                "reference": "0db6a2c97ca04348a2b45bbc100825afa34416e8",
                 "shasum": ""
             },
             "require": {
@@ -1618,20 +1618,20 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-11-28T17:16:03+00:00"
+            "time": "2026-11-28T17:19:44+00:00"
         },
         {
             "name": "sevj/switchyard-ui",
-            "version": "v0.1.5",
+            "version": "dev-feature/suite-search",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-ui.git",
-                "reference": "a05ae38c6c5efa9099efddd4f8d2e45a28001609"
+                "reference": "a54972672383c0b7df8d152c706abccbad39b083"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-ui/zipball/a05ae38c6c5efa9099efddd4f8d2e45a28001609",
-                "reference": "a05ae38c6c5efa9099efddd4f8d2e45a28001609",
+                "url": "https://api.github.com/repos/sevj/switchyard-ui/zipball/a54972672383c0b7df8d152c706abccbad39b083",
+                "reference": "a54972672383c0b7df8d152c706abccbad39b083",
                 "shasum": ""
             },
             "require": {
@@ -1692,7 +1692,7 @@
                 "twig",
                 "ui"
             ],
-            "time": "2026-11-28T17:12:10+00:00"
+            "time": "2026-11-28T17:17:59+00:00"
         },
         {
             "name": "sevj/tollbooth",
@@ -6655,11 +6655,19 @@
         }
     ],
     "packages-dev": [],
-    "aliases": [],
+    "aliases": [
+        {
+            "package": "sevj/switchyard-ui",
+            "version": "dev-feature/suite-search",
+            "alias": "0.1.6",
+            "alias_normalized": "0.1.6.0"
+        }
+    ],
     "minimum-stability": "stable",
     "stability-flags": {
         "sevj/fluxx": 20,
         "sevj/switchyard-kit": 20,
+        "sevj/switchyard-ui": 20,
         "sevj/tollbooth": 20
     },
     "prefer-stable": true,

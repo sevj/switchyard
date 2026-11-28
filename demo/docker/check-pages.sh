@@ -25,7 +25,7 @@ check() {
 check /
 for path in /switchyard/fluxx/workflows /switchyard/fluxx/runs /switchyard/fluxx/runs/poll /switchyard/fluxx/runs/active /switchyard/fluxx/runs/active/poll \
     /switchyard/fluxx/statistics "/switchyard/fluxx/statistics?range=week" "/switchyard/fluxx/statistics?workflow=catalog_sync&range=year" \
-    /switchyard/fluxx/assets/workflow-index.css /switchyard/fluxx/assets/logo.png /switchyard/fluxx/assets/favicon.png /switchyard/fluxx/assets/scripts/run-catalog.js; do
+    /switchyard/fluxx/assets/workflow-index.css /switchyard/fluxx/assets/logo.png /switchyard/fluxx/assets/favicon.svg /switchyard/fluxx/assets/scripts/run-catalog.js; do
     check "$path"
 done
 
