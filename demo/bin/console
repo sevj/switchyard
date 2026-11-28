@@ -1,0 +1,11 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Switchyard\Demo\DemoKernel;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+
+require dirname(__DIR__).'/vendor/autoload.php';
+
+exit((new Application(new DemoKernel(getenv('DEMO_ENV') ?: 'prod', '1' === getenv('DEMO_DEBUG'))))->run());

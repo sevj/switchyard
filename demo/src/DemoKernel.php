@@ -1,0 +1,190 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Switchyard\Demo;
+
+use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
+use Fluxx\FluxxBundle;
+use Fluxx\Workflow\Message\BuildRunReportMessage;
+use Fluxx\Workflow\Message\RunWorkflowStepMessage;
+use Fluxx\Workflow\WorkflowInterface;
+use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
+use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+use Symfony\Bundle\SecurityBundle\SecurityBundle;
+use Symfony\Bundle\TwigBundle\TwigBundle;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Tollbooth\TollboothBundle;
+
+/**
+ * One host application with both products, configured as the products' READMEs ask a host to do it.
+ * One login (Fluxx's users) covers both back offices, as the suite will.
+ */
+final class DemoKernel extends Kernel
+{
+    use MicroKernelTrait;
+
+    /**
+     * Services are listed one by one: on a Windows bind mount, Symfony's glob discovery can skip classes.
+     */
+    private const array SERVICES = [
+        Store::class,
+        Controller\HomeController::class,
+        Command\SetupCommand::class,
+        Command\LaunchCommand::class,
+        Command\TrafficCommand::class,
+        Workflow\CatalogSyncWorkflow::class,
+        Workflow\SnowballWorkflow::class,
+        Workflow\FailingPagesWorkflow::class,
+        Api\Catalog\ListProducts::class,
+        Api\Catalog\GetProduct::class,
+        Api\Catalog\CreateOrder::class,
+        Api\Catalog\GetOrder::class,
+        Api\Catalog\SalesReport::class,
+        Api\Partner\ListStock::class,
+        Api\Partner\UpdateStock::class,
+    ];
+
+    public function registerBundles(): iterable
+    {
+        yield new FrameworkBundle();
+        yield new SecurityBundle();
+        yield new TwigBundle();
+        yield new DoctrineBundle();
+        yield new FluxxBundle();
+        yield new TollboothBundle();
+    }
+
+    public function getProjectDir(): string
+    {
+        return \dirname(__DIR__);
+    }
+
+    public function getCacheDir(): string
+    {
+        return sys_get_temp_dir().'/switchyard-demo/cache/'.$this->environment;
+    }
+
+    public function getLogDir(): string
+    {
+        return sys_get_temp_dir().'/switchyard-demo/log';
+    }
+
+    protected function configureContainer(ContainerConfigurator $container): void
+    {
+        $container->extension('framework', [
+            'secret' => 'switchyard-demo',
+            'http_method_override' => false,
+            'handle_all_throwables' => true,
+            'php_errors' => ['log' => true],
+            'session' => ['handler_id' => null, 'cookie_secure' => 'auto', 'cookie_samesite' => 'lax'],
+            'csrf_protection' => true,
+            'serializer' => ['enabled' => true],
+            'validation' => ['enabled' => true],
+            'property_info' => ['enabled' => true],
+            'router' => ['utf8' => true],
+            'lock' => 'redis://redis:6379',
+            'mailer' => ['dsn' => '%env(MAILER_DSN)%'],
+            'http_client' => [
+                'scoped_clients' => [
+                    'demo.partner_api' => [
+                        'base_uri' => 'http://web:8000/api/partner/',
+                        'headers' => ['X-Api-Key' => DemoKeys::key('fluxx-sync')],
+                        'timeout' => 5,
+                    ],
+                ],
+            ],
+            'messenger' => [
+                'transports' => [
+                    'fluxx' => [
+                        'dsn' => '%env(MESSENGER_TRANSPORT_FLUXX_DSN)%',
+                        'retry_strategy' => ['max_retries' => 3, 'multiplier' => 2],
+                    ],
+                ],
+                'routing' => [
+                    RunWorkflowStepMessage::class => 'fluxx',
+                    BuildRunReportMessage::class => 'fluxx',
+                ],
+            ],
+        ]);
+
+        $container->extension('doctrine', [
+            'dbal' => ['url' => '%env(DATABASE_URL)%'],
+            'orm' => ['naming_strategy' => 'doctrine.orm.naming_strategy.underscore_number_aware'],
+        ]);
+
+        $container->extension('security', [
+            'firewalls' => [
+                'probes' => ['pattern' => '^/_tollbooth/(health/(live|ready)|docs|openapi)', 'security' => false],
+                'api' => ['pattern' => '^/api', 'security' => false],
+                'backoffice' => [
+                    'pattern' => '^/(fluxx|_tollbooth)',
+                    'provider' => 'fluxx_users',
+                    'form_login' => [
+                        'login_path' => 'fluxx_login',
+                        'check_path' => 'fluxx_login',
+                        'default_target_path' => '/',
+                        'enable_csrf' => true,
+                    ],
+                    'logout' => ['path' => 'fluxx_logout', 'target' => '/'],
+                ],
+            ],
+            'access_control' => [
+                ['path' => '^/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
+                ['path' => '^/fluxx/assets', 'roles' => 'PUBLIC_ACCESS'],
+                ['path' => '^/_tollbooth', 'roles' => 'ROLE_ADMIN'],
+                ['path' => '^/fluxx', 'roles' => 'ROLE_FLUXX_USER'],
+            ],
+        ]);
+
+        $container->extension('fluxx', [
+            'runtime' => ['transport_name' => 'fluxx'],
+        ]);
+
+        $container->extension('tollbooth', [
+            'path_prefix' => '/api',
+            'auth' => ['default' => ['api_key'], 'api_keys' => DemoKeys::config()],
+            'groups' => [
+                'catalog' => [
+                    'namespace' => 'Switchyard\\Demo\\Api\\Catalog',
+                    'prefix' => '/catalog',
+                    'output' => ['case' => 'snake_case'],
+                ],
+                'partner' => [
+                    'namespace' => 'Switchyard\\Demo\\Api\\Partner',
+                    'prefix' => '/partner',
+                    'output' => ['case' => 'snake_case'],
+                    'rate_limits' => ['3000/hour'],
+                ],
+            ],
+            'rate_limit' => [
+                'plans' => [
+                    'free' => ['burst' => '5/10 seconds', 'minute' => '20/minute'],
+                    'pro' => ['burst' => '50/10 seconds', 'minute' => '300/minute'],
+                    'partner' => ['burst' => '200/10 seconds', 'minute' => '1000/minute'],
+                ],
+                'default_plan' => 'free',
+                'anonymous_plan' => 'free',
+            ],
+            'monitoring' => ['enabled' => true, 'connection' => 'default'],
+            'docs' => ['title' => 'Switchyard demo API', 'version' => '1.0.0'],
+            'health' => ['token' => 'demo'],
+        ]);
+
+        $services = $container->services()->defaults()->autowire()->autoconfigure();
+        $services->instanceof(WorkflowInterface::class)->tag('fluxx.workflow');
+
+        foreach (self::SERVICES as $class) {
+            $services->set($class)->public();
+        }
+    }
+
+    protected function configureRoutes(RoutingConfigurator $routes): void
+    {
+        $routes->import($this->getProjectDir().'/vendor/sevj/fluxx/config/routes.yaml');
+        $routes->import('.', 'tollbooth');
+        $routes->add('demo_home', '/')->controller(Controller\HomeController::class);
+    }
+}

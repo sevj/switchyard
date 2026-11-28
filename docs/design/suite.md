@@ -564,6 +564,27 @@ check and Tollbooth's separate demo. It is used for:
 - the kit's screenshots;
 - showing the suite to someone in five minutes.
 
+**In place** (first version, `demo/`, see its README):
+
+- **Install**: `docker compose up -d` installs Fluxx and Tollbooth from their Git repositories over
+  SSH (Fluxx 1.24, Tollbooth 0.26, Symfony 8.2, pinned by `composer.lock`), prepares the database and
+  starts everything on http://localhost:8090.
+- **Services**: PHP 8.4, PostgreSQL 17, Redis 7, two Fluxx workers, and a launcher that starts the
+  workflows on a timetable until Headway exists. A traffic generator calls the API about once a
+  second. Every service has a CPU cap.
+- **One login**: Fluxx's users and one firewall cover both back offices, as section 5 plans for the
+  kit.
+- **Demo data**:
+  - three workflows: a stock sync that calls Tollbooth's partner API, the first cross-product
+    flow; a loop that fails every other run, to relaunch; a poll step followed by a loop that
+    refills itself;
+  - an API in two groups, with four consumers on three plans; its traffic gives 401, 404, 409,
+    422, 429 and 503 answers.
+- **Check**: `docker/check-pages.sh` logs in and requests every page of both back offices
+  (72 pages, all 200 on first delivery).
+
+Not yet: Headway and its scheduled jobs (the launcher stands in), and the products on the kit.
+
 ### 6.6 Releasing a package
 
 1. Changelog entry and, for a schema change, the upgrade SQL and README section (4.4).

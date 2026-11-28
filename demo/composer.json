@@ -1,0 +1,39 @@
+{
+    "name": "sevj/switchyard-demo",
+    "description": "Demo host of the Switchyard suite: Fluxx and Tollbooth side by side.",
+    "type": "project",
+    "license": "MIT",
+    "repositories": [
+        { "type": "vcs", "url": "git@github.com:sevj/fluxx.git", "no-api": true },
+        { "type": "vcs", "url": "git@github.com:sevj/tollbooth.git", "no-api": true }
+    ],
+    "require": {
+        "php": "^8.4",
+        "ext-redis": "*",
+        "doctrine/dbal": "^4.0",
+        "doctrine/doctrine-bundle": "^3.2",
+        "doctrine/orm": "^3.7",
+        "sevj/fluxx": "^1.24",
+        "sevj/tollbooth": "^0.26",
+        "symfony/console": "^7.4 || ^8.0",
+        "symfony/framework-bundle": "^7.4 || ^8.0",
+        "symfony/http-client": "^7.4 || ^8.0",
+        "symfony/messenger": "^7.4 || ^8.0",
+        "symfony/redis-messenger": "^7.4 || ^8.0",
+        "symfony/security-bundle": "^7.4 || ^8.0",
+        "symfony/translation": "^7.4 || ^8.0",
+        "symfony/twig-bundle": "^7.4 || ^8.0",
+        "symfony/validator": "^7.4 || ^8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Switchyard\\Demo\\": "src/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "preferred-install": { "sevj/*": "source", "*": "dist" }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
