@@ -554,6 +554,26 @@ roles:
   setting, or the suite's user management being on). Without it, Tollbooth behaves as today, so no
   host loses access to its dashboard on upgrade.
 
+### 5.4.1 As built (switchyard-kit 0.2)
+
+- Optional: `switchyard.security.enabled` (off by default; the kit's configuration root is now
+  `switchyard`). Table `switchyard_user` through DBAL (no ORM needed), user provider
+  `switchyard_users` with its password hasher, both added only when enabled.
+- Per product: none, viewer (`ROLE_<P>_VIEWER`) or operator (adds `ROLE_<P>_OPERATOR`). A suite admin
+  gets `ROLE_SWITCHYARD_ADMIN` plus operator in every installed product. Everyone gets `ROLE_USER`.
+- Pages under `/switchyard`: login and logout, users (list, create, edit, disable, delete with the email
+  typed in), and my account (name, password, language). The last active suite admin cannot be removed
+  or demoted; nobody can disable or delete their own account.
+- Commands `switchyard:user:setup [--dump-sql]` and `switchyard:user:create email [--suite-admin]
+  [--access product=level]`.
+- The firewall and `access_control` stay the host's. No role hierarchy to the host's `ROLE_ADMIN`:
+  during the transition Fluxx accepts `ROLE_ADMIN` or `ROLE_SWITCHYARD_ADMIN` itself, and maps
+  `ROLE_FLUXX_VIEWER` to `ROLE_FLUXX_USER`.
+- Fluxx's users move with a Fluxx minor: copied on their first login (hash included) and by
+  `fluxx:user:migrate`; Fluxx's `ROLE_ADMIN` users become suite admins (decided 2026-11-28: they are
+  usually the same people). Email change, password reset by email and personal API tokens are out of
+  scope.
+
 ### 5.5 Forms
 
 One protection for every product's forms: **Tollbooth's signed forms move into the kit** and Fluxx
