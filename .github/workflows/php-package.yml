@@ -1,0 +1,121 @@
+# Shared CI for the Switchyard packages (design: docs/design/suite.md, 6.4).
+# A package calls it from its own workflow:
+#
+#   jobs:
+#     ci:
+#       uses: sevj/switchyard/.github/workflows/php-package.yml@main
+#       with:
+#         postgres: true
+#         database-url-env: FLUXX_TEST_DATABASE_URL
+
+name: PHP package
+
+on:
+  workflow_call:
+    inputs:
+      php-versions:
+        description: JSON list of the PHP versions the tests run on.
+        type: string
+        default: '["8.4", "8.5"]'
+      qa-php-version:
+        description: PHP version of the coding style, static analysis and architecture checks.
+        type: string
+        default: '8.4'
+      extensions:
+        description: PHP extensions, as setup-php takes them.
+        type: string
+        default: intl, pdo_pgsql, pdo_sqlite
+      qa-scripts:
+        description: Composer scripts run by the quality job, separated by spaces.
+        type: string
+        default: cs stan deptrac
+      test-script:
+        description: Composer script that runs the tests.
+        type: string
+        default: test
+      postgres:
+        description: Start a PostgreSQL 17 service for the tests.
+        type: boolean
+        default: false
+      database-url-env:
+        description: Environment variable that receives the PostgreSQL URL when `postgres` is on.
+        type: string
+        default: DATABASE_URL
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Quality (PHP ${{ inputs.qa-php-version }})
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ inputs.qa-php-version }}
+          extensions: ${{ inputs.extensions }}
+          coverage: none
+
+      - uses: ramsey/composer-install@v3
+        with:
+          dependency-versions: highest
+
+      - name: Quality scripts
+        env:
+          SCRIPTS: ${{ inputs.qa-scripts }}
+        run: |
+          for script in $SCRIPTS; do
+            echo "::group::composer $script"
+            composer "$script"
+            echo "::endgroup::"
+          done
+
+  tests:
+    name: Tests (PHP ${{ matrix.php }}, ${{ matrix.dependencies }} dependencies)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ${{ fromJSON(inputs.php-versions) }}
+        dependencies: [lowest, highest]
+
+    services:
+      postgres:
+        # An empty image skips the service for packages that do not need it.
+        image: ${{ inputs.postgres && 'postgres:17-alpine' || '' }}
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: ${{ inputs.extensions }}
+          coverage: none
+
+      - uses: ramsey/composer-install@v3
+        with:
+          dependency-versions: ${{ matrix.dependencies }}
+
+      - name: Installed versions
+        run: composer show --direct | grep -E '^(symfony/framework-bundle|doctrine/orm|doctrine/doctrine-bundle|phpunit/phpunit) ' || true
+
+      - name: Database URL
+        if: inputs.postgres
+        run: echo "${{ inputs.database-url-env }}=postgresql://ci:ci@127.0.0.1:5432/ci?serverVersion=17&charset=utf8" >> "$GITHUB_ENV"
+
+      - name: Tests
+        run: composer ${{ inputs.test-script }}
