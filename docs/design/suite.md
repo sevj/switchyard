@@ -516,12 +516,14 @@ the kit and the products become frequent and painful. Not before.
 
 - **Semantic versioning per package**, independent numbers: Fluxx stays 1.x, Tollbooth 0.x until it
   declares its API stable.
-- **UI and kit**: versioned separately, both 0.x while Tollbooth and Fluxx move onto them, 1.0 once
-  both products run on them in production.
+- **UI and kit**: versioned separately. 0.x while Tollbooth and Fluxx moved onto them, 1.0 since
+  2026-11-28, once every product ran on them (production use of the 1.0 is still to come).
   Products require a caret range (`^1.2`). A kit breaking change is a kit major, released only with a
   minor or major of every product that adapts to it.
-- **Contracts**: 1.0 as soon as the first cross-product flow ships, then additive changes only.
-- **Compatibility table** in the suite docs: each product version, the kit and contracts ranges it
+- **Contracts**: 1.0 since 2026-11-28, with the first cross-product flow (a Tollbooth call starting a
+  Fluxx run), then additive changes only; the `Signal` namespace stays experimental until Flagman is
+  stable.
+- **Compatibility table** in the suite docs ([compatibility.md](../compatibility.md)): each product version, the kit and contracts ranges it
   needs, its PHP and Symfony range.
 - **Packagist**: every package is published there once it is MIT and its first suite release is
   out (Fluxx after the licence change, Tollbooth after the rename). Until then, Git repositories.
