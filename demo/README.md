@@ -7,7 +7,8 @@ products together. It is not a package.
 
 ## Run it
 
-Requirements: Docker, and an SSH key that can read `github.com/sevj/fluxx` and `github.com/sevj/tollbooth`
+Requirements: Docker, and an SSH key that can read `github.com/sevj/fluxx`, `github.com/sevj/tollbooth`
+and `github.com/sevj/switchyard-ui`
 (the dependencies come from those repositories over SSH; your `~/.ssh` is mounted read-only into the
 install container only).
 
@@ -105,7 +106,10 @@ screen, and prints the ones that do not answer 200.
   `vendor/` and the cache live in Docker volumes: going through the Windows bind mount is slow, and
   Symfony's glob service discovery can skip classes there. For the same reason the demo lists its
   services one by one in `src/DemoKernel.php`.
-- **Versions.** `composer.json` allows Symfony 7.4 and 8; `composer.lock` pins what was tested.
+- **Versions.** Fluxx 1.24 as released. Tollbooth comes from its unreleased branch
+  `feature/switchyard-ui` (its dashboard on sevj/switchyard-ui 0.1, whose bundle the demo kernel
+  registers before Tollbooth's). `composer.json` allows Symfony 7.4 and 8; `composer.lock` pins what
+  was tested.
   Run `composer update` in the `php` service (with the SSH mount, as `init` does) to take new
   releases of Fluxx or Tollbooth.
 - **One login.** Fluxx's user management serves both back offices (one firewall for `/fluxx` and
