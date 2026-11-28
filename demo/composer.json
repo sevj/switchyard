@@ -18,7 +18,7 @@
         "doctrine/doctrine-bundle": "^3.2",
         "doctrine/orm": "^3.7",
         "sevj/fluxx": "^2.0",
-        "sevj/headway": "^0.1.2",
+        "sevj/headway": "^0.2",
         "sevj/switchyard-contracts": "^0.1",
         "sevj/switchyard-ui": "^0.1.8",
         "sevj/switchyard-kit": "^0.3",

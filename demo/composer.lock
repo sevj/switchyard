@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "17fc846db91b7a503258f7c41428f0e3",
+    "content-hash": "e23bf61ce542a9b82c6adbc961084e89",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -1603,16 +1603,16 @@
         },
         {
             "name": "sevj/headway",
-            "version": "v0.1.2",
+            "version": "v0.2.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/headway.git",
-                "reference": "308f98668459f29ca72543c4bfc2e90e97ed2d7c"
+                "reference": "ee797ea136a322a214c1602254917f06dd7d0b7c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/headway/zipball/308f98668459f29ca72543c4bfc2e90e97ed2d7c",
-                "reference": "308f98668459f29ca72543c4bfc2e90e97ed2d7c",
+                "url": "https://api.github.com/repos/sevj/headway/zipball/ee797ea136a322a214c1602254917f06dd7d0b7c",
+                "reference": "ee797ea136a322a214c1602254917f06dd7d0b7c",
                 "shasum": ""
             },
             "require": {
@@ -1696,7 +1696,7 @@
                 "scheduler",
                 "symfony"
             ],
-            "time": "2026-11-28T17:41:26+00:00"
+            "time": "2026-11-28T17:46:04+00:00"
         },
         {
             "name": "sevj/switchyard-contracts",
