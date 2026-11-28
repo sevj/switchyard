@@ -395,8 +395,8 @@ Headway), then Tollbooth → Fluxx (an API call that starts a workflow).
 | Licence | `proprietary` in composer.json | MIT | MIT everywhere |
 | PHP namespace | `Fluxx\` | `Tollbooth\` | `<Product>\` (unchanged) |
 | Config root | `fluxx:` | `tollbooth:` | `<product>:`, suite settings under `switchyard:` |
-| Back office path | `/fluxx` | `/_tollbooth` | `/<product>` by default, configurable, under one optional suite prefix |
-| Route names | `fluxx_*` | `tollbooth_*`, `tollbooth_dashboard_*` | `<product>_*` |
+| Back office path | `/fluxx` | `/_tollbooth` | `/switchyard/<product>` by default, configurable (4.5) |
+| Route names | `fluxx_*` | `tollbooth_*`, `tollbooth_dashboard_*` | `<product>_*` (4.5) |
 | Twig namespace | `@Fluxx` | `@TollboothDashboard` | `@<Product>`, kit `@SwitchyardKit` |
 | Translation domain | `fluxx` (en, fr) | `tollbooth` (en, fr) | `<product>`, kit `switchyard`; en and fr required |
 | Database tables | `fluxx_*` | `tollbooth_*` | `<product>_*` |
@@ -440,6 +440,34 @@ the hosts' `require` lines change.
   Doctrine), in the changelog and the README upgrade section, as Fluxx does today.
 - **Changelog** in the Keep a Changelog format, one per product.
 - **No host assumptions**: no company name, URL or infrastructure in code, docs or defaults.
+
+### 4.5 URLs (decided)
+
+Every back office of the suite lives under one prefix, so a host protects the whole suite with one
+firewall pattern and one access rule, which goes with the single login (5.2).
+
+- **Prefix**: `/switchyard` by default. The kit's own pages (suite home, health, users) are
+  `/switchyard`, `/switchyard/health`, `/switchyard/users`; each product is `/switchyard/<product>`.
+  Each product's path stays configurable (`tollbooth.dashboard.path`, `fluxx.path`…); the kit will
+  expose the prefix so products default to `<prefix>/<product>`.
+- **Shape**: `/switchyard/<product>[/<scope>]/<screen>[/<id>][/<action>]`.
+  - `<scope>` comes first when the product's screens all belong to one: Tollbooth's API group
+    (`/switchyard/tollbooth/shop/endpoints/get_order`). Fluxx has none
+    (`/switchyard/fluxx/workflows/catalog_sync`, `/switchyard/fluxx/runs/1234`).
+  - Screens are plural nouns for collections (`endpoints`, `runs`, `consumers`); actions are verbs
+    (`relaunch`, `rotate`) and accept only `POST`.
+  - The same screen has the same name in every product: `health`, `configuration`, `users`
+    (kit only), `assets/{package}/{file}` (switchyard-ui's route).
+  - Exports keep the page's path with an extension: `map.mmd`, `requests.ndjson`, `{model}.svg`.
+- **Not back office, not under the prefix**: what other tools call keeps its own path: Tollbooth's
+  API, its public documentation (`/_tollbooth/docs`) and the health probes
+  (`/_tollbooth/health/live|ready`).
+- **Moving**: a product that changes its URLs answers the old ones with a permanent redirect (query
+  string kept) for at least one minor version, and its changelog says what to change in the firewall.
+  Tollbooth did it in 0.27 (`/_tollbooth/{screen}/{group}` → `/switchyard/tollbooth/{group}/{screen}`);
+  Fluxx does it with its redesign (phase 3).
+- **Route names**: `<product>_<screen>[_<detail>]`. Tollbooth keeps `tollbooth_dashboard_*`, since its
+  API endpoints already use `tollbooth_<name>` and a screen name could collide with an endpoint's.
 
 ## 5. Security and users
 
