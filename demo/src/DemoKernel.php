@@ -129,7 +129,7 @@ final class DemoKernel extends Kernel
                     'form_login' => [
                         'login_path' => 'switchyard_login',
                         'check_path' => 'switchyard_login',
-                        'default_target_path' => '/',
+                        'default_target_path' => 'switchyard_home',
                         'enable_csrf' => true,
                     ],
                     'logout' => ['path' => 'switchyard_logout', 'target' => '/'],
@@ -137,6 +137,8 @@ final class DemoKernel extends Kernel
             ],
             'access_control' => [
                 ['path' => '^/switchyard/login', 'roles' => 'PUBLIC_ACCESS'],
+                // For monitoring tools: the token protects it, not the login.
+                ['path' => '^/switchyard/health\.json', 'roles' => 'PUBLIC_ACCESS'],
                 ['path' => '^/switchyard/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
                 // The login page is anonymous: the products' asset routes (and switchyard-ui's) must be public.
                 ['path' => '^/switchyard/(fluxx|tollbooth)/assets', 'roles' => 'PUBLIC_ACCESS'],
@@ -150,7 +152,10 @@ final class DemoKernel extends Kernel
             ],
         ]);
 
-        $container->extension('switchyard', ['security' => ['enabled' => true]]);
+        $container->extension('switchyard', [
+            'security' => ['enabled' => true],
+            'health' => ['token' => '%env(SWITCHYARD_HEALTH_TOKEN)%'],
+        ]);
 
         $container->extension('fluxx', [
             'runtime' => ['transport_name' => 'fluxx'],

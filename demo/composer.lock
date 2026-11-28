@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fc083b719e3655df1f62c13c503f4c24",
+    "content-hash": "1bb8a7ca8953b18ec6a11f27f98a0e56",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -1534,16 +1534,16 @@
         },
         {
             "name": "sevj/switchyard-kit",
-            "version": "dev-feature/users",
+            "version": "dev-feature/suite-pages",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "cc4c6ca0a01370c4cd9b74907e104d9c60c4e0a5"
+                "reference": "03d07d45bdcbc804d20170c50e0fe22cbbed3ece"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/cc4c6ca0a01370c4cd9b74907e104d9c60c4e0a5",
-                "reference": "cc4c6ca0a01370c4cd9b74907e104d9c60c4e0a5",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/03d07d45bdcbc804d20170c50e0fe22cbbed3ece",
+                "reference": "03d07d45bdcbc804d20170c50e0fe22cbbed3ece",
                 "shasum": ""
             },
             "require": {
@@ -1614,7 +1614,7 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-11-28T16:13:07+00:00"
+            "time": "2026-11-28T16:34:22+00:00"
         },
         {
             "name": "sevj/switchyard-ui",
@@ -6654,7 +6654,7 @@
     "aliases": [
         {
             "package": "sevj/switchyard-kit",
-            "version": "dev-feature/users",
+            "version": "dev-feature/suite-pages",
             "alias": "dev-feature/shell",
             "alias_normalized": "dev-feature/shell"
         }

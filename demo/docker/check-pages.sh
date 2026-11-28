@@ -75,14 +75,23 @@ expect() {
 WHO=admin
 
 # The suite's own pages (switchyard-kit).
-for path in /switchyard/users /switchyard/users/new "/switchyard/users?q=viewer" /switchyard/account; do
+for path in /switchyard /switchyard/health "/switchyard/health?show=problems" "/switchyard/search?q=catalog" "/switchyard/search?q=catalog&format=json" \
+    /switchyard/users /switchyard/users/new "/switchyard/users?q=viewer" /switchyard/account; do
     check "$path"
 done
 for id in $(psql "SELECT id FROM switchyard_user ORDER BY id"); do
     check "/switchyard/users/$id"
     check "/switchyard/users/$id/delete"
 done
-redirect /switchyard/login /switchyard/fluxx 302  # logged in: the first product's home
+redirect /switchyard/login /switchyard 302  # logged in, with several products: the overview
+
+# health.json is for monitoring tools: no login, a token; 503 only when a check is critical.
+health=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/switchyard/health.json")
+if [ "$health" != 401 ]; then FAILED=$((FAILED + 1)); fi
+echo "$health /switchyard/health.json (no token, expected 401)"
+health=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer demo-health-token" "$BASE/switchyard/health.json")
+if [ "$health" != 200 ] && [ "$health" != 503 ]; then FAILED=$((FAILED + 1)); fi
+echo "$health /switchyard/health.json (token, expected 200 or 503)"
 
 # Fluxx's admin screens: a suite admin gets them (FLUXX_ADMIN).
 for path in /switchyard/fluxx/runtime /switchyard/fluxx/runtime/snapshot /switchyard/fluxx/health /switchyard/fluxx/users /switchyard/fluxx/users/new \
@@ -109,6 +118,8 @@ expect 403 /switchyard/fluxx/runtime
 expect 403 /switchyard/fluxx/users
 expect 403 /switchyard/users
 expect 200 /switchyard/account
+expect 200 /switchyard
+expect 200 /switchyard/health
 # A Tollbooth viewer reads every screen, without the key and plan actions.
 expect 200 /switchyard/tollbooth/catalog/map
 expect 200 /switchyard/tollbooth/catalog/consumers/webshop00001

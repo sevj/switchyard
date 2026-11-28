@@ -16,6 +16,7 @@ x-app: &app
     DATABASE_URL: postgresql://demo:demo@postgres:5432/switchyard?serverVersion=17&charset=utf8
     MESSENGER_TRANSPORT_FLUXX_DSN: redis://redis:6379/fluxx/fluxx/console
     MAILER_DSN: null://null
+    SWITCHYARD_HEALTH_TOKEN: demo-health-token
   depends_on: &app-depends
     init:
       condition: service_completed_successfully
