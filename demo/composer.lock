@@ -1611,16 +1611,16 @@
         },
         {
             "name": "sevj/switchyard-ui",
-            "version": "v0.1.0",
+            "version": "v0.1.1",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-ui.git",
-                "reference": "7b18ceb2302d8303c5b3bf0e3ce3d954e1cea896"
+                "reference": "df174e85c3985d492966a81ed7761237606ac880"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-ui/zipball/7b18ceb2302d8303c5b3bf0e3ce3d954e1cea896",
-                "reference": "7b18ceb2302d8303c5b3bf0e3ce3d954e1cea896",
+                "url": "https://api.github.com/repos/sevj/switchyard-ui/zipball/df174e85c3985d492966a81ed7761237606ac880",
+                "reference": "df174e85c3985d492966a81ed7761237606ac880",
                 "shasum": ""
             },
             "require": {
@@ -1681,7 +1681,7 @@
                 "twig",
                 "ui"
             ],
-            "time": "2026-11-28T14:41:23+00:00"
+            "time": "2026-11-28T15:11:11+00:00"
         },
         {
             "name": "sevj/tollbooth",
