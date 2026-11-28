@@ -263,6 +263,11 @@ of hundreds of log lines.
 Built on the kit (shell, panels, tables, status badges, live refresh). Permissions follow suite.md
 5.4: `signalbox.partner.view`, `signalbox.partner.operate`.
 
+Mockup (2026-11-29): https://claude.ai/artifact/Pez3GXFYL85Bk4jJsKGwxY (partners, partner, problems,
+problem, calls, call). On the live screens, every product named (a call's cause, "what called", the
+filters, the affected runs) shows its mark with `sy_product()`, as everywhere in the suite; the
+mockup leaves them out. Confirmations use the suite's `sy-dialog`, never the browser's.
+
 - **Partners**: one row per partner: auth state, calls and error rate over the last hour (sparkline),
   p95 latency, open problems, last failure. Sorted worst first.
 - **Partner detail**: configuration summary (base URI, auth type, timeouts, body logging; never the
