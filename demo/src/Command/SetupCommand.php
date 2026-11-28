@@ -7,6 +7,9 @@ namespace Switchyard\Demo\Command;
 use Doctrine\DBAL\Connection;
 use Fluxx\User\UserManager;
 use Switchyard\Demo\Store;
+use Switchyard\Kit\User\AccessLevel;
+use Switchyard\Kit\User\UserManager as SuiteUsers;
+use Switchyard\Kit\User\UserStore;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
@@ -28,6 +31,8 @@ final readonly class SetupCommand
         private Store $store,
         private DoctrineCallStorage $monitoring,
         private UserManager $users,
+        private UserStore $suiteStore,
+        private SuiteUsers $suiteUsers,
     ) {
     }
 
@@ -50,6 +55,18 @@ final readonly class SetupCommand
             if (0 === (int) $this->db->fetchOne('SELECT COUNT(*) FROM fluxx_user WHERE email = ?', [$email])) {
                 $this->users->create($email, self::ADMIN_PASSWORD, ['ROLE_USER', ...$roles], $name);
                 $io->writeln(\sprintf('User %s created.', $email));
+            }
+        }
+
+        // The suite's users log in everywhere; Fluxx keeps its own until its compatibility minor.
+        if ([] !== $this->suiteStore->setup()) {
+            $io->writeln('Suite user table created.');
+        }
+
+        foreach ([[self::ADMIN_EMAIL, 'Demo admin', true, []], [self::VIEWER_EMAIL, 'Demo viewer', false, ['fluxx' => AccessLevel::Viewer]]] as [$email, $name, $admin, $access]) {
+            if (null === $this->suiteStore->findByEmail($email)) {
+                $this->suiteUsers->create($email, self::ADMIN_PASSWORD, $name, $admin, $access);
+                $io->writeln(\sprintf('Suite user %s created.', $email));
             }
         }
 

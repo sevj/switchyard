@@ -22,7 +22,7 @@ use Tollbooth\TollboothBundle;
 
 /**
  * One host application with both products, configured as the products' READMEs ask a host to do it.
- * One login (Fluxx's users) covers both back offices, as the suite will.
+ * One login, the suite's own users (switchyard-kit), covers every back office.
  */
 final class DemoKernel extends Kernel
 {
@@ -125,26 +125,34 @@ final class DemoKernel extends Kernel
                 'api' => ['pattern' => '^/api', 'security' => false],
                 'backoffice' => [
                     'pattern' => '^/(fluxx|switchyard|_tollbooth)',
-                    'provider' => 'fluxx_users',
+                    'provider' => 'switchyard_users',
                     'form_login' => [
-                        'login_path' => 'fluxx_login',
-                        'check_path' => 'fluxx_login',
+                        'login_path' => 'switchyard_login',
+                        'check_path' => 'switchyard_login',
                         'default_target_path' => '/',
                         'enable_csrf' => true,
                     ],
-                    'logout' => ['path' => 'fluxx_logout', 'target' => '/'],
+                    'logout' => ['path' => 'switchyard_logout', 'target' => '/'],
                 ],
             ],
+            // Fluxx's screens still check ROLE_FLUXX_USER until its compatibility minor.
+            'role_hierarchy' => ['ROLE_FLUXX_VIEWER' => ['ROLE_FLUXX_USER']],
             'access_control' => [
+                ['path' => '^/switchyard/login', 'roles' => 'PUBLIC_ACCESS'],
                 ['path' => '^/switchyard/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
-                ['path' => '^/switchyard/fluxx/assets', 'roles' => 'PUBLIC_ACCESS'],
-                ['path' => '^/switchyard/fluxx', 'roles' => 'ROLE_FLUXX_USER'],
-                ['path' => '^/(switchyard|_tollbooth)', 'roles' => 'ROLE_ADMIN'],
+                // The login page is anonymous: the products' asset routes (and switchyard-ui's) must be public.
+                ['path' => '^/switchyard/(fluxx|tollbooth)/assets', 'roles' => 'PUBLIC_ACCESS'],
+                ['path' => '^/switchyard/users', 'roles' => 'ROLE_SWITCHYARD_ADMIN'],
+                ['path' => '^/switchyard/fluxx', 'roles' => 'ROLE_FLUXX_VIEWER'],
+                ['path' => '^/(switchyard/tollbooth|_tollbooth)', 'roles' => 'ROLE_TOLLBOOTH_VIEWER'],
+                ['path' => '^/switchyard', 'roles' => 'ROLE_USER'],
                 // Fluxx's old URLs, kept for their redirects to /switchyard/fluxx.
                 ['path' => '^/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
                 ['path' => '^/fluxx', 'roles' => 'ROLE_FLUXX_USER'],
             ],
         ]);
+
+        $container->extension('switchyard', ['security' => ['enabled' => true]]);
 
         $container->extension('fluxx', [
             'runtime' => ['transport_name' => 'fluxx'],
@@ -192,6 +200,7 @@ final class DemoKernel extends Kernel
     {
         $routes->import($this->getProjectDir().'/vendor/sevj/fluxx/config/routes.yaml');
         $routes->import('.', 'tollbooth');
+        $routes->import('.', 'switchyard');
         $routes->add('demo_home', '/')->controller(Controller\HomeController::class);
     }
 }
