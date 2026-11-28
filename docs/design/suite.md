@@ -33,16 +33,18 @@ user. That layer deserves to be treated as a whole:
 - **written once**, with the same conventions, instead of once per project.
 
 The name is the metaphor: a switchyard is where trains are sorted and sent on their way, on a
-timetable, through controlled gates. Fluxx routes the flows, Tollbooth guards the gate, the scheduler
-keeps the timetable.
+timetable, through controlled gates. Fluxx routes the flows, Tollbooth guards the gate, Headway keeps
+the timetable, Signalbox controls the departures, Flagman raises the alarm.
 
 ### 1.3 The products
 
 | Product | Role | Status |
 |---|---|---|
 | Fluxx | Workflows that move data between systems: a DAG of steps over Messenger, loops, polling, relaunch | Released (1.23) |
-| Tollbooth | API management: endpoints, consumers, keys, plans and quotas, request log, changes | Released (0.25) |
-| Scheduler (name to find) | Recurring jobs and crons: definitions, history, missed and overlapping runs, manual trigger | Next |
+| Tollbooth | API management: endpoints, consumers, keys, plans and quotas, request log, changes | Released (0.26) |
+| Headway (`sevj/headway`) | Recurring jobs and crons: definitions, history, missed and overlapping runs, manual trigger ([headway.md](headway.md)) | Next; planned, not built yet |
+| Signalbox (`sevj/signalbox`) | Outbound calls to partner systems: a decorated HTTP client per partner, tokens, partner errors extracted and classified, call log, links to Fluxx runs ([signalbox.md](signalbox.md)) | Planned, not built yet |
+| Flagman (`sevj/flagman`) | Alerts: products emit events and states through the contracts; rules, grouping, acknowledgement, silences, automatic resolution, channels through Symfony Notifier ([flagman.md](flagman.md)) | Planned, not built yet |
 
 A new product joins the suite when it belongs to the operations layer. Back-office features that
 don't (content editing, generic admin screens) stay out.
@@ -301,7 +303,7 @@ tone, URL.
   Each provider gets a limit and a time budget; a slow provider is dropped from the answer, not
   waited for.
 - Fluxx: workflows by name or code, runs by id. Tollbooth: endpoints, consumers, models, keys by
-  prefix. Scheduler: jobs.
+  prefix. Headway: jobs.
 - The current in-page filter of Tollbooth's lists stays: typing in a list page still filters its rows.
 
 ### 3.4 Health
@@ -333,13 +335,20 @@ The value of the suite (1.4, point 4) depends on following an object from one pr
   what caused it. Fluxx already records a `trigger` string on each run (`manual`, `cli`, `ui`…); it
   gains an optional cause reference, shown on the run page as "started by" with its link, and the
   cause's page lists what it started.
-- **Schedulable targets** (contracts): the scheduler lists what can be scheduled through providers.
-  Fluxx exposes each workflow as a target; the scheduler starts it with the trigger `scheduler` and
-  the job execution as cause. Fluxx's runs then link back to the job, and the job's history links to
-  the runs.
+- **Schedulable targets** (contracts): Headway lists what can be scheduled through providers.
+  Fluxx exposes each workflow as a target; Headway starts it with the trigger `headway` (not
+  `scheduler`, a name Symfony already uses) and the job execution as cause. Fluxx's runs then link
+  back to the job, and the job's history links to the runs.
+- **Other contracts** planned by the product drafts, one line each:
+  - `RecurringTaskProviderInterface`: the products' maintenance tasks, which Headway runs instead of
+    host crons ([headway.md](headway.md) 4.2);
+  - `CategorizedFailure`: lets Fluxx classify a partner error as business or technical
+    ([signalbox.md](signalbox.md) 6.3);
+  - `SignalEvent`, `SignalStateProviderInterface`, `AlertTypeProviderInterface`: the signals products
+    emit for Flagman, with no dependency on it ([flagman.md](flagman.md) 4).
 
-First cross-product flows to build, in this order: scheduler → Fluxx (first case, it comes with the
-scheduler), then Tollbooth → Fluxx (an API call that starts a workflow).
+First cross-product flows to build, in this order: Headway → Fluxx (first case, it comes with
+Headway), then Tollbooth → Fluxx (an API call that starts a workflow).
 
 ### 3.6 Open questions
 
@@ -497,7 +506,7 @@ One repository per package, as today:
 | `sevj/switchyard-ui` | the UI bundle (presentation) |
 | `sevj/switchyard-kit` | the kit bundle (suite) |
 | `sevj/switchyard-contracts` | the contracts |
-| `sevj/fluxx`, `sevj/tollbooth`, the scheduler | the products |
+| `sevj/fluxx`, `sevj/tollbooth`, `sevj/headway`, later `sevj/signalbox` and `sevj/flagman` | the products |
 
 A monorepo split into read-only repositories (the Symfony model) is the fallback if changes across
 the kit and the products become frequent and painful. Not before.
@@ -537,7 +546,7 @@ highest only) on pull requests and complete on the main branch and on tags.
 ### 6.5 Demo host
 
 A Symfony application in `sevj/switchyard` that installs every product, with Docker Compose (PHP,
-PostgreSQL, Redis, Messenger workers, the scheduler) and demo data: workflows that run, an API with
+PostgreSQL, Redis, Messenger workers, Headway) and demo data: workflows that run, an API with
 consumers and traffic, scheduled jobs. It replaces the throwaway host rebuilt by hand for each Fluxx
 check and Tollbooth's separate demo. It is used for:
 
@@ -564,7 +573,7 @@ check and Tollbooth's separate demo. It is used for:
 ## 7. Migration plan
 
 Order: prerequisites, the kit extracted from Tollbooth with no visual change, the kit completed for
-Fluxx, Fluxx screen by screen, the suite features, the pilot on kino, then the scheduler. Each phase
+Fluxx, Fluxx screen by screen, the suite features, the pilot on kino, then Headway. Each phase
 ends with something that runs in production.
 
 ### 7.1 Rules for the Fluxx redesign
@@ -667,12 +676,14 @@ Done when the demo host shows one back office for both products.
 - Success criteria from 1.7: one look, the suite bar and one health page; the second product needed no
   layout, asset or security work in kino; one cross-product flow followed end to end.
 
-### 7.8 Phase 6: the scheduler
+### 7.8 Phase 6: Headway
 
-- Built on the kit from its first line, no migration needed.
-- First cross-product flow: scheduler → Fluxx (3.5), with contracts 1.0.
+- Built on the kit from its first line, no migration needed ([headway.md](headway.md)).
+- First cross-product flow: Headway → Fluxx (3.5), with contracts 1.0.
 - Then Tollbooth → Fluxx.
 - Packagist publication of every package (6.3).
+
+Signalbox and Flagman come after Headway, in an order still to decide.
 
 ### 7.9 Risks
 
