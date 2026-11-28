@@ -1,0 +1,321 @@
+# Signalbox — design
+
+Status: draft, 2026-11-28. Signalbox is the suite's product for outbound calls: the calls the
+application makes to partner systems. Product id `signalbox`, Composer name `sevj/signalbox`,
+namespace `Signalbox\` (section 11).
+
+Read with [suite.md](suite.md): this product follows the suite's kit, extension points and
+conventions (sections 2 to 5 there) and only describes what is its own.
+
+## 1. Why
+
+Tollbooth guards what comes **into** the application. Nothing covers what goes **out**: the calls the
+application makes to partner systems (CRMs, ERPs, carriers, payment, public APIs).
+
+Today, on our projects, each partner gets a hand-written HTTP client or a vendor SDK. Every client
+re-implements the same transport concerns, differently and partly:
+
+- **expiring tokens**: tokens requested on every call, or expiring in the middle of a batch; workers
+  renewing at the same time and invalidating each other's token; an API key that expires on a date
+  someone knew about once;
+- **badly surfaced errors**: "HTTP/1.1 400 Bad Request returned for https://…" with the partner's
+  explanation lost in the response body; errors swallowed by an SDK; no way to see after the fact
+  what failed, how often, and for which run.
+
+The product puts one layer **under** those clients, at the HTTP transport, so every partner gets the
+same authentication handling, error reporting, call log and screens, without rewriting the clients.
+
+## 2. Scope
+
+**V1**, driven by the two pains above:
+
+1. Partners declared in configuration; one decorated HTTP client per partner.
+2. Authentication: static credentials, OAuth2 client credentials, custom token providers; cached,
+   renewed before expiry, renewed once on a 401, one renewal at a time across workers.
+3. Errors: the partner's message and code extracted from the response, one exception type,
+   classification (network, auth, quota, partner failure, rejected, unexpected response).
+4. Call log with secrets redacted, bodies off by default; correlation with Fluxx runs.
+5. Screens: partners, partner detail, problems (grouped errors), calls. Health checks.
+
+**Later**: refresh tokens with human consent (authorization code, "reconnect" flow), outgoing rate
+limits matching the partner's quotas, circuit breaker, Guzzle middleware, manual replay of safe
+calls, private-key JWT client authentication, mTLS certificate expiry, webhooks as a use case.
+
+**Non-goals**:
+
+- not an SDK generator and not a mapping layer: request building and response mapping stay in the
+  host's clients;
+- not a network proxy or an egress gateway: everything runs in the application process;
+- not a secret vault: secrets come from environment variables or Symfony secrets, as today;
+- no dependency on Tollbooth (shared needs go to the kit or the contracts, suite.md 2.3 and 3).
+
+## 3. How it plugs in
+
+A **partner** is a named external system with a base URI, an authentication, timeouts and an error
+format. For each partner the product registers a service implementing Symfony's
+`HttpClientInterface`, built as a chain of decorators around the host's `http_client`:
+
+```
+host client code / SDK
+  → correlation   (adds the cause reference and a request id header)
+  → error mapping (turns failures into PartnerCallFailed, extracts the partner's message)
+  → call log      (records every attempt, whatever the caller does with the response)
+  → auth          (adds credentials, renews the token, replays once on 401)
+  → retry         (Symfony RetryableHttpClient, idempotent methods only by default)
+  → http_client   (the host's, with its own options)
+```
+
+Three ways in, from the host's side:
+
+| Host code today | Change |
+|---|---|
+| Own client on Symfony HttpClient | inject the partner client: `#[Target('signalbox.partner.salesforce')] HttpClientInterface $http` (or an autowiring alias per partner) |
+| SDK accepting a PSR-18 client | pass `new Psr18Client($partnerClient)` (the product also registers one PSR-18 service per partner) |
+| SDK bound to Guzzle | later: a Guzzle middleware doing the same work |
+
+SDKs that open their own connections (raw curl, sockets) stay out of reach. The docs say so.
+
+Symfony's HttpClient responses are lazy: an error surfaces only when the caller reads the status or
+the content, and a response never read throws in its destructor. The call log and the error mapping
+therefore hook on the response's completion, not on the caller's reads, so a failure is recorded even
+if the client code ignores it.
+
+## 4. Configuration
+
+```yaml
+signalbox:
+  partners:
+    salesforce:
+      base_uri: '%env(SALESFORCE_URL)%'
+      timeout: 10                        # seconds, also max_duration if set
+      auth:
+        type: client_credentials
+        token_url: '%env(SALESFORCE_TOKEN_URL)%'
+        client_id: '%env(SALESFORCE_CLIENT_ID)%'
+        client_secret: '%env(SALESFORCE_CLIENT_SECRET)%'
+        scopes: [api]
+        client_auth: body                # body | basic
+        extra: { audience: 'https://…' } # resource, audience…
+        default_ttl: 3600                # when the server sends no expires_in
+        token_path: access_token         # for servers that use another field
+        renew_before: 60                 # seconds before expiry
+      errors:
+        message: [error_description, errors.0.message, message]  # first path found wins
+        code: [error, errors.0.errorCode]
+      retry:
+        max: 2
+        statuses: [429, 502, 503, 504]
+      log:
+        bodies: false                    # true | false | failures; truncated, redacted
+        redact: [password, client_secret, '*token*']
+
+    carrier:
+      base_uri: '%env(CARRIER_URL)%'
+      auth:
+        type: api_key
+        in: header                       # header | query
+        name: X-Api-Key
+        value: '%env(CARRIER_API_KEY)%'
+        expires_at: '2027-03-31'         # optional: health warnings before that date
+
+    legacy_erp:
+      base_uri: '%env(ERP_URL)%'
+      auth:
+        type: provider
+        service: App\Erp\ErpTokenProvider  # implements TokenProviderInterface
+```
+
+Static types in V1: `api_key`, `bearer`, `basic`. Each partner may also set default headers and any
+HttpClient option (proxy, verify_peer…), passed through to the scoped client.
+
+## 5. Authentication
+
+### 5.1 Token lifecycle (client credentials and providers)
+
+- **Cache**: tokens live in a cache pool (`signalbox.token_cache`, default `cache.app`). Several
+  workers or servers need a **shared** pool (Redis, database); the docs say so, and a health check
+  warns when the configured pool is local to the machine (filesystem, APCu, array).
+- **Renewal before expiry**: a token is renewed when it is within `renew_before` seconds of its
+  expiry, never after it failed.
+- **One renewal at a time**: renewal takes a Symfony Lock per partner; other processes wait for the
+  new token instead of requesting their own. This matters for partners that revoke the previous
+  token when they issue a new one.
+- **401 replay**: on a 401 from the partner (not from the token endpoint), the token is dropped,
+  renewed, and the request replayed **once**. Only when the body can be sent again (string, array,
+  JSON); streamed bodies are not replayed and fail as `auth`. A second 401 means the credentials are
+  refused: the partner's auth state becomes "refused" and a health check turns critical.
+- **Token endpoint failures** are classified like any call (section 6) and logged as calls of the
+  partner, with the secrets redacted.
+
+### 5.2 Custom providers
+
+```php
+interface TokenProviderInterface
+{
+    /** Fetches a new token from the partner. Called under the partner's lock. */
+    public function fetch(HttpClientInterface $http): AccessToken;
+}
+
+final readonly class AccessToken
+{
+    public function __construct(
+        public string $value,
+        public ?\DateTimeImmutable $expiresAt = null,
+        public string $header = 'Authorization',
+        public string $format = 'Bearer %s',
+    ) {}
+}
+```
+
+The provider only says how to obtain a token (a login endpoint, a signed request…). Cache, renewal,
+lock, 401 replay, logging and the auth state on screen come from the product. `$http` is the
+partner's client without the auth decorator, so the login call is logged too.
+
+### 5.3 Auth state
+
+Per partner: `ok`, `renewal_failed` (last renewal attempt failed, the current token still works),
+`refused` (credentials rejected), `expiring` (static credential within 30 days of `expires_at`),
+`expired`, `unknown` (no call yet). Shown on the partners screen and fed to the health checks.
+
+## 6. Errors
+
+### 6.1 Classification
+
+| Category | When | Fluxx category |
+|---|---|---|
+| `network` | DNS, connection refused, TLS, timeout | technical |
+| `auth` | 401 after replay, 403, token endpoint refused | technical |
+| `quota` | 429 | technical |
+| `partner_failure` | 5xx | technical |
+| `rejected` | other 4xx: the partner refused the content | business |
+| `unexpected_response` | 2xx the caller could not decode (invalid JSON, missing field), reported by the caller through `PartnerCallFailed::unexpected()` | technical |
+
+### 6.2 The exception
+
+`PartnerCallFailed` (public API) carries the partner, the category, the method, the URL (query
+secrets redacted), the status, the partner's message and code (extracted with the `errors` paths, or
+a custom `ErrorExtractorInterface` per partner), an excerpt of the body (truncated, redacted), the
+duration, the number of attempts and the call id in the log. Its message reads, for example:
+`salesforce rejected POST /services/data/v61.0/sobjects/Contact (400 INVALID_EMAIL_ADDRESS): Email: invalid email address`.
+
+When the caller uses the response the usual way (`toArray()`, `getContent()`), Symfony's
+`HttpExceptionInterface` is still what it catches: `PartnerCallFailed` implements those interfaces
+(client, server, transport), so existing `catch` blocks keep working.
+
+### 6.3 Link with Fluxx's categories
+
+Fluxx already splits errors into technical and business (`business_exception_classes`). To avoid a
+dependency between the two products, `sevj/switchyard-contracts` gets a small interface:
+
+```php
+interface CategorizedFailure
+{
+    public function isBusinessFailure(): bool;
+}
+```
+
+`PartnerCallFailed` implements it; Fluxx reads it when it classifies a step error. A `rejected`
+partner call then stops retries in Fluxx without any configuration, and a timeout is retried.
+
+### 6.4 Problems
+
+Calls that fail the same way are grouped into a **problem**: same partner, category, status, partner
+error code and endpoint template (`/contacts/{id}`, ids replaced by placeholders). A problem shows
+its count, first and last occurrence, the last message, the affected Fluxx runs, and its state (open,
+resolved when no failure was seen for a configurable time). This is what the operator reads instead
+of hundreds of log lines.
+
+## 7. Call log
+
+- **What is stored for every attempt**: partner, method, endpoint template and full path (query
+  secrets redacted), status, category, partner error code and message, duration, attempt number,
+  request and response sizes, request id, cause reference (section 8), timestamps.
+- **Bodies**: not stored by default; `log.bodies: failures` stores them for failed calls only,
+  truncated (default 16 KB) and redacted. Headers are stored without `Authorization`, cookies and
+  any configured secret header.
+- **Volume**: a busy partner makes many calls. Failed calls are always kept one by one; successful
+  calls are kept one by one for a short retention (default 24 h) and also counted per partner,
+  endpoint and minute, so charts and rates survive the pruning. `signalbox:calls:prune` runs from the
+  Headway or a cron. Retentions are configurable.
+- **Storage**: Doctrine tables `signalbox_call`, `signalbox_call_minute`, `signalbox_problem`,
+  `signalbox_partner_state` (PostgreSQL first, MySQL and SQLite through Doctrine, suite.md 4.4).
+  Writes are buffered and flushed at the end of the request or message, never in the caller's
+  transaction.
+
+## 8. Correlation
+
+- The product reads the current **cause** from the contracts' correlation service (suite.md 3.5).
+  When a Fluxx step runs, Fluxx sets the cause to its step run (`fluxx:step_run:…`); every call made
+  during the step is recorded with it. This needs a small change in Fluxx (set and clear the cause
+  around step execution).
+- The step run page in Fluxx then lists its outbound calls and open problems; the call and problem
+  pages link back to the run.
+- Each request carries a request id header (`X-Request-Id` by default, configurable or off), so a
+  call can be found in the partner's own logs.
+
+## 9. Screens
+
+Built on the kit (shell, panels, tables, status badges, live refresh). Permissions follow suite.md
+5.4: `signalbox.partner.view`, `signalbox.partner.operate`.
+
+- **Partners**: one row per partner: auth state, calls and error rate over the last hour (sparkline),
+  p95 latency, open problems, last failure. Sorted worst first.
+- **Partner detail**: configuration summary (base URI, auth type, timeouts, retry; never the
+  secrets), token state (last renewal, expiry, last renewal error), traffic chart (calls, failures by
+  category), open problems, recent calls. Actions (operator): **Test connection** (renew the token
+  and call an optional `health_path`), **Renew token now**.
+- **Problems**: the grouped errors across partners, open first, with filters (partner, category,
+  state); detail with occurrences, last bodies when stored, affected runs.
+- **Calls**: the log, filtered by partner, status, category, period and cause; call detail with
+  attempts, timings, headers and bodies when stored.
+
+## 10. Health checks
+
+Through the kit's `HealthCheckProviderInterface` (suite.md 3.4):
+
+- credentials refused (critical) or token renewal failing (warning) per partner;
+- static credential expiring within 30 days (warning), 7 days (critical), or expired (critical);
+- failure rate over the last 15 minutes above a threshold (warning, critical), per partner;
+- token cache pool local to the machine while several workers run (warning);
+- call log pruning not run for more than two retention periods (warning).
+
+## 11. Name
+
+**Signalbox**, chosen on 2026-11-28. The signal box authorises departures and knows which line is
+down, as the product does for calls to partners (an open circuit breaker is a red signal). It
+completes the metaphor: Fluxx routes the flows, Tollbooth guards the gate, Headway keeps the
+timetable, Signalbox controls the departures.
+
+Constraints it meets: one lower-case word usable as a prefix (suite.md 4.2), no clash with Symfony
+vocabulary (unlike "dispatcher", "client", "messenger").
+
+Homonyms checked on 2026-11-28:
+- Packagist: no `signalbox` package; `sevj/signalbox` is free.
+- GitHub: only small repositories, none in PHP. The largest are `cfreeman/signalbox` (Go, 25 stars)
+  and `dwmkerr/signalbox` (TypeScript, 22 stars).
+- Elsewhere: openSignalBox (a railway signalling simulator), keybuk/SignalBox (model railway
+  control), `signalbox` on PyPI (an app for clinical studies), and Signalbox Technologies (a
+  company). None of them is in our field.
+
+Other candidates considered: Waybill, Coupler, Railhead, Pantograph, Interchange.
+
+## 12. Open questions
+
+- **Several credentials per partner**: one partner, one credential per customer or tenant of the host
+  (a carrier account per shop). V1 assumes one credential per partner; is that true on our projects?
+- **Context of a call**: besides Fluxx runs, should the host be able to tag calls (a customer id, an
+  order) for filtering, through a context API?
+- **Retries**: keep Symfony's retry with conservative defaults, or leave retries to the callers and
+  Fluxx, and only report?
+- **Body logging default**: `false` (safer, like Tollbooth) or `failures` (more useful)?
+- **Where the shared parts live**: the call log and per-minute aggregation look like Tollbooth's
+  monitoring; worth moving into the kit or the contracts, or kept separate until a second use
+  appears (suite.md 2.3 promotion rule)?
+
+## 13. First steps
+
+1. **Spike** on a real partner of one of our projects: decorate its existing client, run it with a
+   client-credentials partner, check the 401 replay, the error extraction and the call log against
+   real failures.
+2. Settle the name and the open questions above.
+3. Then the V1 in the order of section 2: auth, errors, log, correlation with Fluxx, screens, health.
