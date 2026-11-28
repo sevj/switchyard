@@ -230,7 +230,7 @@ No free customisation: a host cannot set its own colours, fonts or logo. Instead
   a theme changes surfaces, lines, text and accent, and only adjusts status tones for contrast.
 
 The default theme is today's Tollbooth palette (warm graphite, amber accent). The rest of the list
-is open (2.7).
+is open (2.8).
 
 ### 2.6 Decisions
 
