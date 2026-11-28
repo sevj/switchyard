@@ -18,7 +18,7 @@
         "sevj/fluxx": "dev-feature/switchyard-kit",
         "sevj/switchyard-ui": "^0.1",
         "sevj/switchyard-kit": "dev-feature/shell",
-        "sevj/tollbooth": "dev-feature/switchyard-kit",
+        "sevj/tollbooth": "dev-feature/suite-urls",
         "symfony/console": "^7.4 || ^8.0",
         "symfony/framework-bundle": "^7.4 || ^8.0",
         "symfony/http-client": "^7.4 || ^8.0",

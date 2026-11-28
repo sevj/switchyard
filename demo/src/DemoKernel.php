@@ -124,7 +124,7 @@ final class DemoKernel extends Kernel
                 'probes' => ['pattern' => '^/_tollbooth/(health/(live|ready)|docs|openapi)', 'security' => false],
                 'api' => ['pattern' => '^/api', 'security' => false],
                 'backoffice' => [
-                    'pattern' => '^/(fluxx|_tollbooth)',
+                    'pattern' => '^/(fluxx|switchyard|_tollbooth)',
                     'provider' => 'fluxx_users',
                     'form_login' => [
                         'login_path' => 'fluxx_login',
@@ -138,7 +138,7 @@ final class DemoKernel extends Kernel
             'access_control' => [
                 ['path' => '^/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
                 ['path' => '^/fluxx/assets', 'roles' => 'PUBLIC_ACCESS'],
-                ['path' => '^/_tollbooth', 'roles' => 'ROLE_ADMIN'],
+                ['path' => '^/(switchyard|_tollbooth)', 'roles' => 'ROLE_ADMIN'],
                 ['path' => '^/fluxx', 'roles' => 'ROLE_FLUXX_USER'],
             ],
         ]);

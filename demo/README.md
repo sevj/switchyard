@@ -24,7 +24,7 @@ opens both back offices:
 | --- | --- |
 | Home | http://localhost:8090 |
 | Fluxx | http://localhost:8090/fluxx |
-| Tollbooth | http://localhost:8090/_tollbooth |
+| Tollbooth | http://localhost:8090/switchyard/tollbooth (old `/_tollbooth/...` URLs redirect) |
 | API documentation (public) | http://localhost:8090/_tollbooth/docs/catalog |
 
 `viewer@demo.test` / `switchyard` is a Fluxx user without admin rights (no relaunch, cancel, runtime,
@@ -108,13 +108,13 @@ screen, and prints the ones that do not answer 200.
   services one by one in `src/DemoKernel.php`.
 - **Versions.** Fluxx comes from its unreleased branch `feature/switchyard-kit` (it declares itself
   as a suite product, so Tollbooth's pages show the suite bar). Tollbooth comes from its unreleased branch
-  `feature/switchyard-kit`: its dashboard is drawn in the shell of sevj/switchyard-kit (branch
+  `feature/suite-urls`: its dashboard, under `/switchyard/tollbooth` (suite.md 4.5), is drawn in the shell of sevj/switchyard-kit (branch
   `feature/shell`) with sevj/switchyard-ui 0.1, whose bundles the demo kernel registers before
   Tollbooth's. `composer.json` allows Symfony 7.4 and 8; `composer.lock` pins what
   was tested.
   Run `composer update` in the `php` service (with the SSH mount, as `init` does) to take new
   releases of Fluxx or Tollbooth.
 - **One login.** Fluxx's user management serves both back offices (one firewall for `/fluxx` and
-  `/_tollbooth`), as the suite plans for the shared kit (suite.md, section 5). Tollbooth requires
+  `/switchyard`, plus `/_tollbooth` for the old URLs), as the suite plans for the shared kit (suite.md, section 5). Tollbooth requires
   `ROLE_ADMIN`.
 - **Headway, Signalbox and Flagman** are not built yet. The `launcher` service stands in for Headway.

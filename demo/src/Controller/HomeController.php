@@ -35,7 +35,7 @@ final readonly class HomeController
             <p>Fluxx and Tollbooth installed side by side in one Symfony application, with workers, live traffic and workflows on a timetable.</p>
             <ul>
             <li><a href="/fluxx">Fluxx</a>: workflows, runs, live runs, runtime and health</li>
-            <li><a href="/_tollbooth">Tollbooth</a>: the demo API's map, endpoints, requests, consumers and health</li>
+            <li><a href="/switchyard/tollbooth">Tollbooth</a>: the demo API's map, endpoints, requests, consumers and health</li>
             <li><a href="/_tollbooth/docs/catalog">API documentation</a> (public)</li>
             </ul>
             <p>One login for both: <code>{$email}</code> / <code>{$password}</code>.</p>

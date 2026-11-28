@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "751349c3931db9c5d254f1e0b84b39d6",
+    "content-hash": "b141e0cfd8b514b25f8a85df66dd48b1",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -1690,16 +1690,16 @@
         },
         {
             "name": "sevj/tollbooth",
-            "version": "dev-feature/switchyard-kit",
+            "version": "dev-feature/suite-urls",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "455efcd9079b2cada66ec12d8a9faa6b1cd22142"
+                "reference": "06abdcdf253219df60ed6f5926362243b434fde2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/455efcd9079b2cada66ec12d8a9faa6b1cd22142",
-                "reference": "455efcd9079b2cada66ec12d8a9faa6b1cd22142",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/06abdcdf253219df60ed6f5926362243b434fde2",
+                "reference": "06abdcdf253219df60ed6f5926362243b434fde2",
                 "shasum": ""
             },
             "require": {
@@ -1795,7 +1795,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-28T15:02:12+00:00"
+            "time": "2026-11-28T15:24:44+00:00"
         },
         {
             "name": "symfony/cache",
