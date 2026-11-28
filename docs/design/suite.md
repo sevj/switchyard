@@ -94,11 +94,25 @@ is worth it if, on kino:
 
 ## 2. The shared kit
 
-### 2.1 The package
+### 2.1 The packages
 
-`sevj/switchyard-kit`, a Symfony bundle (`Switchyard\Kit\SwitchyardKitBundle`). It holds what every
-product's back office needs and nothing about any product. Every product requires it through Composer,
-so installing one product alone brings the kit with it and the host has nothing to add.
+The shared layer is split in two (decided), so that what only draws pages never drags in what
+needs a database:
+
+| Package | Bundle | Holds | Dependencies |
+|---|---|---|---|
+| `sevj/switchyard-ui` | `Switchyard\Ui\SwitchyardUiBundle` | presentation only: tokens, themes, stylesheet, fonts, icons, Twig building blocks, script, asset serving, formatting helpers, locale, signed forms | Twig, Translation, HttpKernel |
+| `sevj/switchyard-kit` | `Switchyard\Kit\SwitchyardKitBundle` | the suite: shell and suite bar, product / navigation / search / health providers, suite pages, permissions voter, optional user management | `switchyard-ui`; Security; Doctrine only when user management is on (suggested, not required) |
+
+- Every product requires `switchyard-kit`, which brings `switchyard-ui`. Installing one product
+  alone brings both, and the host has nothing to add.
+- `switchyard-ui` knows nothing about products, the suite or users: it can be tested, versioned and
+  screenshot on its own, and a product's screens depend on it for everything they draw.
+- User management needs Doctrine; Tollbooth today only suggests Doctrine. So the kit turns user
+  management on only when Doctrine is installed and `switchyard.security.enabled` is set, and says
+  what is missing otherwise (4.4).
+- The rest of this section says "the kit" for both packages where the split does not matter; the
+  table above says where each piece lives.
 
 It starts from Tollbooth's dashboard, the most recent design: its stylesheet, script, fonts, asset
 serving, locale handling and shell are moved into the kit, then generalised.
@@ -220,7 +234,19 @@ is open (2.7).
 
 - Building blocks are **plain Twig** templates and macros, no Symfony UX Twig Components: no new
   dependency for hosts.
-- **One kit package** until a real need to split appears.
+- **Two packages**: `switchyard-ui` for presentation, `switchyard-kit` for the suite (2.1).
+- **Every shared component behaves the same in every product**: confirmations, buttons, tables,
+  filters, pagination, tabs, live refresh, empty states, flash messages. A product never ships its own
+  variant of a component the UI package has; if it needs a variation, the UI package gains it.
+- **Confirmations have three levels**, chosen per action by how hard it is to undo:
+  - none: harmless or easy to undo (open, filter, pause the refresh);
+  - confirm: a dialog with the action's name and its effect (cancel a run, relaunch a run, revoke
+    a key, release a lock, disable a user);
+  - strong: the dialog requires an explicit acknowledgement (a checkbox, or typing the name for
+    deletions) and can take a reason (relaunch a step or a batch, delete a user, delete a plan).
+
+  All of them are the UI package's confirm-and-post button: no inline `onclick`, CSP-friendly,
+  working without JavaScript through a confirmation page.
 - **No host customisation**, a few built-in themes instead (2.5).
 
 ### 2.7 Open questions
@@ -466,7 +492,8 @@ One repository per package, as today:
 | Repository | Content |
 |---|---|
 | `sevj/switchyard` | this design, the suite docs, the demo host (6.5), the shared CI workflow (6.4) |
-| `sevj/switchyard-kit` | the kit bundle |
+| `sevj/switchyard-ui` | the UI bundle (presentation) |
+| `sevj/switchyard-kit` | the kit bundle (suite) |
 | `sevj/switchyard-contracts` | the contracts |
 | `sevj/fluxx`, `sevj/tollbooth`, the scheduler | the products |
 
@@ -477,7 +504,8 @@ the kit and the products become frequent and painful. Not before.
 
 - **Semantic versioning per package**, independent numbers: Fluxx stays 1.x, Tollbooth 0.x until it
   declares its API stable.
-- **Kit**: 0.x while Tollbooth and Fluxx move onto it, 1.0 once both run on it in production.
+- **UI and kit**: versioned separately, both 0.x while Tollbooth and Fluxx move onto them, 1.0 once
+  both products run on them in production.
   Products require a caret range (`^1.2`). A kit breaking change is a kit major, released only with a
   minor or major of every product that adapts to it.
 - **Contracts**: 1.0 as soon as the first cross-product flow ships, then additive changes only.
@@ -559,8 +587,12 @@ Decided with the user:
     selection).
   - Behaviour kept as it is unless decided otherwise: relaunch rules per screen (a full run only
     when failed, partially failed or cancelled; a step or a loop batch also when completed).
-  - To decide: confirmations are uneven today (cancel asks, full relaunch does not, step relaunch
-    uses a checkbox). Moving to the kit's confirm button is the moment to make them consistent.
+  - Confirmations become consistent (decided, 2.6): today cancel asks, full relaunch and self-heal
+    do not, step relaunch uses a required checkbox. Each Fluxx action gets its level (none, confirm,
+    strong); the changes are listed in the release's changelog. Every confirmation that exists today
+    stays at least as strong.
+  - The same goes for every other shared component: Fluxx's tables, filters, pagination, tabs and
+    live refresh become the UI package's, with the behaviour the inventory lists kept or improved.
 
 ### 7.2 Phase 0: prerequisites
 
@@ -575,12 +607,13 @@ Small, independent changes, each released on its own:
 
 Done when both products are green in CI and run on the demo host.
 
-### 7.3 Phase 1: kit 0.1, extracted from Tollbooth
+### 7.3 Phase 1: UI and kit 0.1, extracted from Tollbooth
 
-- Move into `sevj/switchyard-kit`: tokens and stylesheet (prefixed `sy-`, in `@layer switchyard`),
-  fonts, the script, asset serving, Twig helpers, locale, signed forms, the shell, the product and
-  navigation providers.
-- Tollbooth's next minor uses the kit for all of its dashboard.
+- Move into `sevj/switchyard-ui`: tokens and stylesheet (prefixed `sy-`, in `@layer switchyard`),
+  fonts, icons, the script, asset serving, Twig helpers, locale, signed forms, the building blocks
+  Tollbooth already has.
+- Move into `sevj/switchyard-kit`: the shell, the product and navigation providers.
+- Tollbooth's next minor uses both for all of its dashboard.
 - **No visual change**: screenshots of every Tollbooth screen, both themes, before and after, on the
   demo host, must match.
 
