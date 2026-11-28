@@ -292,13 +292,12 @@ reviewed by the user. The URLs follow 4.5.
   within its time budget is left out of the results rather than slowing them down.
 - **Users**: access is given per user and per product (5.4).
 - **My account**: every user changes their own name, password, language and theme.
-- **Still open**:
-  - where "needs attention" comes from: health checks only, or also a provider each product
-    implements;
-  - whether each product chooses the figures on its home card (a summary provider) or the kit
-    imposes them; the recommendation is that each product chooses;
-  - whether `/switchyard/health.json` sits behind the firewall or answers with a token; the
-    recommendation is a token, like Tollbooth's probes.
+- **Product cards on the home page**: each product chooses its card's figures and lines through a
+  summary provider of the kit; the kit does not impose them.
+- **`/switchyard/health.json`**: answers with a token, for monitoring tools that cannot log in, as
+  Tollbooth's `health.json` does; it is not behind the login.
+- **Still open**: where "needs attention" comes from: health checks only, or also a provider each
+  product implements.
 
 ### 2.9 Open questions
 
