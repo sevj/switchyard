@@ -107,6 +107,7 @@ signalbox:
         default_ttl: 3600                # when the server sends no expires_in
         token_path: access_token         # for servers that use another field
         renew_before: 60                 # seconds before expiry
+        failure_ttl: 10                  # after a failed token request, calls fail at once this long
       errors:
         message: [error_description, errors.0.message, message]  # first path found wins
         code: [error, errors.0.errorCode]
@@ -458,5 +459,7 @@ What changes in the design:
 - A response destroyed unread still throws Symfony's own exception from its destructor (the log has
   the partner's message, the exception does not). Acceptable: the caller ignored the response.
 - When the token endpoint is down and no token is cached, every call tries to renew, one at a time.
-  To decide before V1: remember a failed renewal for a few seconds so calls fail fast meanwhile.
-  This is not a retry, it is the opposite; to confirm with the user.
+  Decided with the user (2026-11-29): a failed token request with no working token left is
+  remembered for `auth.failure_ttl` seconds (default 10, 0 to turn it off); meanwhile calls fail at
+  once as `auth` failures instead of each asking the token endpoint in turn. Not a retry: the
+  opposite. Built in `feature/partner-client`.
