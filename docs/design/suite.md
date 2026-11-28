@@ -86,7 +86,8 @@ don't (content editing, generic admin screens) stay out.
 kino is the pilot host: the first application to install more than one Switchyard product. The suite
 is worth it if, on kino:
 
-- Fluxx and Tollbooth share one navigation, one look and one health page;
+- Fluxx and Tollbooth share one look, the suite bar (launcher, search, health, user) and one health
+  page, while each keeps its own menu;
 - installing the second product needs no new layout, assets or security work in the host;
 - at least one flow crosses products and can be followed end to end (for example an API call that
   starts a workflow run, linked both ways).
@@ -137,13 +138,23 @@ has no styled HTML table, no mobile card mode for tables, no numbered pagination
 status-badge palette, no step-type tones, no login or user area, no lazy tabs, no polling indicator
 and no icon macro. The kit adds them; the table above already lists them.
 
-**Shell.** `@SwitchyardKit/shell.html.twig`, the layout every product page extends:
+**Shell.** `@SwitchyardKit/shell.html.twig`, the layout every product page extends. **Each product
+stays its own application** (decided): the shell gives every product the same layout, but for
+itself, not a shared back office that products live inside.
 
-- side menu built from the installed products (section 3), with a product switcher when more than
-  one is installed, the theme switch, product and Symfony versions;
-- top bar with breadcrumbs, search, the product's toolbar block and the kernel environment;
+- side menu of the current product only: its mark and name, its sections, the theme switch, its
+  version and Symfony's;
+- top bar with breadcrumbs, the product's search, its toolbar block and the kernel environment;
+- **suite bar**, a thin strip above the page, shown **only when two products or more are
+  installed**: product launcher, search across the suite (`⌘K`), suite health state, user menu.
+  With one product installed, nothing says "Switchyard": the product looks complete on its own;
 - blocks for title, breadcrumbs, toolbar, body and page scripts;
 - `Cache-Control: no-store` and `noindex` on every page.
+
+**Suite pages.** The kit serves a few pages of its own, under `/switchyard`, in the same shell with
+the Switchyard mark: suite health (3.4) and users (section 5). They are reached from the suite bar
+(health state, user menu) and from the products' own health and user entries; they are not part of
+any product's menu. With one product installed, they show inside that product instead.
 
 **Script.** One small ES module, no build: theme choice, search focus (`Ctrl+K` / `⌘K`), tabs, copy
 to clipboard, confirmations, and a generic **live refresh**: fetch a fragment URL every N
@@ -222,8 +233,8 @@ is open (2.7).
 ## 3. Extension points
 
 The kit never knows which products exist. Each product declares what it brings through tagged
-services (autoconfigured from interfaces), and the kit assembles them. With one product installed,
-the result is that product's own back office; with several, one back office.
+services (autoconfigured from interfaces), and the kit assembles them. Every product keeps its own
+back office; with several products, the suite bar and the suite pages connect them (2.2).
 
 Two homes for interfaces, with one rule:
 
@@ -236,8 +247,9 @@ Two homes for interfaces, with one rule:
 ### 3.1 Product
 
 `ProductInterface`, one per product: id (`fluxx`), name, version, mark (the small logo), base path,
-home route, translation domain. The kit uses it for the product switcher, the side menu footer
-(versions), page titles and asset registration.
+home route, translation domain, and a one-line live summary for the launcher ("3 runs in
+progress", "1 breaking change"). The kit uses it for the launcher, the side menu header and footer,
+page titles and asset registration.
 
 ### 3.2 Navigation
 
@@ -249,15 +261,17 @@ the kit's icon set), visibility (role, enabled module), and an optional counter 
 - **Counters are lazy and cheap.** The shell runs on every page: counters are computed once per
   request, cached for a few seconds, and each provider has a query budget (target: the whole shell
   adds at most a handful of queries).
-- **Several products**: the product switcher at the top of the menu chooses the product whose
-  sections are listed; suite-wide entries (search, health) stay at the bottom whatever the product.
+- **A menu only lists its own product.** Moving to another product goes through the launcher of the
+  suite bar, which opens that product's home with its own menu. Suite-wide pages (health, users)
+  live in the suite bar, never in a product's menu.
 
 ### 3.3 Search
 
 `SearchProviderInterface::search(query, limit)` returns results: type, label, secondary line, status
 tone, URL.
 
-- `Ctrl+K` / `⌘K` opens one search across every installed product, served as JSON by a kit route.
+- `Ctrl+K` / `⌘K` opens one search across every installed product (or the current product's only,
+  when it is alone), served as JSON by a kit route.
   Each provider gets a limit and a time budget; a slow provider is dropped from the answer, not
   waited for.
 - Fluxx: workflows by name or code, runs by id. Tollbooth: endpoints, consumers, models, keys by
@@ -269,12 +283,14 @@ tone, URL.
 `HealthCheckProviderInterface` returns checks: id, label, status (ok, info, warning, critical),
 detail, optional link to the screen that explains it.
 
-- One **suite health page** gathers every product's checks, grouped by product, worst first.
+- One **suite health page** (a suite page, 2.2) gathers every product's checks, grouped by product,
+  worst first.
 - One **machine-readable endpoint** for monitoring: JSON, HTTP 503 when a check is critical
   (Tollbooth's health endpoint already works this way and becomes the model).
-- The side menu footer shows one state for the whole suite (today Tollbooth shows its collector
-  state, Fluxx its workers).
-- Each product keeps its health checks; its own health screen becomes the suite page filtered on it.
+- The suite bar shows one state for the whole suite; each product's menu footer keeps its own state
+  (today Tollbooth shows its collector, Fluxx its workers).
+- Each product keeps its health screen in its own menu, showing its own checks, with a link to the
+  suite page when other products are installed.
 - Fluxx Observer, which already gathers the health and runs of several applications, should read
   this same report so it covers every Switchyard product, not only Fluxx. To be detailed with
   Fluxx Observer's own design.
@@ -301,10 +317,8 @@ scheduler), then Tollbooth → Fluxx (an API call that starts a workflow).
 
 ### 3.6 Open questions
 
-- Several products: is a product switcher enough, or should the menu list every product's sections
-  at once while there are only two or three?
-- Should the suite have a home page (overview of every product: KPIs, health, active work), or does
-  the menu open the last product used?
+- Should the suite have a home page (overview of every product: summaries, health, active work), or
+  does the launcher open the last product used?
 - Search permissions: each provider filters its own results by role, or the kit filters on the
   result URLs' access rules?
 
@@ -385,7 +399,8 @@ for every installed product**.
   login and logout routes and the user screens, never a firewall or access rules. The docs give a
   ready-to-copy `security.yaml` covering every product's path.
 - One login page for the suite; after login the user lands on the page they asked for.
-- The shell shows the user area (identity, log out) in both modes.
+- The user menu (identity, log out) sits in the suite bar, or in the product's menu footer when
+  the product is alone.
 - The "back office outside any firewall" health finding moves from Tollbooth to the kit and checks
   every product's path.
 
@@ -592,7 +607,7 @@ Order, from the least to the most risky:
 1. shell, navigation, login, user area;
 2. workflows list, runs catalog, active runs;
 3. statistics, users and user form, configuration;
-4. system health (becomes the suite health page filtered on Fluxx);
+4. system health (Fluxx's own checks, linked to the suite health page);
 5. step run detail, run detail;
 6. workflow detail (tabs);
 7. runtime.
@@ -605,7 +620,8 @@ Done when Fluxx's release passes the release check (6.6) on every page.
 
 ### 7.6 Phase 4: suite features
 
-- Suite health page and its JSON endpoint, product switcher, `⌘K` search across products.
+- Suite bar (launcher, `⌘K` search across products, health state, user menu), suite health page
+  and its JSON endpoint.
 - Kit 1.0.
 
 Done when the demo host shows one back office for both products.
@@ -613,7 +629,7 @@ Done when the demo host shows one back office for both products.
 ### 7.7 Phase 5: pilot on kino
 
 - kino installs both products on the kit (coordinated with whoever maintains kino's integration).
-- Success criteria from 1.7: one navigation, look and health page; the second product needed no
+- Success criteria from 1.7: one look, the suite bar and one health page; the second product needed no
   layout, asset or security work in kino; one cross-product flow followed end to end.
 
 ### 7.8 Phase 6: the scheduler
