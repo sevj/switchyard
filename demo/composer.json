@@ -18,7 +18,7 @@
         "doctrine/dbal": "^4.0",
         "doctrine/doctrine-bundle": "^3.2",
         "doctrine/orm": "^3.7",
-        "sevj/flagman": "^0.2",
+        "sevj/flagman": "^0.2.1",
         "sevj/fluxx": "^2.3",
         "sevj/headway": "^0.5",
         "sevj/switchyard-contracts": "^1.0",

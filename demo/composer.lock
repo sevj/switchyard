@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "159e0b81ef606c9cde4f165eea5f3a21",
+    "content-hash": "270142b325211c0e5931ec315cfb5cf0",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -1501,16 +1501,16 @@
         },
         {
             "name": "sevj/flagman",
-            "version": "v0.2.0",
+            "version": "v0.2.1",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/flagman.git",
-                "reference": "1fc7c972ec2b6005d1264d6cb9eaeea15ead5675"
+                "reference": "55320b836f74cee2fd68f98c477c59b93d01d5f3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/flagman/zipball/1fc7c972ec2b6005d1264d6cb9eaeea15ead5675",
-                "reference": "1fc7c972ec2b6005d1264d6cb9eaeea15ead5675",
+                "url": "https://api.github.com/repos/sevj/flagman/zipball/55320b836f74cee2fd68f98c477c59b93d01d5f3",
+                "reference": "55320b836f74cee2fd68f98c477c59b93d01d5f3",
                 "shasum": ""
             },
             "require": {
@@ -1597,7 +1597,7 @@
                 "notifications",
                 "symfony"
             ],
-            "time": "2026-11-28T19:16:46+00:00"
+            "time": "2026-11-28T19:27:32+00:00"
         },
         {
             "name": "sevj/fluxx",
