@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fd6a6e9d301ca13b8dfb266b68b6b555",
+    "content-hash": "f40109aac7d470d072c12177f869bddc",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -1542,17 +1542,17 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "dced523c873861765a8e1d9b063d41e04fe69bae"
+                "reference": "86d6ce9d60eaf8234c58f16894c8a566c4d44e39"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/dced523c873861765a8e1d9b063d41e04fe69bae",
-                "reference": "dced523c873861765a8e1d9b063d41e04fe69bae",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/86d6ce9d60eaf8234c58f16894c8a566c4d44e39",
+                "reference": "86d6ce9d60eaf8234c58f16894c8a566c4d44e39",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.4",
-                "sevj/switchyard-ui": "^0.1.4",
+                "sevj/switchyard-ui": "^0.1.5",
                 "symfony/config": "^7.4 || ^8.0",
                 "symfony/dependency-injection": "^7.4 || ^8.0",
                 "symfony/framework-bundle": "^7.4 || ^8.0",
@@ -1618,20 +1618,20 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-11-28T17:11:20+00:00"
+            "time": "2026-11-28T17:13:17+00:00"
         },
         {
             "name": "sevj/switchyard-ui",
-            "version": "dev-feature/suite-search",
+            "version": "v0.1.5",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-ui.git",
-                "reference": "d7a5268a28b10377de6edbd738fca27a5fc33073"
+                "reference": "a05ae38c6c5efa9099efddd4f8d2e45a28001609"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-ui/zipball/d7a5268a28b10377de6edbd738fca27a5fc33073",
-                "reference": "d7a5268a28b10377de6edbd738fca27a5fc33073",
+                "url": "https://api.github.com/repos/sevj/switchyard-ui/zipball/a05ae38c6c5efa9099efddd4f8d2e45a28001609",
+                "reference": "a05ae38c6c5efa9099efddd4f8d2e45a28001609",
                 "shasum": ""
             },
             "require": {
@@ -1692,7 +1692,7 @@
                 "twig",
                 "ui"
             ],
-            "time": "2026-11-28T17:08:29+00:00"
+            "time": "2026-11-28T17:12:10+00:00"
         },
         {
             "name": "sevj/tollbooth",
@@ -6655,19 +6655,11 @@
         }
     ],
     "packages-dev": [],
-    "aliases": [
-        {
-            "package": "sevj/switchyard-ui",
-            "version": "dev-feature/suite-search",
-            "alias": "0.1.5",
-            "alias_normalized": "0.1.5.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
         "sevj/fluxx": 20,
         "sevj/switchyard-kit": 20,
-        "sevj/switchyard-ui": 20,
         "sevj/tollbooth": 20
     },
     "prefer-stable": true,
