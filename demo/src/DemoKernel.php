@@ -135,8 +135,6 @@ final class DemoKernel extends Kernel
                     'logout' => ['path' => 'switchyard_logout', 'target' => '/'],
                 ],
             ],
-            // Fluxx's screens still check ROLE_FLUXX_USER until its compatibility minor.
-            'role_hierarchy' => ['ROLE_FLUXX_VIEWER' => ['ROLE_FLUXX_USER']],
             'access_control' => [
                 ['path' => '^/switchyard/login', 'roles' => 'PUBLIC_ACCESS'],
                 ['path' => '^/switchyard/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],

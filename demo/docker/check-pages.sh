@@ -84,11 +84,10 @@ for id in $(psql "SELECT id FROM switchyard_user ORDER BY id"); do
 done
 redirect /switchyard/login /switchyard/fluxx 302  # logged in: the first product's home
 
-# Fluxx's admin screens check ROLE_ADMIN, which a suite admin doesn't have: 403 until Fluxx's
-# compatibility minor accepts ROLE_SWITCHYARD_ADMIN too. Then they go back to the 200 list above.
+# Fluxx's admin screens: a suite admin gets them (FLUXX_ADMIN).
 for path in /switchyard/fluxx/runtime /switchyard/fluxx/runtime/snapshot /switchyard/fluxx/health /switchyard/fluxx/users /switchyard/fluxx/users/new \
     "/switchyard/fluxx/configuration?tab=runtime" "/switchyard/fluxx/configuration?tab=daily_recap"; do
-    expect 403 "$path"
+    check "$path"
 done
 
 # A Fluxx viewer reaches Fluxx, without its admin screens, and neither Tollbooth nor the users.

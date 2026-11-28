@@ -1440,12 +1440,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "81da97483e6e826b79ccc94d3d34b31f6830ec00"
+                "reference": "2c62429be6309cea41c04c1ff249546fef44fa0c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/81da97483e6e826b79ccc94d3d34b31f6830ec00",
-                "reference": "81da97483e6e826b79ccc94d3d34b31f6830ec00",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/2c62429be6309cea41c04c1ff249546fef44fa0c",
+                "reference": "2c62429be6309cea41c04c1ff249546fef44fa0c",
                 "shasum": ""
             },
             "require": {
@@ -1455,7 +1455,7 @@
                 "ext-redis": "*",
                 "php": "^8.4",
                 "sevj/switchyard-kit": "dev-feature/shell",
-                "sevj/switchyard-ui": "^0.1.2",
+                "sevj/switchyard-ui": "^0.1.4",
                 "symfony/config": "^7.4 || ^8.0",
                 "symfony/console": "^7.4 || ^8.0",
                 "symfony/dependency-injection": "^7.4 || ^8.0",
@@ -1530,7 +1530,7 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-28T15:33:21+00:00"
+            "time": "2026-11-28T16:16:51+00:00"
         },
         {
             "name": "sevj/switchyard-kit",
