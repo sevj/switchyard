@@ -1440,12 +1440,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "56d7e3b4aba07d29099c0bdbe36a83017a2df8dc"
+                "reference": "ed1ce5708b6d6f2634e3b13fff7368c8baa86d7a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/56d7e3b4aba07d29099c0bdbe36a83017a2df8dc",
-                "reference": "56d7e3b4aba07d29099c0bdbe36a83017a2df8dc",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/ed1ce5708b6d6f2634e3b13fff7368c8baa86d7a",
+                "reference": "ed1ce5708b6d6f2634e3b13fff7368c8baa86d7a",
                 "shasum": ""
             },
             "require": {
@@ -1534,7 +1534,7 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-28T17:16:54+00:00"
+            "time": "2026-11-28T17:23:30+00:00"
         },
         {
             "name": "sevj/switchyard-kit",
@@ -1542,12 +1542,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "718488a1f94f319866f92b6abef6778c811aa5a2"
+                "reference": "8306877f52dd07c02f91b995e3f78918ebb50ebc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/718488a1f94f319866f92b6abef6778c811aa5a2",
-                "reference": "718488a1f94f319866f92b6abef6778c811aa5a2",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/8306877f52dd07c02f91b995e3f78918ebb50ebc",
+                "reference": "8306877f52dd07c02f91b995e3f78918ebb50ebc",
                 "shasum": ""
             },
             "require": {
@@ -1618,7 +1618,7 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-11-28T17:21:21+00:00"
+            "time": "2026-11-28T17:27:11+00:00"
         },
         {
             "name": "sevj/switchyard-ui",
@@ -1700,12 +1700,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "9dd03bdb2a2bafae99b0b57fb38d6f2ead79b841"
+                "reference": "843d702f3193be90f1050fcfbb2e1f9c73bede87"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/9dd03bdb2a2bafae99b0b57fb38d6f2ead79b841",
-                "reference": "9dd03bdb2a2bafae99b0b57fb38d6f2ead79b841",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/843d702f3193be90f1050fcfbb2e1f9c73bede87",
+                "reference": "843d702f3193be90f1050fcfbb2e1f9c73bede87",
                 "shasum": ""
             },
             "require": {
@@ -1801,7 +1801,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-28T16:32:45+00:00"
+            "time": "2026-11-28T17:23:10+00:00"
         },
         {
             "name": "symfony/cache",
