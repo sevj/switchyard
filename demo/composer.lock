@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9f1fcb2cde30c9a928f3f1e54d2206e5",
+    "content-hash": "8a00fe36cda7740d4621ba5376fa9ab2",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -1530,6 +1530,86 @@
             "time": "2026-11-28T13:41:50+00:00"
         },
         {
+            "name": "sevj/switchyard-kit",
+            "version": "dev-feature/shell",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:sevj/switchyard-kit.git",
+                "reference": "fdb41b6d648fd420029a5660e03d502fd327d5a3"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/fdb41b6d648fd420029a5660e03d502fd327d5a3",
+                "reference": "fdb41b6d648fd420029a5660e03d502fd327d5a3",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4",
+                "sevj/switchyard-ui": "^0.1",
+                "symfony/config": "^7.4 || ^8.0",
+                "symfony/dependency-injection": "^7.4 || ^8.0",
+                "symfony/framework-bundle": "^7.4 || ^8.0",
+                "symfony/http-foundation": "^7.4 || ^8.0",
+                "symfony/http-kernel": "^7.4 || ^8.0",
+                "symfony/routing": "^7.4 || ^8.0",
+                "symfony/translation": "^7.4 || ^8.0",
+                "symfony/twig-bundle": "^7.4 || ^8.0",
+                "twig/twig": "^3.12"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "phpstan/phpstan": "^2.3",
+                "phpunit/phpunit": "^12.4 || ^13.4",
+                "symfony/security-core": "^7.4 || ^8.0",
+                "symfony/yaml": "^7.4 || ^8.0"
+            },
+            "suggest": {
+                "symfony/security-bundle": "To show the logged-in user in the suite bar"
+            },
+            "default-branch": true,
+            "type": "symfony-bundle",
+            "autoload": {
+                "psr-4": {
+                    "Switchyard\\Kit\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Switchyard\\Kit\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "phpunit"
+                ],
+                "stan": [
+                    "phpstan analyse --no-progress --memory-limit=1G"
+                ],
+                "cs": [
+                    "php-cs-fixer fix --dry-run --diff"
+                ],
+                "cs-fix": [
+                    "php-cs-fixer fix"
+                ],
+                "qa": [
+                    "@cs",
+                    "@stan",
+                    "@test"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "The shared back office of the Switchyard suite: the shell, products and navigation.",
+            "keywords": [
+                "back-office",
+                "bundle",
+                "switchyard",
+                "symfony"
+            ],
+            "time": "2026-11-28T14:51:14+00:00"
+        },
+        {
             "name": "sevj/switchyard-ui",
             "version": "v0.1.0",
             "source": {
@@ -1605,22 +1685,23 @@
         },
         {
             "name": "sevj/tollbooth",
-            "version": "dev-feature/switchyard-ui",
+            "version": "dev-feature/switchyard-kit",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "ae4675ec22f8303415cb9686ba483e31c2357908"
+                "reference": "455efcd9079b2cada66ec12d8a9faa6b1cd22142"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/ae4675ec22f8303415cb9686ba483e31c2357908",
-                "reference": "ae4675ec22f8303415cb9686ba483e31c2357908",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/455efcd9079b2cada66ec12d8a9faa6b1cd22142",
+                "reference": "455efcd9079b2cada66ec12d8a9faa6b1cd22142",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.4",
                 "phpdocumentor/type-resolver": "^1.9 || ^2.0",
                 "phpstan/phpdoc-parser": "^2.0",
+                "sevj/switchyard-kit": "dev-feature/shell",
                 "sevj/switchyard-ui": "^0.1",
                 "symfony/config": "^7.4 || ^8.0",
                 "symfony/console": "^7.4 || ^8.0",
@@ -1709,7 +1790,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-28T14:39:09+00:00"
+            "time": "2026-11-28T15:02:12+00:00"
         },
         {
             "name": "symfony/cache",
@@ -6566,6 +6647,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
+        "sevj/switchyard-kit": 20,
         "sevj/tollbooth": 20
     },
     "prefer-stable": true,

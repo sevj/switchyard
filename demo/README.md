@@ -107,8 +107,9 @@ screen, and prints the ones that do not answer 200.
   Symfony's glob service discovery can skip classes there. For the same reason the demo lists its
   services one by one in `src/DemoKernel.php`.
 - **Versions.** Fluxx 1.24 as released. Tollbooth comes from its unreleased branch
-  `feature/switchyard-ui` (its dashboard on sevj/switchyard-ui 0.1, whose bundle the demo kernel
-  registers before Tollbooth's). `composer.json` allows Symfony 7.4 and 8; `composer.lock` pins what
+  `feature/switchyard-kit`: its dashboard is drawn in the shell of sevj/switchyard-kit (branch
+  `feature/shell`) with sevj/switchyard-ui 0.1, whose bundles the demo kernel registers before
+  Tollbooth's. `composer.json` allows Symfony 7.4 and 8; `composer.lock` pins what
   was tested.
   Run `composer update` in the `php` service (with the SSH mount, as `init` does) to take new
   releases of Fluxx or Tollbooth.

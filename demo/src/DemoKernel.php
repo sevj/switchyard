@@ -16,6 +16,7 @@ use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Switchyard\Kit\SwitchyardKitBundle;
 use Switchyard\Ui\SwitchyardUiBundle;
 use Tollbooth\TollboothBundle;
 
@@ -56,6 +57,7 @@ final class DemoKernel extends Kernel
         yield new DoctrineBundle();
         yield new FluxxBundle();
         yield new SwitchyardUiBundle();
+        yield new SwitchyardKitBundle();
         yield new TollboothBundle();
     }
 

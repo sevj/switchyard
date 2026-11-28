@@ -6,7 +6,8 @@
     "repositories": [
         { "type": "vcs", "url": "git@github.com:sevj/fluxx.git", "no-api": true },
         { "type": "vcs", "url": "git@github.com:sevj/tollbooth.git", "no-api": true },
-        { "type": "vcs", "url": "git@github.com:sevj/switchyard-ui.git", "no-api": true }
+        { "type": "vcs", "url": "git@github.com:sevj/switchyard-ui.git", "no-api": true },
+        { "type": "vcs", "url": "git@github.com:sevj/switchyard-kit.git", "no-api": true }
     ],
     "require": {
         "php": "^8.4",
@@ -16,7 +17,8 @@
         "doctrine/orm": "^3.7",
         "sevj/fluxx": "^1.24",
         "sevj/switchyard-ui": "^0.1",
-        "sevj/tollbooth": "dev-feature/switchyard-ui",
+        "sevj/switchyard-kit": "dev-feature/shell",
+        "sevj/tollbooth": "dev-feature/switchyard-kit",
         "symfony/console": "^7.4 || ^8.0",
         "symfony/framework-bundle": "^7.4 || ^8.0",
         "symfony/http-client": "^7.4 || ^8.0",
