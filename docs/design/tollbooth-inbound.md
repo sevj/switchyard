@@ -1,6 +1,7 @@
 # Tollbooth inbound — design
 
-Status: draft, 2026-11-28. A **module of Tollbooth**, not a new product: everything that reaches the
+Status: draft, 2026-11-28; open questions settled with the user on 2026-11-29 (section 13), shared
+partner record added (section 15). A **module of Tollbooth**, not a new product: everything that reaches the
 application from outside without being a call to one of its APIs. It replaces the "Freight" product
 idea (file exchanges), folded into Tollbooth when the suite settled who handles what (suite.md 1.3).
 
@@ -41,18 +42,21 @@ it to its send (section 9).
 
 ## 3. Scope
 
-**V1 of the module**, shipped in Tollbooth 1.x, **after Tollbooth 1.0** so it does not delay it:
+**V1 of the module**, shipped in a Tollbooth 0.x minor, **before Tollbooth 1.0** (decided 2026-11-29:
+the module is off by default, so it does not change the API side that 1.0 will freeze):
 
 1. Sources declared in configuration; one **reception** per item received, with its raw content kept.
 2. Webhooks: endpoint, signature check, deduplication, quick acknowledgement, asynchronous handling.
-3. Files through Flysystem: polling a partner's storage, watching a drop folder of ours.
-4. Expectations: "at least one event every 6 h", "a file every weekday by 8:00".
-5. Handling by a host handler or a Fluxx workflow, replay from the kept original.
-6. Deferred outcomes published for Signalbox.
-7. Screens, health checks, signals for Flagman.
+3. Files through Flysystem: polling a partner's SFTP server or S3 bucket, watching a drop folder of ours.
+4. Mailboxes over IMAP (section 7): each mail is a reception, its attachments its files.
+5. Expectations: "at least one event every 6 h", "a file every weekday by 8:00".
+6. Handling by a host handler or a Fluxx workflow, replay from the kept original.
+7. Deferred outcomes published for Signalbox.
+8. Screens, health checks, signals for Flagman.
+9. The shared partner record (section 15), with Tollbooth's section on it.
 
-**Later**: mailboxes (section 7), content checks before handling (CSV header, JSON schema), PGP
-decryption of files, push from the partner into our own SFTP server.
+**Later**: content checks before handling (CSV header, JSON schema), PGP decryption of files, push
+from the partner into our own SFTP server.
 
 **Non-goals**:
 
@@ -160,11 +164,34 @@ tollbooth:
 - **Credentials that expire** (SSH keys, SFTP passwords, access keys given by the partner):
   `credentials_expire_at` feeds a health check, as Signalbox does for static credentials.
 
-## 7. Mailboxes (later)
+## 7. Mailboxes (V1 since 2026-11-29)
 
 Each mail in a watched IMAP folder becomes a reception; its attachments are its files. Filters on
 the sender and the subject; the sender allow list is the only verification and the docs say how weak
-it is. After handling, the mail is moved to a folder or flagged. The IMAP library is still to pick.
+it is. After handling, the mail is moved to a folder or flagged. Polled like file sources (Headway or
+`tollbooth:inbound:poll`), deduplicated on the `Message-ID` then on the fingerprint.
+
+```yaml
+      supplier_prices:
+        channel: mailbox
+        mailbox: { dsn: '%env(SUPPLIER_IMAP_DSN)%', folder: INBOX }   # imaps://user:pass@host:993
+        from: ['*@supplier.example']
+        subject: '/price list/i'
+        attachments: '*.csv'            # only those become content; the mail itself is kept too
+        after: { move_to: Processed }   # move_to | flag | delete
+        handler: App\Purchasing\PriceListHandler
+```
+
+**IMAP library** (checked 2026-11-29), behind a `MailboxReaderInterface` so it can change:
+
+- `ext-imap` left PHP's core in 8.4 (PECL only), so nothing that needs it can be the default;
+- `ddeboer/imap` 1.24 needs `ext-imap` and PHP 8.5+;
+- `webklex/php-imap` 6.2 is pure PHP but pulls `nesbot/carbon` and `illuminate/pagination`, and its last
+  release is from April 2025.
+
+To settle in the spike: an adapter on `webklex/php-imap` as a suggested dependency, or a small IMAP
+reader of our own limited to what the module needs (LIST, SELECT, SEARCH, FETCH BODYSTRUCTURE/parts,
+MOVE/STORE) over a TLS stream.
 
 ## 8. Handling
 
@@ -273,21 +300,94 @@ An **Inbound** section in Tollbooth's menu, only when the module is enabled. Per
 - credentials expiring within 30 days (warning), 7 days or expired (critical);
 - content pruning late (warning).
 
-## 13. Open questions
+## 13. Decisions (2026-11-29, with the user)
 
-- **Which channels first**: do our partners mostly drop files on SFTP, on S3, or send mails? It
-  decides whether mailboxes join the V1.
-- **Handlers**: keep both host handlers and Fluxx workflows, or Fluxx only (fewer concepts, but
-  Fluxx becomes needed for files)?
-- **Content retention** defaults: 30 days of originals is useful for replays but keeps personal data;
-  per-source override is planned, what default?
-- **A shared partner record**: the same partner exists in Tollbooth (inbound) and Signalbox
-  (outbound). V1 relies on the shared partner key; a common partner page (kit or contracts) can come
-  later.
+- **Channels**: webhooks, SFTP, S3 and mailboxes, all in the V1. No real partner case to start from:
+  the demo gets its own fake partners (an SFTP server, a MinIO bucket, an IMAP mailbox, a webhook
+  sender).
+- **Handlers**: both. A source names a host `handler:` or a Fluxx `workflow:`; Fluxx is never required.
+- **Retention**: configurable globally and per source (`retention: { content, receptions }` on the
+  source overrides the module's). Defaults stay 30 days of content, 90 days of receptions; the docs tell
+  hosts receiving personal data to shorten the content one.
+- **Shared partner record**: built in the V1, see section 15.
+- **Timing**: before Tollbooth 1.0, in a 0.x minor.
 
 ## 14. First steps
 
-1. Tollbooth 1.0 first.
-2. Spike on a real case of one of our projects: one webhook source with HMAC and one SFTP source,
-   end to end with a Fluxx workflow, duplicates and a missed expectation.
-3. Settle the open questions, then the V1 in the order of section 3.
+1. Spike in the demo: one webhook source with HMAC, one SFTP source, one S3 source and one mailbox,
+   end to end with a host handler and a Fluxx workflow, duplicates and a missed expectation. It also
+   settles the IMAP library (section 7).
+2. The partner record interfaces (section 15), reviewed with Signalbox before contracts and kit change.
+3. The V1 in the order of section 3.
+
+## 15. Shared partner record (decided 2026-11-29, interfaces to review)
+
+The same partner exists in several products: API consumers and inbound sources in Tollbooth, partner
+clients in Signalbox. Today each product shows its own technical view and nobody knows who to call.
+The suite gets **one page per partner**, keyed by the **partner key** (the same key in every product,
+already required for deferred outcomes).
+
+**Identity**, in the kit: a name, an owner on our side (a suite user), contacts (name, email, phone,
+role such as technical, business, on-call), notes and links (status page, docs, ticket queue).
+Decided: declared in configuration **and** editable from the screens.
+
+```yaml
+switchyard:
+  partners:
+    carrier:
+      name: Carrier Express
+      owner: ops@ourcompany.test
+      contacts:
+        - { name: Jane Roe, email: it@carrier.example, role: technical }
+      links: { status: 'https://status.carrier.example' }
+```
+
+- Configuration gives the initial values; an edit from the screens is stored in the kit's
+  `switchyard_partner` table and wins field by field. The page marks fields that differ from the
+  configuration and offers "back to the configuration value".
+- A partner can be created from the screens only, too; a partner that appears in a product's
+  configuration (a Tollbooth source, a Signalbox partner) gets a page even with no identity yet,
+  named after its key.
+- Editing needs `ROLE_SWITCHYARD_ADMIN` or the operator level on at least one product that knows the
+  partner; viewing needs viewer access to one of them. Edits record who and when.
+
+**Sections**, through switchyard-contracts (`Switchyard\Contracts\Partner`, `@experimental` like
+`Signal`), so products add to the page without depending on the kit:
+
+```php
+interface PartnerSectionProviderInterface
+{
+    /** The product this section belongs to: "tollbooth", "signalbox". */
+    public function product(): string;
+
+    /** @return iterable<string> the partner keys this product knows, from its configuration or data */
+    public function partnerKeys(): iterable;
+
+    /** What this product knows about the partner, or null when it does not know it. */
+    public function section(string $partnerKey): ?PartnerSection;
+}
+
+final readonly class PartnerSection
+{
+    /**
+     * @param list<PartnerFact> $facts  label/value lines, already translated
+     * @param list<PartnerIssue> $issues what needs attention: expiring credentials, a missed file…
+     */
+    public function __construct(
+        public string $title,           // "Inbound", "API consumers", "Outbound calls"
+        public PartnerTone $tone,       // ok | warning | critical | neutral: worst of the section
+        public array $facts = [],
+        public array $issues = [],
+        public ?string $url = null,     // the product's own page for this partner
+    ) {}
+}
+```
+
+- Tollbooth contributes "API consumers" (keys, plan, last call, error rate, expiring keys) and
+  "Inbound" (sources, last reception, expectation state, credentials expiry); a consumer gets an
+  optional `partner` key, a source's key is its partner key.
+- Signalbox contributes "Outbound calls" (credentials state, failure rate, open problems, link to its
+  partner page).
+- The kit's pages: `/switchyard/partners` (name, products that know it, worst tone, owner) and
+  `/switchyard/partners/{key}`; partners in the Ctrl K search. Deprecations and Sunset in Tollbooth can
+  later notify the technical contacts.
