@@ -29,6 +29,8 @@ php bin/console headway:schedule contacts_export_4min fluxx.workflow.failing_pag
 php bin/console headway:schedule media_import_7min fluxx.workflow.snowball "7 minutes" -q
 # Signalbox: calls to the fake CRM every 2 minutes, so the outbound log and its problems fill up.
 php bin/console headway:schedule crm_calls_2min app.command.demo:crm-calls "2 minutes" -q
+# Signalbox: an order file dropped at the fake carrier every 5 minutes.
+php bin/console headway:schedule carrier_drop_5min app.command.demo:carrier-drop "5 minutes" -q
 
 # One key stored in the database, so the dashboard's rotate and revoke actions have something to act on.
 if php bin/console dbal:run-sql "SELECT 1 FROM tollbooth_api_key WHERE name = 'reporting-tool'" | grep -q 'empty result set'; then

@@ -20,7 +20,11 @@ use Switchyard\Kit\SwitchyardKitBundle;
 use Switchyard\Ui\SwitchyardUiBundle;
 use Flagman\FlagmanBundle;
 use Headway\HeadwayBundle;
+use League\Flysystem\Filesystem;
+use League\Flysystem\Local\LocalFilesystemAdapter;
 use Signalbox\SignalboxBundle;
+
+use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use Tollbooth\TollboothBundle;
 
 /**
@@ -53,6 +57,7 @@ final class DemoKernel extends Kernel
         Api\Partner\UpdateStock::class,
         Outbound\FakeCrm::class,
         Outbound\CrmCallsCommand::class,
+        Outbound\CarrierDropCommand::class,
     ];
 
     public function registerBundles(): iterable
@@ -177,6 +182,10 @@ final class DemoKernel extends Kernel
         $container->extension('signalbox', [
             // The demo's cache.app lives on a volume every container mounts: shared.
             'token_cache_shared' => true,
+            // Order files dropped at the fake carrier (demo:carrier-drop, every 5 minutes through Headway).
+            'files' => [
+                'carrier' => ['storage' => 'demo.carrier_storage', 'keep' => true, 'expires_at' => '2027-01-15'],
+            ],
             'partners' => [
                 'crm' => [
                     'base_uri' => 'http://web:8000/fake/crm/',
@@ -249,6 +258,10 @@ final class DemoKernel extends Kernel
         foreach (self::SERVICES as $class) {
             $services->set($class)->public();
         }
+
+        // The fake carrier's outbox, on the shared /cache volume until an SFTP server joins the demo.
+        $services->set('demo.carrier_storage', Filesystem::class)
+            ->args([inline_service(LocalFilesystemAdapter::class)->args(['/cache/carrier'])]);
     }
 
     protected function configureRoutes(RoutingConfigurator $routes): void

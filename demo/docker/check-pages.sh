@@ -53,7 +53,7 @@ for path in /switchyard/flagman/alerts /switchyard/flagman/rules /switchyard/fla
     check "$path"
 done
 # Signalbox: its screens, one problem and one send.
-for path in /switchyard/signalbox/partners /switchyard/signalbox/partners/crm /switchyard/signalbox/problems "/switchyard/signalbox/problems?state=resolved" /switchyard/signalbox/sends "/switchyard/signalbox/sends?result=failed&period=7d" /switchyard/signalbox/health /switchyard/signalbox/blocked "/switchyard/signalbox/sends?channel=mail"; do
+for path in /switchyard/signalbox/partners /switchyard/signalbox/partners/crm /switchyard/signalbox/problems "/switchyard/signalbox/problems?state=resolved" /switchyard/signalbox/sends "/switchyard/signalbox/sends?result=failed&period=7d" /switchyard/signalbox/health /switchyard/signalbox/blocked "/switchyard/signalbox/sends?channel=mail" "/switchyard/signalbox/sends?channel=file"; do
     check "$path"
 done
 for problem in $(psql "SELECT id FROM signalbox_problem ORDER BY last_seen DESC LIMIT 2"); do check "/switchyard/signalbox/problems/$problem"; done
