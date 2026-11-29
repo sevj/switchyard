@@ -2378,12 +2378,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/headway.git",
-                "reference": "df294aaad779f139b12e99e2b2d422b2701cbf71"
+                "reference": "c22d4df9fc653c336e7c31e222aafc0ed5058b99"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/headway/zipball/df294aaad779f139b12e99e2b2d422b2701cbf71",
-                "reference": "df294aaad779f139b12e99e2b2d422b2701cbf71",
+                "url": "https://api.github.com/repos/sevj/headway/zipball/c22d4df9fc653c336e7c31e222aafc0ed5058b99",
+                "reference": "c22d4df9fc653c336e7c31e222aafc0ed5058b99",
                 "shasum": ""
             },
             "require": {
@@ -2467,7 +2467,7 @@
                 "scheduler",
                 "symfony"
             ],
-            "time": "2026-11-29T15:13:25+00:00"
+            "time": "2026-11-29T15:20:07+00:00"
         },
         {
             "name": "sevj/signalbox",
@@ -2643,12 +2643,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "722acfb2690004977d76269cf6e4b1e16aef7992"
+                "reference": "1e6e04630db80d283741e26f484ee2d62691943f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/722acfb2690004977d76269cf6e4b1e16aef7992",
-                "reference": "722acfb2690004977d76269cf6e4b1e16aef7992",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/1e6e04630db80d283741e26f484ee2d62691943f",
+                "reference": "1e6e04630db80d283741e26f484ee2d62691943f",
                 "shasum": ""
             },
             "require": {
@@ -2725,7 +2725,7 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-11-29T15:00:02+00:00"
+            "time": "2026-11-29T15:25:01+00:00"
         },
         {
             "name": "sevj/switchyard-ui",
@@ -2733,12 +2733,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-ui.git",
-                "reference": "65150fe4ed747bc33cbff740b1ba5d85e41e83a3"
+                "reference": "ee70ce7680559db4e0c0c7a1b11b212387356c90"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-ui/zipball/65150fe4ed747bc33cbff740b1ba5d85e41e83a3",
-                "reference": "65150fe4ed747bc33cbff740b1ba5d85e41e83a3",
+                "url": "https://api.github.com/repos/sevj/switchyard-ui/zipball/ee70ce7680559db4e0c0c7a1b11b212387356c90",
+                "reference": "ee70ce7680559db4e0c0c7a1b11b212387356c90",
                 "shasum": ""
             },
             "require": {
@@ -2799,7 +2799,7 @@
                 "twig",
                 "ui"
             ],
-            "time": "2026-11-29T15:01:49+00:00"
+            "time": "2026-11-29T15:24:09+00:00"
         },
         {
             "name": "sevj/tollbooth",
