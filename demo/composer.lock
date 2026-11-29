@@ -2643,12 +2643,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "81036a5df42894ab1a9ac0f6bf1e697fc906e96f"
+                "reference": "722acfb2690004977d76269cf6e4b1e16aef7992"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/81036a5df42894ab1a9ac0f6bf1e697fc906e96f",
-                "reference": "81036a5df42894ab1a9ac0f6bf1e697fc906e96f",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/722acfb2690004977d76269cf6e4b1e16aef7992",
+                "reference": "722acfb2690004977d76269cf6e4b1e16aef7992",
                 "shasum": ""
             },
             "require": {
@@ -2725,7 +2725,7 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-11-29T14:50:05+00:00"
+            "time": "2026-11-29T15:00:02+00:00"
         },
         {
             "name": "sevj/switchyard-ui",
@@ -2733,12 +2733,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-ui.git",
-                "reference": "b09745a5b38cd2a6419e56935b2e6f674695b3ae"
+                "reference": "65150fe4ed747bc33cbff740b1ba5d85e41e83a3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-ui/zipball/b09745a5b38cd2a6419e56935b2e6f674695b3ae",
-                "reference": "b09745a5b38cd2a6419e56935b2e6f674695b3ae",
+                "url": "https://api.github.com/repos/sevj/switchyard-ui/zipball/65150fe4ed747bc33cbff740b1ba5d85e41e83a3",
+                "reference": "65150fe4ed747bc33cbff740b1ba5d85e41e83a3",
                 "shasum": ""
             },
             "require": {
@@ -2799,7 +2799,7 @@
                 "twig",
                 "ui"
             ],
-            "time": "2026-11-29T14:46:54+00:00"
+            "time": "2026-11-29T15:01:49+00:00"
         },
         {
             "name": "sevj/tollbooth",
