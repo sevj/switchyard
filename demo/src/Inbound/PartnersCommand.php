@@ -114,9 +114,10 @@ final class PartnersCommand
                 continue;
             }
 
-            $lines = ['order_id;status'];
+            $lines = ['order_id;status;reason'];
             foreach (\array_slice(explode("\n", trim($this->carrier->read($item->path()))), 1) as $order) {
-                $lines[] = explode(';', $order)[0].';'.(random_int(1, 20) > 1 ? 'accepted' : 'refused');
+                $reasons = ['unknown sku', 'address incomplete', 'over the weight limit'];
+                $lines[] = explode(';', $order)[0].';'.(random_int(1, 20) > 1 ? 'accepted;' : 'refused;'.$reasons[array_rand($reasons)]);
             }
             $content = random_int(1, 20) > 1 ? implode("\n", $lines)."\n" : "garbled\x00export\n";
             $this->carrier->write($ack.'.part', $content);

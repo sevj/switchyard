@@ -312,6 +312,8 @@ final class DemoKernel extends Kernel
                         'expect' => ['every' => '15 minutes'],
                         'credentials_expire_at' => '2027-01-15',
                         'handler' => Inbound\CarrierAckHandler::class,
+                        // ack-orders-….csv answers orders-….csv: one outcome per order, which Signalbox attaches to the drop.
+                        'outcomes' => ['reference' => '/^ack-(?<reference>.+)$/', 'reader' => Inbound\CarrierAckReader::class],
                     ],
                     // The supplier exports its stock to its bucket; we delete what we read.
                     'stock_feed' => [
@@ -371,7 +373,7 @@ final class DemoKernel extends Kernel
         $services->set('demo.supplier_bucket', Filesystem::class)
             ->args([inline_service(AsyncAwsS3Adapter::class)->args([service('demo.s3'), Inbound\PartnersCommand::BUCKET])]);
 
-        foreach ([Inbound\PaymentEventsHandler::class, Inbound\CarrierAckHandler::class, Inbound\PriceListHandler::class] as $handler) {
+        foreach ([Inbound\PaymentEventsHandler::class, Inbound\CarrierAckHandler::class, Inbound\CarrierAckReader::class, Inbound\PriceListHandler::class] as $handler) {
             $services->set($handler);
         }
         $services->set(Inbound\PartnersCommand::class)

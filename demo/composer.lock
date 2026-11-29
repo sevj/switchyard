@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "826045d8ea954b8f089c980a9a10be75",
+    "content-hash": "7247e07e7483a5925325b0db8749c9f9",
     "packages": [
         {
             "name": "async-aws/core",
@@ -2803,16 +2803,16 @@
         },
         {
             "name": "sevj/tollbooth",
-            "version": "v0.31.0",
+            "version": "v0.32.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "c82a7731dbe6c8616fa0b6acd389c98b207331aa"
+                "reference": "394e5e9f5d7de30e234895dc897f63e898558adf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/c82a7731dbe6c8616fa0b6acd389c98b207331aa",
-                "reference": "c82a7731dbe6c8616fa0b6acd389c98b207331aa",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/394e5e9f5d7de30e234895dc897f63e898558adf",
+                "reference": "394e5e9f5d7de30e234895dc897f63e898558adf",
                 "shasum": ""
             },
             "require": {
@@ -2850,7 +2850,7 @@
                 "league/flysystem": "^3.29",
                 "phpstan/phpstan": "^2.3",
                 "phpunit/phpunit": "^12.4 || ^13.4",
-                "sevj/switchyard-contracts": "^1.2",
+                "sevj/switchyard-contracts": "^1.3",
                 "symfony/browser-kit": "^7.4 || ^8.0",
                 "symfony/clock": "^7.4 || ^8.0",
                 "symfony/messenger": "^7.4 || ^8.0",
@@ -2862,7 +2862,7 @@
                 "doctrine/doctrine-bundle": "To store monitored calls in a database configured by the application",
                 "dragonmantank/cron-expression": "For inbound expectations on a cron schedule (\"a file by 8:00 on weekdays\")",
                 "league/flysystem": "To keep the raw contents of inbound receptions (tollbooth.inbound), and read partners' SFTP servers and buckets",
-                "sevj/switchyard-contracts": "To link the API calls Tollbooth serves to the Fluxx workflows they start",
+                "sevj/switchyard-contracts": "To link the API calls Tollbooth serves to the Fluxx workflows they start, and (^1.3) to publish inbound deferred outcomes",
                 "symfony/messenger": "To handle inbound receptions after the partner got its answer",
                 "symfony/security-bundle": "To accept the jwt and user authentication methods",
                 "symfony/translation": "With symfony/twig-bundle, to serve the operator dashboard",
@@ -2916,7 +2916,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-29T02:25:54+00:00"
+            "time": "2026-11-29T02:58:26+00:00"
         },
         {
             "name": "symfony/cache",
