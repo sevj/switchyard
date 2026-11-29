@@ -61,8 +61,14 @@ interface ReceptionFeedInterface
     /** The content of a taken reception, as a stream (files can be large). @return resource */
     public function open(string $receptionId);
 
-    /** The consumer is done: each reception is handled, or failed with its reason. */
-    public function settle(ObjectReference $consumer, array $handled, array $failed): void;
+    /** One taken reception failed (unreadable, refused by the workflow): failed now, with its reason. */
+    public function fail(ObjectReference $consumer, string $receptionId, string $reason): void;
+
+    /**
+     * The consumer is done: every reception it still holds is handled ($succeeded) or failed with $reason.
+     * Called once, at the run's end; the receptions failed one by one stay failed.
+     */
+    public function finish(ObjectReference $consumer, bool $succeeded, ?string $reason = null): void;
 
     /** The consumer gives the receptions back untouched (its run was cancelled): they wait again. */
     public function release(ObjectReference $consumer): void;
@@ -78,11 +84,11 @@ it is read with `open()`, so a batch of large files does not sit in memory.
 - Configuration: `pull: true` on a files or mailbox source (on a webhook source too, for events to batch).
   The source keeps `poll_every`, `expect`, `retention` and `outcomes` as they are.
 - A new state, `claimed`, with the consumer's reference and the lease's end. `received` → `claimed` →
-  `handled` | `failed`. A lease that ends without `settle()` (a worker killed mid-run) puts the reception
+  `handled` | `failed`. A lease that ends without `finish()` (a worker killed mid-run) puts the reception
   back to `received`; the next claim takes it again.
 - Replay of a `failed` (or `handled`) pull reception = back to `received`: the next run takes it. The
   screens say "waiting for the next run of <workflow>" instead of starting anything.
-- Outcomes (`outcomes:`) are published at `settle()`, for the handled receptions only.
+- Outcomes (`outcomes:`) are published at `finish()`, for the handled receptions only.
 - Health: a new finding when the oldest waiting reception of a pull source is older than a threshold
   (default: three times the source's `poll_every`, at least 1 hour): "12 receptions waiting for 3 h:
   is the workflow scheduled?". The expectations (`expect:`) do not change: they look at receptions.
@@ -112,12 +118,14 @@ it is read with `open()`, so a batch of large files does not sit in memory.
   step reads the content with `InboundReceptions::open($record)` (a small helper over the contract).
 - Nothing waiting: the step returns no record and the run ends `succeeded` with "0 reception" in its
   report. Option `skip_when_empty` (default true) so that an empty run is not counted in the statistics.
-- At the run's end, Fluxx calls `settle()`: run `succeeded` → every reception handled; `failed` → every
-  reception failed with the run's error; `partially_failed` → per record, from the errors the steps
-  report for each record (to check: Fluxx counts them today with `errorCount`; it may need to keep which
-  records failed). Run cancelled → `release()`.
-- A step can also fail one reception early (unreadable content) with `InboundReceptions::reject($record,
-  reason)`: it is settled as failed, and the rest of the batch goes on.
+- Per reception (decision 2): Fluxx counts the records in error but does not keep which ones, so a step
+  says it itself: `InboundReceptions::reject($record, $reason)` calls `fail()` at once, and the rest of
+  the batch goes on.
+- At the run's end (decision 1), a listener on the run's terminal status (as `RunSignals` does for the
+  signals, after the flush) calls `finish()` for every source the run claimed from: `completed` and
+  `completed_with_warnings` → succeeded; `failed` and `partially_failed` → failed with the run's error
+  (the receptions a step rejected are already failed); `cancelled` → `release()`. A relaunch of the run
+  claims nothing again: the receptions to retry are replayed from Tollbooth, and the next run takes them.
 - The run's cause stays the one that started it (Headway, a person); each record carries its reception's
   reference, so the run page lists the receptions it read and Tollbooth's reception page links to the run.
 - Validation at boot: the step names a source no installed product offers → a clear error, as for an
