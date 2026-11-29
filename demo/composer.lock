@@ -2807,12 +2807,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "25332d2b4f3a5574ab6ee4a38104e00bbd402a44"
+                "reference": "a336aeec5ef9c1ad19b0315a2d108036bacb8185"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/25332d2b4f3a5574ab6ee4a38104e00bbd402a44",
-                "reference": "25332d2b4f3a5574ab6ee4a38104e00bbd402a44",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/a336aeec5ef9c1ad19b0315a2d108036bacb8185",
+                "reference": "a336aeec5ef9c1ad19b0315a2d108036bacb8185",
                 "shasum": ""
             },
             "require": {
@@ -2916,7 +2916,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-29T15:50:47+00:00"
+            "time": "2026-11-29T15:56:27+00:00"
         },
         {
             "name": "symfony/cache",
