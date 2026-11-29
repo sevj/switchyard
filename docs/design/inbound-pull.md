@@ -87,6 +87,16 @@ it is read with `open()`, so a batch of large files does not sit in memory.
   (default: three times the source's `poll_every`, at least 1 hour): "12 receptions waiting for 3 h:
   is the workflow scheduled?". The expectations (`expect:`) do not change: they look at receptions.
 - `ReceptionFeed` implements the contract; registered only when switchyard-contracts ^1.4 is installed.
+- Points to cover in the module as it stands (feature/ajustements c77c8c2, from the agent holding it):
+  - sources also come from `#[Webhook]` (`WebhookPass` → `SourceRegistry`, normalised through
+    `InboundConfiguration`): `pull` goes into the configuration tree, so the attribute gets it too;
+  - the tree requires `handler`, `workflow` or `outcomes`: `pull: true` becomes a fourth accepted case,
+    exclusive with `handler` and `workflow`;
+  - `claimed` in the `Pruner` (never purge the content of a reception under lease), in
+    `ReceptionState::canReplay()`, in the dashboard counters (`InboundBoard`, the "to replay" figures) and
+    in the Flagman signals (failed, quarantined): a claimed reception is neither;
+  - webhook calls are in the monitoring (group `@webhooks`): a claimed reception is not a call, keep the
+    two apart on the screens.
 
 ## 5. Fluxx
 
