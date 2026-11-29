@@ -52,6 +52,12 @@ done
 for path in /switchyard/flagman/alerts /switchyard/flagman/rules /switchyard/flagman/rules/new /switchyard/flagman/silences /switchyard/flagman/channels /switchyard/flagman/health /switchyard/me/notifications; do
     check "$path"
 done
+# Signalbox: its screens, one problem and one send.
+for path in /switchyard/signalbox/partners /switchyard/signalbox/partners/crm /switchyard/signalbox/problems "/switchyard/signalbox/problems?state=resolved" /switchyard/signalbox/sends "/switchyard/signalbox/sends?result=failed&period=7d" /switchyard/signalbox/health; do
+    check "$path"
+done
+for problem in $(psql "SELECT id FROM signalbox_problem ORDER BY last_seen DESC LIMIT 2"); do check "/switchyard/signalbox/problems/$problem"; done
+for send in $(psql "SELECT id FROM signalbox_send ORDER BY sent_at DESC LIMIT 2"); do check "/switchyard/signalbox/sends/$send"; done
 
 for group in catalog partner; do
     for screen in map endpoints requests consumers changes health configuration; do

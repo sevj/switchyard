@@ -20,6 +20,7 @@ use Switchyard\Kit\SwitchyardKitBundle;
 use Switchyard\Ui\SwitchyardUiBundle;
 use Flagman\FlagmanBundle;
 use Headway\HeadwayBundle;
+use Signalbox\SignalboxBundle;
 use Tollbooth\TollboothBundle;
 
 /**
@@ -50,6 +51,8 @@ final class DemoKernel extends Kernel
         Api\Catalog\RequestStockSync::class,
         Api\Partner\ListStock::class,
         Api\Partner\UpdateStock::class,
+        Outbound\FakeCrm::class,
+        Outbound\CrmCallsCommand::class,
     ];
 
     public function registerBundles(): iterable
@@ -64,6 +67,7 @@ final class DemoKernel extends Kernel
         yield new TollboothBundle();
         yield new HeadwayBundle();
         yield new FlagmanBundle();
+        yield new SignalboxBundle();
     }
 
     public function getProjectDir(): string
@@ -97,13 +101,6 @@ final class DemoKernel extends Kernel
             'lock' => 'redis://redis:6379',
             'mailer' => ['dsn' => '%env(MAILER_DSN)%'],
             'http_client' => [
-                'scoped_clients' => [
-                    'demo.partner_api' => [
-                        'base_uri' => 'http://web:8000/api/partner/',
-                        'headers' => ['X-Api-Key' => DemoKeys::key('fluxx-sync')],
-                        'timeout' => 5,
-                    ],
-                ],
             ],
             'messenger' => [
                 'transports' => [
@@ -148,7 +145,7 @@ final class DemoKernel extends Kernel
                 ['path' => '^/switchyard/health\.json', 'roles' => 'PUBLIC_ACCESS'],
                 ['path' => '^/switchyard/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
                 // The login page is anonymous: the products' asset routes (and switchyard-ui's) must be public.
-                ['path' => '^/switchyard/(fluxx|tollbooth|headway|flagman)/assets', 'roles' => 'PUBLIC_ACCESS'],
+                ['path' => '^/switchyard/(fluxx|tollbooth|headway|flagman|signalbox)/assets', 'roles' => 'PUBLIC_ACCESS'],
                 // Flagman's acknowledge link in an alert mail is signed and asks for a click.
                 ['path' => '^/switchyard/flagman/acknowledge/', 'roles' => 'PUBLIC_ACCESS'],
                 ['path' => '^/switchyard/users', 'roles' => 'ROLE_SWITCHYARD_ADMIN'],
@@ -156,6 +153,7 @@ final class DemoKernel extends Kernel
                 ['path' => '^/(switchyard/tollbooth|_tollbooth)', 'roles' => 'ROLE_TOLLBOOTH_VIEWER'],
                 ['path' => '^/switchyard/headway', 'roles' => 'ROLE_HEADWAY_VIEWER'],
                 ['path' => '^/switchyard/flagman', 'roles' => 'ROLE_FLAGMAN_VIEWER'],
+                ['path' => '^/switchyard/signalbox', 'roles' => 'ROLE_SIGNALBOX_VIEWER'],
                 ['path' => '^/switchyard', 'roles' => 'ROLE_USER'],
                 // Fluxx's old URLs, kept for their redirects to /switchyard/fluxx.
                 ['path' => '^/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
@@ -173,6 +171,34 @@ final class DemoKernel extends Kernel
 
         // Flagman turns the products' signals into alerts; the demo sends no mail (MAILER_DSN is null).
         $container->extension('flagman', ['sender' => 'alerts@demo.test']);
+
+        // Signalbox watches the demo's calls to a fake CRM it serves itself under /fake/crm: one-minute
+        // OAuth2 tokens, tokens revoked early, refused contacts, HTML error pages, slow answers.
+        $container->extension('signalbox', [
+            // The demo's cache.app lives on a volume every container mounts: shared.
+            'token_cache_shared' => true,
+            'partners' => [
+                'crm' => [
+                    'base_uri' => 'http://web:8000/fake/crm/',
+                    'timeout' => 2,
+                    'auth' => [
+                        'type' => 'client_credentials',
+                        'token_url' => 'http://web:8000/fake/crm/oauth/token',
+                        'client_id' => Outbound\FakeCrm::CLIENT_ID,
+                        'client_secret' => Outbound\FakeCrm::CLIENT_SECRET,
+                        'renew_before' => 10,
+                    ],
+                    'log' => ['bodies' => 'failures'],
+                ],
+                // The demo's own partner API (served by Tollbooth), called by the catalog_sync workflow:
+                // its calls name the Fluxx step that made them.
+                'partner_api' => [
+                    'base_uri' => 'http://web:8000/api/partner/',
+                    'timeout' => 5,
+                    'auth' => ['type' => 'api_key', 'name' => 'X-Api-Key', 'value' => DemoKeys::key('fluxx-sync')],
+                ],
+            ],
+        ]);
 
         $container->extension('fluxx', [
             'runtime' => ['transport_name' => 'fluxx'],
@@ -232,6 +258,10 @@ final class DemoKernel extends Kernel
         $routes->import('.', 'switchyard');
         $routes->import('@HeadwayBundle/config/routes.php');
         $routes->import('@FlagmanBundle/config/routes.php');
+        $routes->import('@SignalboxBundle/config/routes.php');
         $routes->add('demo_home', '/')->controller(Controller\HomeController::class);
+        $routes->add('fake_crm_token', '/fake/crm/oauth/token')->controller([Outbound\FakeCrm::class, 'token'])->methods(['POST']);
+        $routes->add('fake_crm_contact', '/fake/crm/contacts/{id}')->controller([Outbound\FakeCrm::class, 'contact'])->methods(['GET']);
+        $routes->add('fake_crm_contacts', '/fake/crm/contacts')->controller([Outbound\FakeCrm::class, 'createContact'])->methods(['POST']);
     }
 }
