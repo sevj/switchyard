@@ -26,14 +26,14 @@ final readonly class CatalogSyncWorkflow implements WorkflowInterface
 {
     public function __construct(
         private Store $store,
-        private HttpClientInterface $demoPartnerApi,
+        private HttpClientInterface $partnerApiClient,
     ) {
     }
 
     public function definition(): WorkflowDefinition
     {
         $store = $this->store;
-        $api = $this->demoPartnerApi;
+        $api = $this->partnerApiClient;
 
         return new WorkflowDefinition('catalog_sync', 'Catalog stock sync', 'Catalog', 'Partner API', [
             new S('read_catalog', 'Read the catalog stock', WorkflowStepType::Read, new Step('read_catalog', static function () use ($store): WorkflowStepResult {
