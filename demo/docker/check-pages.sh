@@ -65,6 +65,13 @@ for group in catalog partner; do
     done
     check "/_tollbooth/docs/$group"
 done
+# Tollbooth inbound: the sources, each source, the log, and the last reception of each source.
+for path in inbound inbound/receptions 'inbound/receptions?state=replay' inbound/sources/payments inbound/sources/carrier_acks inbound/sources/stock_feed inbound/sources/price_lists; do
+    check "/switchyard/tollbooth/catalog/$path"
+done
+for reception in $(psql "SELECT DISTINCT ON (source) id FROM tollbooth_inbound_reception ORDER BY source, received_at DESC"); do
+    check "/switchyard/tollbooth/catalog/inbound/receptions/$reception"
+done
 for path in catalog/endpoints/list_products catalog/endpoints/create_order partner/endpoints/update_stock \
     catalog/consumers/webshop00001 partner/consumers/fluxxsync001 catalog/consumers/mobileapp001 catalog/models/ProductView; do
     check "/switchyard/tollbooth/$path"

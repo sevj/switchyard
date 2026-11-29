@@ -41,5 +41,9 @@ fi
 # evaluation every minute through the recurring task contract.
 php bin/console flagman:setup -q
 php bin/console signalbox:setup -q
+# Tollbooth inbound: its tables, then the supplier's bucket the fake partners write to. Headway polls the
+# sources through the recurring task contract.
+php bin/console tollbooth:inbound:setup -q
+php bin/console demo:partners --setup -q
 php bin/console flagman:rule:create switchyard.health.check "Suite health" --severity=critical --role=suite_admin --filter=status=critical --if-missing -q
 php bin/console flagman:rule:create fluxx.run.failed "Workflow failures" --role=fluxx:operator --if-missing -q
