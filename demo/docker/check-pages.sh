@@ -59,11 +59,17 @@ done
 for problem in $(psql "SELECT id FROM signalbox_problem ORDER BY last_seen DESC LIMIT 2"); do check "/switchyard/signalbox/problems/$problem"; done
 for send in $(psql "SELECT id FROM signalbox_send ORDER BY sent_at DESC LIMIT 2"); do check "/switchyard/signalbox/sends/$send"; done
 
+# Tollbooth: the APIs, the screens of each API, then the screens that belong to no API.
+check /switchyard/tollbooth/apis
 for group in catalog partner; do
-    for screen in map endpoints requests consumers changes health configuration; do
-        check "/switchyard/tollbooth/$group/$screen"
+    for screen in map endpoints requests changes configuration; do
+        check "/switchyard/tollbooth/apis/$group/$screen"
     done
+    check "/switchyard/tollbooth/consumers?api=$group"
     check "/_tollbooth/docs/$group"
+done
+for screen in consumers health configuration; do
+    check "/switchyard/tollbooth/$screen"
 done
 # The suite's partner pages: the list, each partner, the edit form.
 for path in partners partners/carrier partners/supplier partners/paybox partners/carrier/edit partners/new; do
@@ -71,13 +77,13 @@ for path in partners partners/carrier partners/supplier partners/paybox partners
 done
 # Tollbooth inbound: the sources, each source, the log, and the last reception of each source.
 for path in inbound inbound/receptions 'inbound/receptions?state=replay' inbound/sources/payments inbound/sources/carrier_acks inbound/sources/stock_feed inbound/sources/price_lists; do
-    check "/switchyard/tollbooth/catalog/$path"
+    check "/switchyard/tollbooth/$path"
 done
 for reception in $(psql "SELECT DISTINCT ON (source) id FROM tollbooth_inbound_reception ORDER BY source, received_at DESC"); do
-    check "/switchyard/tollbooth/catalog/inbound/receptions/$reception"
+    check "/switchyard/tollbooth/inbound/receptions/$reception"
 done
-for path in catalog/endpoints/list_products catalog/endpoints/create_order partner/endpoints/update_stock \
-    catalog/consumers/webshop00001 partner/consumers/fluxxsync001 catalog/consumers/mobileapp001 catalog/models/ProductView; do
+for path in apis/catalog/endpoints/list_products apis/catalog/endpoints/create_order apis/partner/endpoints/update_stock \
+    consumers/webshop00001 consumers/fluxxsync001 consumers/mobileapp001 apis/catalog/models/ProductView; do
     check "/switchyard/tollbooth/$path"
 done
 
@@ -89,9 +95,13 @@ redirect() {
 }
 # The old home redirects to the new one, which sends on to the first group's map.
 redirect /_tollbooth /switchyard/tollbooth
-redirect /_tollbooth/endpoints/catalog /switchyard/tollbooth/catalog/endpoints
-redirect /_tollbooth/status/partner /switchyard/tollbooth/partner/health
-redirect '/_tollbooth/requests/catalog?status=4xx' '/switchyard/tollbooth/catalog/requests?status=4xx'
+redirect /_tollbooth/endpoints/catalog /switchyard/tollbooth/apis/catalog/endpoints
+redirect /_tollbooth/status/partner /switchyard/tollbooth/health
+redirect '/_tollbooth/requests/catalog?status=4xx' '/switchyard/tollbooth/apis/catalog/requests?status=4xx'
+# Tollbooth 0.32 put every screen under the API of a selector.
+redirect /switchyard/tollbooth/catalog/endpoints/list_products /switchyard/tollbooth/apis/catalog/endpoints/list_products
+redirect /switchyard/tollbooth/partner/consumers/fluxxsync001 /switchyard/tollbooth/consumers/fluxxsync001
+redirect '/switchyard/tollbooth/catalog/inbound/receptions?state=replay' '/switchyard/tollbooth/inbound/receptions?state=replay'
 redirect /fluxx/workflow /switchyard/fluxx/workflows
 redirect /fluxx/workflow/catalog_sync /switchyard/fluxx/workflows/catalog_sync
 redirect '/fluxx/runs?status=failed&page=2' '/switchyard/fluxx/runs?page=2&status=failed'  # the query string is kept, normalised
@@ -135,7 +145,7 @@ redirect /switchyard/fluxx/users/new /switchyard/users
 # The key and plan actions, on the pages that carry them. The stored key comes from install.sh.
 KEY=$(psql "SELECT id FROM tollbooth_api_key WHERE name = 'reporting-tool'")
 actions() {
-    curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard/tollbooth/catalog/consumers/$KEY" "$BASE/switchyard/tollbooth/catalog/consumers" "$BASE/switchyard/tollbooth/catalog/configuration" \
+    curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard/tollbooth/consumers/$KEY" "$BASE/switchyard/tollbooth/consumers" "$BASE/switchyard/tollbooth/configuration" \
         | grep -Eo '(action|href)="[^"]*/(rotate|revoke|plan|keys/new|plans/new|delete)"' | sed 's/.*\///; s/"$//' | sort -u | tr '\n' ' '
 }
 buttons=$(actions)
@@ -162,17 +172,17 @@ expect 200 /switchyard/me/notifications
 expect 200 /switchyard
 expect 200 /switchyard/health
 # A Tollbooth viewer reads every screen, without the key and plan actions.
-expect 200 /switchyard/tollbooth/catalog/map
-expect 200 /switchyard/tollbooth/catalog/consumers/webshop00001
-expect 200 /switchyard/tollbooth/catalog/configuration
-expect 403 /switchyard/tollbooth/catalog/consumers/keys/new
-expect 403 /switchyard/tollbooth/catalog/configuration/plans/new
+expect 200 /switchyard/tollbooth/apis/catalog/map
+expect 200 /switchyard/tollbooth/consumers/webshop00001
+expect 200 /switchyard/tollbooth/configuration
+expect 403 /switchyard/tollbooth/consumers/keys/new
+expect 403 /switchyard/tollbooth/configuration/plans/new
 post() {
     status=$(curl -s -o /dev/null -w '%{http_code}' -c "$JAR" -b "$JAR" -X POST "$BASE$2")
     if [ "$status" != "$1" ]; then FAILED=$((FAILED + 1)); fi
     echo "$status POST $2 ($WHO, expected $1)"
 }
-for action in rotate plan revoke; do post 403 "/switchyard/tollbooth/catalog/consumers/$KEY/$action"; done
+for action in rotate plan revoke; do post 403 "/switchyard/tollbooth/consumers/$KEY/$action"; done
 buttons=$(actions)
 if [ -n "$buttons" ]; then FAILED=$((FAILED + 1)); fi
 echo "key and plan buttons for the viewer: ${buttons:-none} (expected none)"

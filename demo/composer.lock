@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "516ca6896eaa8900c9d8a06a4eb93fb2",
+    "content-hash": "4b443866c735785459743c1bc920df64",
     "packages": [
         {
             "name": "async-aws/core",
@@ -2803,16 +2803,16 @@
         },
         {
             "name": "sevj/tollbooth",
-            "version": "v0.32.0",
+            "version": "dev-feature/ajustements",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "394e5e9f5d7de30e234895dc897f63e898558adf"
+                "reference": "ca1ef0716f16b3e93c3e16b67f7d45cf9b3da84e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/394e5e9f5d7de30e234895dc897f63e898558adf",
-                "reference": "394e5e9f5d7de30e234895dc897f63e898558adf",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/ca1ef0716f16b3e93c3e16b67f7d45cf9b3da84e",
+                "reference": "ca1ef0716f16b3e93c3e16b67f7d45cf9b3da84e",
                 "shasum": ""
             },
             "require": {
@@ -2916,7 +2916,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-29T02:58:26+00:00"
+            "time": "2026-11-29T12:58:41+00:00"
         },
         {
             "name": "symfony/cache",
@@ -8047,11 +8047,18 @@
             "version": "dev-feature/ajustements",
             "alias": "2.7.99",
             "alias_normalized": "2.7.99.0"
+        },
+        {
+            "package": "sevj/tollbooth",
+            "version": "dev-feature/ajustements",
+            "alias": "0.32.99",
+            "alias_normalized": "0.32.99.0"
         }
     ],
     "minimum-stability": "stable",
     "stability-flags": {
-        "sevj/fluxx": 20
+        "sevj/fluxx": 20,
+        "sevj/tollbooth": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,
