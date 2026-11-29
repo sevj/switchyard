@@ -157,7 +157,7 @@ final class DemoKernel extends Kernel
                 ['path' => '^/switchyard/health\.json', 'roles' => 'PUBLIC_ACCESS'],
                 ['path' => '^/switchyard/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
                 // The login page is anonymous: the products' asset routes (and switchyard-ui's) must be public.
-                ['path' => '^/switchyard/(fluxx|tollbooth|headway|flagman)/assets', 'roles' => 'PUBLIC_ACCESS'],
+                ['path' => '^/switchyard/(fluxx|tollbooth|headway|flagman|signalbox)/assets', 'roles' => 'PUBLIC_ACCESS'],
                 // Flagman's acknowledge link in an alert mail is signed and asks for a click.
                 ['path' => '^/switchyard/flagman/acknowledge/', 'roles' => 'PUBLIC_ACCESS'],
                 ['path' => '^/switchyard/users', 'roles' => 'ROLE_SWITCHYARD_ADMIN'],
@@ -165,6 +165,7 @@ final class DemoKernel extends Kernel
                 ['path' => '^/(switchyard/tollbooth|_tollbooth)', 'roles' => 'ROLE_TOLLBOOTH_VIEWER'],
                 ['path' => '^/switchyard/headway', 'roles' => 'ROLE_HEADWAY_VIEWER'],
                 ['path' => '^/switchyard/flagman', 'roles' => 'ROLE_FLAGMAN_VIEWER'],
+                ['path' => '^/switchyard/signalbox', 'roles' => 'ROLE_SIGNALBOX_VIEWER'],
                 ['path' => '^/switchyard', 'roles' => 'ROLE_USER'],
                 // Fluxx's old URLs, kept for their redirects to /switchyard/fluxx.
                 ['path' => '^/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
@@ -185,6 +186,8 @@ final class DemoKernel extends Kernel
 
         // Signalbox spike: the fake CRM is served by this application, under /fake/crm.
         $container->extension('signalbox', [
+            // The demo's cache.app lives on a volume every container mounts: shared.
+            'token_cache_shared' => true,
             'partners' => [
                 'crm' => [
                     'base_uri' => 'http://web:8000/fake/crm/',
@@ -259,6 +262,7 @@ final class DemoKernel extends Kernel
         $routes->import('.', 'switchyard');
         $routes->import('@HeadwayBundle/config/routes.php');
         $routes->import('@FlagmanBundle/config/routes.php');
+        $routes->import('@SignalboxBundle/config/routes.php');
         $routes->add('demo_home', '/')->controller(Controller\HomeController::class);
         $routes->add('fake_crm_token', '/fake/crm/oauth/token')->controller([Spike\FakeCrm::class, 'token'])->methods(['POST']);
         $routes->add('fake_crm_contact', '/fake/crm/contacts/{id}')->controller([Spike\FakeCrm::class, 'contact'])->methods(['GET']);
