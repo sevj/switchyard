@@ -53,6 +53,7 @@ final class DemoKernel extends Kernel
         Workflow\CatalogSyncWorkflow::class,
         Workflow\SnowballWorkflow::class,
         Workflow\FailingPagesWorkflow::class,
+        Workflow\StockFeedWorkflow::class,
         Api\Catalog\ListProducts::class,
         Api\Catalog\GetProduct::class,
         Api\Catalog\CreateOrder::class,
@@ -299,7 +300,8 @@ final class DemoKernel extends Kernel
                         'after' => 'delete',
                         'poll_every' => '2 minutes',
                         'retention' => ['content' => '7 days'],
-                        'handler' => Inbound\StockFeedHandler::class,
+                        // A Fluxx workflow, not a handler: its run has the reception as its cause.
+                        'workflow' => 'stock_feed_import',
                     ],
                     // The supplier's price lists, CSV attachments to prices@us.test.
                     'price_lists' => [
@@ -342,7 +344,7 @@ final class DemoKernel extends Kernel
         $services->set('demo.supplier_bucket', Filesystem::class)
             ->args([inline_service(AsyncAwsS3Adapter::class)->args([service('demo.s3'), Inbound\PartnersCommand::BUCKET])]);
 
-        foreach ([Inbound\PaymentEventsHandler::class, Inbound\CarrierAckHandler::class, Inbound\StockFeedHandler::class, Inbound\PriceListHandler::class] as $handler) {
+        foreach ([Inbound\PaymentEventsHandler::class, Inbound\CarrierAckHandler::class, Inbound\PriceListHandler::class] as $handler) {
             $services->set($handler);
         }
         $services->set(Inbound\PartnersCommand::class)
