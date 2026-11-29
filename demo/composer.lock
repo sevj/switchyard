@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ac5bc9185ff314abc1fed67909617f1b",
+    "content-hash": "5875793e3729d665991f012f67ebe404",
     "packages": [
         {
             "name": "async-aws/core",
@@ -2272,16 +2272,16 @@
         },
         {
             "name": "sevj/fluxx",
-            "version": "dev-master",
+            "version": "v2.7.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "eedfbfc9f8cd717cbbc19a94d014c036491f9599"
+                "reference": "5091e909d501861e43046834bd20169f1dc0d5de"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/eedfbfc9f8cd717cbbc19a94d014c036491f9599",
-                "reference": "eedfbfc9f8cd717cbbc19a94d014c036491f9599",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/5091e909d501861e43046834bd20169f1dc0d5de",
+                "reference": "5091e909d501861e43046834bd20169f1dc0d5de",
                 "shasum": ""
             },
             "require": {
@@ -2324,7 +2324,6 @@
             "suggest": {
                 "sevj/switchyard-contracts": "To let a Switchyard scheduler (Headway) run the maintenance tasks and start workflows on a schedule, and to read whether an error is a business failure (Signalbox)"
             },
-            "default-branch": true,
             "type": "symfony-bundle",
             "extra": {
                 "symfony": {
@@ -2371,7 +2370,7 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-29T01:33:46+00:00"
+            "time": "2026-11-29T02:06:12+00:00"
         },
         {
             "name": "sevj/headway",
@@ -2802,16 +2801,16 @@
         },
         {
             "name": "sevj/tollbooth",
-            "version": "dev-feature/inbound",
+            "version": "v0.30.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "353a277049f179dd14b2503b023e916636bd72aa"
+                "reference": "1e11014597d95e22dcacfb12cc7341465b94e6a8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/353a277049f179dd14b2503b023e916636bd72aa",
-                "reference": "353a277049f179dd14b2503b023e916636bd72aa",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/1e11014597d95e22dcacfb12cc7341465b94e6a8",
+                "reference": "1e11014597d95e22dcacfb12cc7341465b94e6a8",
                 "shasum": ""
             },
             "require": {
@@ -2915,7 +2914,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-29T01:43:57+00:00"
+            "time": "2026-11-29T02:05:59+00:00"
         },
         {
             "name": "symfony/cache",
@@ -8040,25 +8039,9 @@
         }
     ],
     "packages-dev": [],
-    "aliases": [
-        {
-            "package": "sevj/fluxx",
-            "version": "9999999-dev",
-            "alias": "2.7.0",
-            "alias_normalized": "2.7.0.0"
-        },
-        {
-            "package": "sevj/tollbooth",
-            "version": "dev-feature/inbound",
-            "alias": "0.30.0",
-            "alias_normalized": "0.30.0.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "sevj/fluxx": 20,
-        "sevj/tollbooth": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
