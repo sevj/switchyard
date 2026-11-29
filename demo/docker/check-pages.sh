@@ -23,7 +23,7 @@ check() {
 }
 
 check /
-for path in /switchyard/fluxx/workflows /switchyard/fluxx/runs /switchyard/fluxx/runs/poll /switchyard/fluxx/runs/active /switchyard/fluxx/runs/active/poll \
+for path in /switchyard/fluxx /switchyard/fluxx/workflows /switchyard/fluxx/runs /switchyard/fluxx/runs/poll /switchyard/fluxx/runs/active /switchyard/fluxx/runs/active/poll \
     /switchyard/fluxx/statistics "/switchyard/fluxx/statistics?range=week" "/switchyard/fluxx/statistics?workflow=catalog_sync&range=year" \
     /switchyard/fluxx/assets/workflow-index.css /switchyard/fluxx/assets/logo.png /switchyard/fluxx/assets/favicon.svg /switchyard/fluxx/assets/scripts/run-catalog.js; do
     check "$path"
@@ -63,6 +63,7 @@ for problem in $(psql "SELECT id FROM signalbox_problem ORDER BY last_seen DESC 
 for send in $(psql "SELECT id FROM signalbox_send ORDER BY sent_at DESC LIMIT 2"); do check "/switchyard/signalbox/sends/$send"; done
 
 # Tollbooth: the APIs, the screens of each API, then the screens that belong to no API.
+check /switchyard/tollbooth
 check /switchyard/tollbooth/apis
 for group in catalog partner; do
     for screen in map endpoints requests changes configuration; do

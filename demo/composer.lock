@@ -2276,12 +2276,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "5c0dc62463942930c796b456eec24111ba3f7477"
+                "reference": "0c85f66064265d541ce0aecb25037977689a22b7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/5c0dc62463942930c796b456eec24111ba3f7477",
-                "reference": "5c0dc62463942930c796b456eec24111ba3f7477",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/0c85f66064265d541ce0aecb25037977689a22b7",
+                "reference": "0c85f66064265d541ce0aecb25037977689a22b7",
                 "shasum": ""
             },
             "require": {
@@ -2370,7 +2370,7 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-29T13:48:31+00:00"
+            "time": "2026-11-29T14:25:15+00:00"
         },
         {
             "name": "sevj/headway",
@@ -2807,12 +2807,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "25c727692966740b3f361e094858bdf53ead89c1"
+                "reference": "880997138d78552fd9cb688d8ec261b2929f6b1a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/25c727692966740b3f361e094858bdf53ead89c1",
-                "reference": "25c727692966740b3f361e094858bdf53ead89c1",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/880997138d78552fd9cb688d8ec261b2929f6b1a",
+                "reference": "880997138d78552fd9cb688d8ec261b2929f6b1a",
                 "shasum": ""
             },
             "require": {
@@ -2916,7 +2916,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-29T13:51:21+00:00"
+            "time": "2026-11-29T14:11:31+00:00"
         },
         {
             "name": "symfony/cache",
