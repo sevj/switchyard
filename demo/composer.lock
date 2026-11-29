@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8770ee01d4bdea7ca5ab9f5541f47795",
+    "content-hash": "fcb303f57fbe6ded29af76426ec62e77",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -1800,16 +1800,16 @@
         },
         {
             "name": "sevj/signalbox",
-            "version": "v0.1.2",
+            "version": "v0.2.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/signalbox.git",
-                "reference": "64589f19baaecd13b94100fda38474079e718b15"
+                "reference": "90d09f10da273f26c9f38126d13996bcbe31769f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/signalbox/zipball/64589f19baaecd13b94100fda38474079e718b15",
-                "reference": "64589f19baaecd13b94100fda38474079e718b15",
+                "url": "https://api.github.com/repos/sevj/signalbox/zipball/90d09f10da273f26c9f38126d13996bcbe31769f",
+                "reference": "90d09f10da273f26c9f38126d13996bcbe31769f",
                 "shasum": ""
             },
             "require": {
@@ -1841,6 +1841,8 @@
                 "symfony/browser-kit": "^7.4 || ^8.0",
                 "symfony/cache": "^7.4 || ^8.0",
                 "symfony/css-selector": "^7.4 || ^8.0",
+                "symfony/mailer": "^7.4 || ^8.0",
+                "symfony/notifier": "^7.4 || ^8.0",
                 "symfony/security-bundle": "^7.4 || ^8.0"
             },
             "suggest": {
@@ -1892,7 +1894,7 @@
                 "partners",
                 "symfony"
             ],
-            "time": "2026-11-29T00:45:31+00:00"
+            "time": "2026-11-29T01:02:13+00:00"
         },
         {
             "name": "sevj/switchyard-contracts",
