@@ -1,6 +1,6 @@
 # Inbound pull — a Fluxx step that reads a Tollbooth source
 
-Status: proposal, 2026-11-29, to validate with the user before any code. Read with
+Status: validated by the user on 2026-11-29 (section 8). Read with
 [tollbooth-inbound.md](tollbooth-inbound.md) (sections 4, 8 and 13) and [suite.md](suite.md).
 
 ## 1. Why
@@ -134,14 +134,13 @@ Keep `stock_feed` in push (the example of one run per file) and move `price_list
 prices@us.test) to pull, with a `price_lists_import` workflow scheduled every 10 minutes by Headway, so the
 demo shows both modes side by side.
 
-## 8. Open questions for the user
+## 8. Decisions (2026-11-29, with the user)
 
-1. **When a reception is settled**: at the run's end (proposed: a failed run leaves its receptions failed
-   and replayable), or as soon as the reading step succeeds (simpler, but a later step's failure is no
-   longer seen on the reception)?
-2. **Partial failures**: per reception from the record errors (proposed), or the whole batch with the run?
-3. **Name of the option**: `pull: true`, or `consumer: workflow` / `consumer: pull` next to `handler:`
-   and `workflow:`?
-4. **Webhooks in pull**: allowed (batching events) or files and mail only at first?
-5. **Order of work**: contracts 1.4 → Tollbooth (state, feed, health, screens) → Fluxx (step, settle) →
-   demo. Tollbooth is held by the other agent: one of us does Tollbooth and contracts, the other Fluxx?
+1. **Settled at the run's end**: a failed run leaves its receptions failed and replayable.
+2. **Partial failures per reception**: the receptions whose records failed are failed, the others handled.
+3. **The option is `pull: true`**, next to `handler:` and `workflow:`.
+4. **Webhooks too.** The partner still pushes the event to Tollbooth, which records it at once (receiving
+   does not change); `pull` is only about how a workflow consumes what Tollbooth recorded: in batches,
+   for events that come in numbers and need no immediate reaction. Push stays the default.
+5. **Split**: the agent holding Tollbooth does switchyard-contracts 1.4 and Tollbooth; agent J does Fluxx
+   and the demo. Contracts first, so Fluxx builds on the real interface.
