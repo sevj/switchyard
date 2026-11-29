@@ -49,7 +49,7 @@ for job in $(docker compose exec -T web php bin/console headway:list 2>/dev/null
     check "/switchyard/headway/jobs/$job"
 done
 # Flagman: its screens and My notifications.
-for path in /switchyard/flagman/alerts /switchyard/flagman/rules /switchyard/flagman/rules/new /switchyard/flagman/silences /switchyard/flagman/channels /switchyard/flagman/health /switchyard/me/notifications; do
+for path in /switchyard/flagman/ /switchyard/flagman/alerts /switchyard/flagman/rules /switchyard/flagman/rules/new /switchyard/flagman/silences /switchyard/flagman/channels /switchyard/flagman/health /switchyard/me/notifications; do
     check "$path"
 done
 # Flagman: each rule with its two tabs, and the last alerts.
@@ -170,6 +170,7 @@ expect 200 /switchyard/headway/today
 expect 403 /switchyard/headway/jobs/new
 # A Flagman viewer reads the alerts and the rules, and has their own notification settings.
 expect 200 /switchyard/flagman/alerts
+expect 200 /switchyard/flagman/
 expect 200 /switchyard/flagman/rules
 expect 200 /switchyard/me/notifications
 expect 200 /switchyard
@@ -191,8 +192,8 @@ if [ -n "$buttons" ]; then FAILED=$((FAILED + 1)); fi
 echo "key and plan buttons for the viewer: ${buttons:-none} (expected none)"
 # The launcher's links only, not the user menu's.
 links=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard/fluxx/workflows" | grep -o '<a href="[^"]*" role="menuitem"' | grep -Ev '/switchyard/(account|logout|me/[a-z_-]+)"' | sed 's/<a href="\([^"]*\)".*/\1/' | tr '\n' ' ')
-if [ "$links" != "/switchyard/fluxx /switchyard/tollbooth /switchyard/headway/jobs /switchyard/flagman/alerts " ]; then FAILED=$((FAILED + 1)); fi
-echo "launcher for the viewer: $links(expected /switchyard/fluxx /switchyard/tollbooth /switchyard/headway/jobs /switchyard/flagman/alerts)"
+if [ "$links" != "/switchyard/fluxx /switchyard/tollbooth /switchyard/headway/jobs /switchyard/flagman/ " ]; then FAILED=$((FAILED + 1)); fi
+echo "launcher for the viewer: $links(expected /switchyard/fluxx /switchyard/tollbooth /switchyard/headway/jobs /switchyard/flagman/)"
 
 rm -f "$JAR"
 echo "$FAILED page(s) did not answer as expected."
