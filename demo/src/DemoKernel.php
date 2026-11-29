@@ -182,6 +182,26 @@ final class DemoKernel extends Kernel
         $container->extension('switchyard', [
             'security' => ['enabled' => true],
             'health' => ['token' => '%env(SWITCHYARD_HEALTH_TOKEN)%'],
+            // Who the partners are; each product adds what it knows about them on /switchyard/partners.
+            'partners' => [
+                'carrier' => [
+                    'name' => 'Carrier Express',
+                    'owner' => 'admin@demo.test',
+                    'contacts' => [
+                        ['name' => 'IT desk', 'email' => 'it@carrier.example', 'role' => 'technical'],
+                        ['name' => 'Night shift', 'phone' => '+33 1 23 45 67 89', 'role' => 'on-call'],
+                    ],
+                    'links' => ['status' => 'https://status.carrier.example', 'SFTP guide' => 'https://docs.carrier.example/sftp'],
+                    'notes' => 'Order files go to /outbox every 5 minutes; an ack file per order file comes back in /inbox.',
+                ],
+                'supplier' => [
+                    'name' => 'Supplier & Co',
+                    'contacts' => [['name' => 'Sales', 'email' => 'sales@supplier.example', 'role' => 'business']],
+                ],
+                'paybox' => ['name' => 'Paybox payments', 'links' => ['dashboard' => 'https://dashboard.paybox.example']],
+            ],
+            // What is edited from the screens is kept here, on top of the configuration.
+            'partner_storage' => ['enabled' => true],
         ]);
 
         // Headway runs the products' maintenance tasks and the jobs on Fluxx's workflows: no crontab.

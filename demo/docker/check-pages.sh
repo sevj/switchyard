@@ -65,6 +65,10 @@ for group in catalog partner; do
     done
     check "/_tollbooth/docs/$group"
 done
+# The suite's partner pages: the list, each partner, the edit form.
+for path in partners partners/carrier partners/supplier partners/paybox partners/carrier/edit partners/new; do
+    check "/switchyard/$path"
+done
 # Tollbooth inbound: the sources, each source, the log, and the last reception of each source.
 for path in inbound inbound/receptions 'inbound/receptions?state=replay' inbound/sources/payments inbound/sources/carrier_acks inbound/sources/stock_feed inbound/sources/price_lists; do
     check "/switchyard/tollbooth/catalog/$path"
