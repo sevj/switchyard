@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c43c07a70ce98e0b00b40760187af3ae",
+    "content-hash": "3482627f779c201d555330e2c2cadfa0",
     "packages": [
         {
             "name": "async-aws/core",
@@ -2172,16 +2172,16 @@
         },
         {
             "name": "sevj/flagman",
-            "version": "v0.2.2",
+            "version": "dev-feature/ajustements",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/flagman.git",
-                "reference": "f47cacb63429faab72596aba08a067e706edc5b7"
+                "reference": "80aa1b07352e7d3d816c506b126eb3c47c785cb3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/flagman/zipball/f47cacb63429faab72596aba08a067e706edc5b7",
-                "reference": "f47cacb63429faab72596aba08a067e706edc5b7",
+                "url": "https://api.github.com/repos/sevj/flagman/zipball/80aa1b07352e7d3d816c506b126eb3c47c785cb3",
+                "reference": "80aa1b07352e7d3d816c506b126eb3c47c785cb3",
                 "shasum": ""
             },
             "require": {
@@ -2268,7 +2268,7 @@
                 "notifications",
                 "symfony"
             ],
-            "time": "2026-11-28T19:42:01+00:00"
+            "time": "2026-11-29T14:04:33+00:00"
         },
         {
             "name": "sevj/fluxx",
@@ -8043,6 +8043,12 @@
     "packages-dev": [],
     "aliases": [
         {
+            "package": "sevj/flagman",
+            "version": "dev-feature/ajustements",
+            "alias": "0.2.99",
+            "alias_normalized": "0.2.99.0"
+        },
+        {
             "package": "sevj/fluxx",
             "version": "dev-feature/ajustements",
             "alias": "2.7.99",
@@ -8075,6 +8081,7 @@
     ],
     "minimum-stability": "stable",
     "stability-flags": {
+        "sevj/flagman": 20,
         "sevj/fluxx": 20,
         "sevj/headway": 20,
         "sevj/switchyard-contracts": 20,
