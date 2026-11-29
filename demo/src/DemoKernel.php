@@ -288,16 +288,7 @@ final class DemoKernel extends Kernel
                 'enabled' => true,
                 'local_directory' => '/cache/inbound',
                 'sources' => [
-                    // A payment provider's webhooks, signed like Stripe's.
-                    'payments' => [
-                        'channel' => 'webhook',
-                        'partner' => 'paybox',
-                        'path' => '/hooks/payments',
-                        'verify' => ['type' => 'hmac', 'header' => 'Pay-Signature', 'secret' => '%env(PAYMENTS_WEBHOOK_SECRET)%', 'scheme' => 'timestamped'],
-                        'event_id' => 'id',
-                        'expect' => ['every' => '10 minutes'],
-                        'handler' => Inbound\PaymentEventsHandler::class,
-                    ],
+                    // The payment provider's webhooks are declared with #[Webhook] on Inbound\PaymentEventsHandler.
                     // The carrier answers each order file Signalbox drops in /outbox with an ack file in /inbox.
                     'carrier_acks' => [
                         'channel' => 'files',
