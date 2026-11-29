@@ -370,8 +370,9 @@ interface PartnerSectionProviderInterface
 final readonly class PartnerSection
 {
     /**
-     * @param list<PartnerFact> $facts  label/value lines, already translated
+     * @param list<PartnerFact> $facts   label/value lines, already translated, at most about 6
      * @param list<PartnerIssue> $issues what needs attention: expiring credentials, a missed file…
+     * @param list<int>|null $trend      optional small series (calls per 5 min over an hour), drawn as a sparkline
      */
     public function __construct(
         public string $title,           // "Inbound", "API consumers", "Outbound calls"
@@ -379,9 +380,31 @@ final readonly class PartnerSection
         public array $facts = [],
         public array $issues = [],
         public ?string $url = null,     // the product's own page for this partner
+        public ?array $trend = null,
+    ) {}
+}
+
+final readonly class PartnerIssue
+{
+    public function __construct(
+        public string $message,         // "crm rejects contacts, 23 times"
+        public PartnerTone $tone,
+        public ?string $url = null,
+        public ?\DateTimeImmutable $since = null, // shown as "since 21:40" or "3 h"
     ) {}
 }
 ```
+
+Rules written in the contract (reviewed with Signalbox, 2026-11-29):
+
+- **Partner keys** are lower-case slugs `[a-z][a-z0-9_-]*`, so they work in URLs and `ObjectReference`
+  ids. A product's own name for the partner can differ: Signalbox adds an optional
+  `signalbox.partners.<name>.partner_key` (default: the name), Tollbooth the same on consumers and
+  sources.
+- `partnerKeys()` lists only the keys the product knows (its configuration, a `DISTINCT` query at
+  most); the kit never asks a product about a foreign key.
+- `section()` must be fast: no remote call, a few queries, about 6 facts, so the page stays quick with
+  five products.
 
 - Tollbooth contributes "API consumers" (keys, plan, last call, error rate, expiring keys) and
   "Inbound" (sources, last reception, expectation state, credentials expiry); a consumer gets an
