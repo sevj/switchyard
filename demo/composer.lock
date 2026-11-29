@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dd7ab33f04e971d004875f6724555279",
+    "content-hash": "fe1c8441be068555ce9738800088add4",
     "packages": [
         {
             "name": "async-aws/core",
@@ -2471,16 +2471,16 @@
         },
         {
             "name": "sevj/signalbox",
-            "version": "v0.5.0",
+            "version": "v0.5.1",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/signalbox.git",
-                "reference": "571892f201c2be4d84b14678b7129d53855ba49c"
+                "reference": "0059c51b4951765e2a9aa51280870bb5ad62f80a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/signalbox/zipball/571892f201c2be4d84b14678b7129d53855ba49c",
-                "reference": "571892f201c2be4d84b14678b7129d53855ba49c",
+                "url": "https://api.github.com/repos/sevj/signalbox/zipball/0059c51b4951765e2a9aa51280870bb5ad62f80a",
+                "reference": "0059c51b4951765e2a9aa51280870bb5ad62f80a",
                 "shasum": ""
             },
             "require": {
@@ -2567,7 +2567,7 @@
                 "partners",
                 "symfony"
             ],
-            "time": "2026-11-29T02:33:22+00:00"
+            "time": "2026-11-29T02:40:09+00:00"
         },
         {
             "name": "sevj/switchyard-contracts",
@@ -2639,16 +2639,16 @@
         },
         {
             "name": "sevj/switchyard-kit",
-            "version": "v1.3.0",
+            "version": "v1.3.1",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "59f05b73665a7801840baf4dfd3fd96d0300dbd3"
+                "reference": "b807c5b470350336ff1ac1979583e5a6f5587a48"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/59f05b73665a7801840baf4dfd3fd96d0300dbd3",
-                "reference": "59f05b73665a7801840baf4dfd3fd96d0300dbd3",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/b807c5b470350336ff1ac1979583e5a6f5587a48",
+                "reference": "b807c5b470350336ff1ac1979583e5a6f5587a48",
                 "shasum": ""
             },
             "require": {
@@ -2725,7 +2725,7 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-11-29T02:25:41+00:00"
+            "time": "2026-11-29T02:36:41+00:00"
         },
         {
             "name": "sevj/switchyard-ui",
