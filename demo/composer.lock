@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5875793e3729d665991f012f67ebe404",
+    "content-hash": "428bf347b593a3e00e7e345ac95608b1",
     "packages": [
         {
             "name": "async-aws/core",
@@ -2571,16 +2571,16 @@
         },
         {
             "name": "sevj/switchyard-contracts",
-            "version": "v1.1.0",
+            "version": "v1.2.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-contracts.git",
-                "reference": "9934963a9299c143cc8218e74612617c561eb4f6"
+                "reference": "b8f34ccf762cc64218b31ba44f975b7d58ddbf61"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-contracts/zipball/9934963a9299c143cc8218e74612617c561eb4f6",
-                "reference": "9934963a9299c143cc8218e74612617c561eb4f6",
+                "url": "https://api.github.com/repos/sevj/switchyard-contracts/zipball/b8f34ccf762cc64218b31ba44f975b7d58ddbf61",
+                "reference": "b8f34ccf762cc64218b31ba44f975b7d58ddbf61",
                 "shasum": ""
             },
             "require": {
@@ -2635,20 +2635,20 @@
                 "interfaces",
                 "switchyard"
             ],
-            "time": "2026-11-29T01:11:38+00:00"
+            "time": "2026-11-29T02:13:47+00:00"
         },
         {
             "name": "sevj/switchyard-kit",
-            "version": "v1.2.0",
+            "version": "v1.3.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "8943a9900ae384704978cc801ea8f3af2131b85b"
+                "reference": "59f05b73665a7801840baf4dfd3fd96d0300dbd3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/8943a9900ae384704978cc801ea8f3af2131b85b",
-                "reference": "8943a9900ae384704978cc801ea8f3af2131b85b",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/59f05b73665a7801840baf4dfd3fd96d0300dbd3",
+                "reference": "59f05b73665a7801840baf4dfd3fd96d0300dbd3",
                 "shasum": ""
             },
             "require": {
@@ -2673,6 +2673,7 @@
                 "friendsofphp/php-cs-fixer": "^3.95",
                 "phpstan/phpstan": "^2.3",
                 "phpunit/phpunit": "^12.4 || ^13.4",
+                "sevj/switchyard-contracts": "^1.2",
                 "symfony/browser-kit": "^7.4 || ^8.0",
                 "symfony/security-bundle": "^7.4 || ^8.0",
                 "symfony/security-core": "^7.4 || ^8.0",
@@ -2681,6 +2682,7 @@
             },
             "suggest": {
                 "doctrine/dbal": "For the suite's user management (switchyard.security.enabled)",
+                "sevj/switchyard-contracts": "For the suite's partner page: each product adds its section about a partner",
                 "symfony/security-bundle": "To show the logged-in user in the suite bar, list only the products they can open, and for the suite's user management"
             },
             "type": "symfony-bundle",
@@ -2723,7 +2725,7 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-11-28T20:16:21+00:00"
+            "time": "2026-11-29T02:25:41+00:00"
         },
         {
             "name": "sevj/switchyard-ui",
@@ -2801,16 +2803,16 @@
         },
         {
             "name": "sevj/tollbooth",
-            "version": "v0.30.0",
+            "version": "v0.31.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "1e11014597d95e22dcacfb12cc7341465b94e6a8"
+                "reference": "c82a7731dbe6c8616fa0b6acd389c98b207331aa"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/1e11014597d95e22dcacfb12cc7341465b94e6a8",
-                "reference": "1e11014597d95e22dcacfb12cc7341465b94e6a8",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/c82a7731dbe6c8616fa0b6acd389c98b207331aa",
+                "reference": "c82a7731dbe6c8616fa0b6acd389c98b207331aa",
                 "shasum": ""
             },
             "require": {
@@ -2848,7 +2850,7 @@
                 "league/flysystem": "^3.29",
                 "phpstan/phpstan": "^2.3",
                 "phpunit/phpunit": "^12.4 || ^13.4",
-                "sevj/switchyard-contracts": "^1.0",
+                "sevj/switchyard-contracts": "^1.2",
                 "symfony/browser-kit": "^7.4 || ^8.0",
                 "symfony/clock": "^7.4 || ^8.0",
                 "symfony/messenger": "^7.4 || ^8.0",
@@ -2914,7 +2916,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-29T02:05:59+00:00"
+            "time": "2026-11-29T02:25:54+00:00"
         },
         {
             "name": "symfony/cache",
