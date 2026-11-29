@@ -395,6 +395,79 @@ a.sy-tr:hover>*{background:var(--sy-row-hover);color:var(--sy-text-strong)}
 .cat-foot{margin-top:48px;padding-top:16px;border-top:1px solid var(--sy-line);font:12px var(--sy-mono);color:var(--sy-faint);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
 @media (max-width:720px){.shell-demo .body{flex-direction:column}.shell-demo .sy-side{width:100%;border-right:0;border-bottom:1px solid var(--sy-line-soft)}.typerow{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+:root{--sy-field-bg:var(--sy-bg);--sy-field-line:var(--sy-line-strong)}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--sy-field-bg:#FFFFFF;--sy-field-line:#A39E94}}
+:root[data-theme=light]{--sy-field-bg:#FFFFFF;--sy-field-line:#A39E94}
+/* Primitives the apps kept writing inline (UI audit of 2026-11-29). */
+/* A main column and a narrower side one, stacked under 1100 px; .even splits in halves. */
+.sy-split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:24px;align-items:start;margin-bottom:24px}
+.sy-split.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sy-split>*{min-width:0;display:flex;flex-direction:column;gap:24px}
+.sy-split>*>.sy-panel,.sy-split>.sy-panel{margin-bottom:0}
+@media (max-width:1100px){.sy-split,.sy-split.even{grid-template-columns:minmax(0,1fr)}}
+/* A block inside a panel, at the panel's padding (key/value lists, code, text). */
+.sy-pad{padding:16px 20px}
+/* Panel header: a quiet line next to the title, a link to the rest on the right. */
+.sy-ph .sub{margin-left:auto;font:12px var(--sy-mono);color:var(--sy-muted)}
+.sy-ph .more{font:12px var(--sy-mono);white-space:nowrap}
+/* Text in a tone. */
+.sy-text-ok{color:var(--sy-ok)}.sy-text-warn{color:var(--sy-warn)}.sy-text-bad{color:var(--sy-bad)}.sy-text-muted{color:var(--sy-muted)}
+/* Table cells: .wrap lets a cell wrap, .clamp (on the text inside) keeps 2 lines (put the whole text in title),
+   a row of one .span cell runs across the table (an empty state, "load more"). */
+.sy-tr>.wrap{white-space:normal;overflow-wrap:anywhere}
+.sy-tr .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;overflow-wrap:anywhere}
+.sy-tr>.span{grid-column:1/-1;justify-content:center;color:var(--sy-muted)}
+/* A form that is only a button (a POST action next to links). */
+.sy-inline-form{display:inline-flex;margin:0}
+/* Tabs that are links (one page per tab), with a count. */
+.sy-tabs [role=tab],.sy-tabs a{display:inline-flex;align-items:center;gap:6px}
+.sy-tabs a{height:44px;padding:0 12px;color:var(--sy-muted);font:500 12px var(--sy-mono);text-decoration:none}
+.sy-tabs a:hover,.sy-tabs [role=tab]:hover{color:var(--sy-text)}
+.sy-tabs a[aria-current]{color:var(--sy-text-strong);box-shadow:inset 0 -2px 0 var(--sy-accent)}
+.sy-tabs .n{font:500 10px var(--sy-mono);padding:1px 5px;background:var(--sy-tint-neutral);color:var(--sy-muted)}
+.sy-tabs .n.bad{background:var(--sy-tint-bad);color:var(--sy-bad)}
+/* A product: its mark and its name on one line (sy_product()); --mark sets the mark's size. */
+.sy-product{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sy-product-mark{display:inline-flex;flex:none;width:var(--mark,16px);height:var(--mark,16px);overflow:hidden;vertical-align:-3px}
+.sy-product-mark>*{width:100%;height:100%;display:block}
+/* Bars: one span per value, --v its value, --max the largest of the set (on the container); a tone class
+   (ok, bad, warning…) colours a bar, the accent otherwise. A .stack bar holds <i> parts of --p percent. */
+.sy-bars{display:flex;align-items:flex-end;gap:2px;height:var(--h,64px)}
+.sy-bars>span{flex:1;min-width:2px;height:max(1px,calc(var(--v) / var(--max) * 100%));background:var(--tone,var(--sy-accent))}
+.sy-bars>.stack{display:flex;flex-direction:column-reverse;background:none}
+.sy-bars>.stack>i{display:block;height:calc(var(--p) * 1%);background:var(--tone,var(--sy-accent))}
+.sy-bars-axis{display:flex;justify-content:space-between;margin-top:6px;font:10px var(--sy-mono);color:var(--sy-faint)}
+/* The last outcomes of something, oldest first: one <i> per run, toned. */
+.sy-strip{display:inline-flex;align-items:flex-end;gap:2px}
+.sy-strip>i{width:5px;height:14px;background:var(--tone,var(--sy-off-line))}
+/* What happened, in order: one <li> per step with a dot, a title and its detail, and a time on the right. */
+.sy-trail{list-style:none;margin:0;padding:6px 0}
+.sy-trail>li{position:relative;display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:start;padding:8px 20px}
+.sy-trail>li>.sy-dot{margin-top:5px}
+.sy-trail>li:not(:last-child)::after{content:"";position:absolute;left:23px;top:21px;bottom:-9px;width:1px;background:var(--sy-line-strong)}
+.sy-trail b{display:block;font-weight:500;font-size:13px;color:var(--sy-text)}
+.sy-trail small{display:block;margin-top:2px;font:12px var(--sy-mono);color:var(--sy-muted);overflow-wrap:anywhere}
+.sy-trail time,.sy-trail .at{font:12px var(--sy-mono);color:var(--sy-faint);white-space:nowrap}
+/* An HTTP method; .solid on a tint. */
+.sy-method{font:600 11px var(--sy-mono);letter-spacing:.02em;color:var(--sy-muted)}
+.sy-method.get{color:var(--sy-blue)}.sy-method.post{color:var(--sy-ok)}.sy-method.put,.sy-method.patch{color:var(--sy-warn)}.sy-method.delete{color:var(--sy-bad)}
+.sy-method.solid{padding:2px 6px;background:var(--sy-tint-neutral)}
+/* A row that opens its item: data-href on a .sy-tr (switchyard.js follows it unless a link, button or field
+   inside was the target); an <a class="sy-tr"> does it alone. */
+.sy-tr.link{cursor:pointer}
+.sy-tr.link:hover>*{background:var(--sy-row-hover)}
+.sy-tr.link:focus-visible>*{background:var(--sy-row-sel)}
+/* A choice among a few: radios or checkboxes as labelled boxes; square inputs anywhere with .sy-radio and
+   .sy-checkbox. */
+.sy-choices{display:flex;flex-wrap:wrap;gap:6px}
+.sy-choices>label{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:1px solid var(--sy-line-strong);background:var(--sy-raise);color:var(--sy-text-soft);font:12px var(--sy-mono);cursor:pointer}
+.sy-choices>label:has(input:checked){border-color:var(--sy-accent);background:var(--sy-tint-accent);color:var(--sy-text-strong)}
+.sy-choices>label:has(input:focus-visible){outline:2px solid var(--sy-accent);outline-offset:1px}
+.sy-choices input,input.sy-radio,input.sy-checkbox{appearance:none;flex:none;width:14px;height:14px;margin:0;display:inline-grid;place-content:center;border:1px solid var(--sy-field-line);background:var(--sy-field-bg);cursor:pointer}
+.sy-choices input:checked,input.sy-radio:checked,input.sy-checkbox:checked{border-color:var(--sy-accent);background:var(--sy-accent)}
+.sy-choices input[type=radio]:checked::before,input.sy-radio:checked::before{content:"";width:6px;height:6px;background:var(--sy-on-accent)}
+.sy-choices input[type=checkbox]:checked::before,input.sy-checkbox:checked::before{content:"";width:9px;height:9px;background:var(--sy-on-accent);clip-path:polygon(14% 44%,0 60%,40% 100%,100% 22%,86% 8%,40% 70%)}
+.sy-choices input:disabled,input.sy-radio:disabled,input.sy-checkbox:disabled{opacity:.5;cursor:not-allowed}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -442,7 +515,7 @@ a.sy-tr:hover>*{background:var(--sy-row-hover);color:var(--sy-text-strong)}
     </div>
   </header>
   <nav class="toc" aria-label="Sections">
-    <a href="#fondations">Fondations</a><a href="#statuts">Statuts</a><a href="#shell">Shell</a><a href="#page">Page</a><a href="#boutons">Boutons et contrôles</a><a href="#confirmations">Confirmations</a><a href="#chiffres">Chiffres</a><a href="#listes">Listes</a><a href="#formulaires">Formulaires</a><a href="#contenu">Contenu</a><a href="#sante">Santé</a><a href="#direct">En direct</a><a href="#acces">Accès</a><a href="#icones">Icônes</a>
+    <a href="#fondations">Fondations</a><a href="#statuts">Statuts</a><a href="#shell">Shell</a><a href="#page">Page</a><a href="#boutons">Boutons et contrôles</a><a href="#confirmations">Confirmations</a><a href="#chiffres">Chiffres</a><a href="#listes">Listes</a><a href="#formulaires">Formulaires</a><a href="#contenu">Contenu</a><a href="#sante">Santé</a><a href="#direct">En direct</a><a href="#briques">Briques</a><a href="#acces">Accès</a><a href="#icones">Icônes</a>
   </nav>
 
   <!-- ================= FONDATIONS ================= -->
@@ -1024,6 +1097,105 @@ a.sy-tr:hover>*{background:var(--sy-row-hover);color:var(--sy-text-strong)}
         </div>
       </div>
       <div class="note">Les nouvelles lignes arrivent en haut avec un bref surlignage (il en arrive une toutes les 4 secondes ici). C'est le même composant que le suivi des requêtes en direct de Tollbooth.</div>
+    </section>
+  </div>
+
+  <!-- ================= BRIQUES ================= -->
+  <h2 class="sec" id="briques">Briques</h2>
+  <p class="intro" style="margin:-8px 0 18px;color:var(--sy-muted);font-size:13px">Ajoutées après l'audit UI du 29/11 : ce que les produits réécrivaient en style inline ou dans leur propre feuille. À utiliser à la place d'un <span class="sy-m">style="…"</span>.</p>
+  <div class="blocks">
+    <section class="blk">
+      <div class="blk-h"><b>Colonne principale et colonne latérale</b><code>.sy-split · .sy-split.even</code></div>
+      <div class="stage sunk">
+        <div class="sy-split" style="margin:0">
+          <div><div class="sy-panel"><div class="sy-ph"><h2>Principal</h2><span class="sub">1,6 fr</span></div><div class="sy-pad sy-mu">La liste ou le détail.</div></div></div>
+          <div><div class="sy-panel"><div class="sy-ph"><h2>Côté</h2><span class="sub">1 fr, 280 px min</span></div><div class="sy-pad sy-mu">Résumé, actions.</div></div></div>
+        </div>
+      </div>
+      <div class="note">Les deux colonnes s'empilent sous 1100 px. <span class="sy-m">.even</span> coupe en deux moitiés. Remplace les <span class="sy-m">hw-cols</span>, <span class="sy-m">fm-cols</span>, <span class="sy-m">sb-cols</span> et les <span class="sy-m">style="flex: N 1 Mpx"</span>.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Panneau : sous-titre, lien, bloc aéré</b><code>.sy-ph .sub · .sy-ph .more · .sy-pad · --kv-label</code></div>
+      <div class="stage sunk">
+        <div class="sy-panel">
+          <div class="sy-ph"><h2>Dernières exécutions</h2><span class="sub">24 h · 3 en échec</span><a class="more" href="#briques">tout voir →</a></div>
+          <dl class="sy-kv sy-pad">
+            <dt>Job</dt><dd>catalog_sync_2min</dd>
+            <dt>Prochaine</dt><dd>14:32 <span class="sy-text-muted">dans 2 min</span></dd>
+            <dt>Dernière</dt><dd class="sy-text-bad">échec · 1,2 s</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="note">Le libellé d'une liste clé / valeur fait 130 px ; <span class="sy-m">style="--kv-label: 180px"</span> l'élargit. Tons de texte : <span class="sy-m">.sy-text-ok</span>, <span class="sy-m">-warn</span>, <span class="sy-m">-bad</span>, <span class="sy-m">-muted</span>.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Cellules de tableau et lignes cliquables</b><code>.wrap · .clamp · .span · .sy-tr.link[data-href]</code></div>
+      <div class="stage sunk">
+        <div class="sy-panel">
+          <div class="sy-table" role="table" style="--cols: 90px minmax(0,1fr) minmax(0,1.4fr)">
+            <div class="sy-tr head" role="row"><span role="columnheader">Heure</span><span role="columnheader">Job</span><span role="columnheader">Résultat</span></div>
+            <div class="sy-tr link bad" role="row" data-href="#briques"><span role="cell">14:02</span><span role="cell"><a href="#briques">tollbooth.inbound_poll.price_lists</a></span><span role="cell"><span class="clamp" title="Symfony\Component\Console\Exception\RuntimeException · Command tollbooth:inbound:poll returned the code 1 after 3 attempts; the mailbox refused the login.">Symfony\Component\Console\Exception\RuntimeException · Command tollbooth:inbound:poll returned the code 1 after 3 attempts; the mailbox refused the login.</span></span></div>
+            <div class="sy-tr link" role="row" data-href="#briques"><span role="cell">14:00</span><span role="cell" class="wrap"><a href="#briques">catalog_sync_2min</a></span><span role="cell">ok · 84 ms</span></div>
+            <div class="sy-tr" role="row"><span role="cell" class="span">Plus ancien : rien sur les dernières 24 h.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="note"><span class="sy-m">.clamp</span> garde 2 lignes (le texte entier dans <span class="sy-m">title</span>), <span class="sy-m">.wrap</span> laisse la cellule passer à la ligne, <span class="sy-m">.span</span> traverse le tableau. Une ligne <span class="sy-m">data-href</span> s'ouvre au clic (Ctrl ou clic du milieu : nouvel onglet), sauf sur un lien ou un bouton ; garder un vrai lien dans la ligne pour le clavier.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Onglets-liens et formulaire bouton</b><code>.sy-tabs a[aria-current] · .sy-tabs .n · .sy-inline-form</code></div>
+      <div class="stage sunk">
+        <div class="sy-panel">
+          <nav class="sy-tabs" aria-label="Règle"><a href="#briques" aria-current="page">Définition</a><a href="#briques">Alertes <span class="n bad">3</span></a><a href="#briques">Notifications <span class="n">12</span></a></nav>
+          <div class="sy-pad"><form class="sy-inline-form" onsubmit="return false"><button class="sy-btn sm" type="submit">Lancer maintenant</button></form> <a class="sy-btn sm ghost" href="#briques">Modifier</a></div>
+        </div>
+      </div>
+      <div class="note">Un onglet par page : des liens, celui de la page en <span class="sy-m">aria-current</span>. Le compteur est séparé du libellé.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Séries</b><code>.sy-bars · .stack · .sy-bars-axis · .sy-strip</code></div>
+      <div class="stage sunk">
+        <div class="sy-panel"><div class="sy-pad">
+          <div class="sy-bars" style="--max: 40">
+            <span class="ok" style="--v: 12" title="12 · 08:00"></span><span class="ok" style="--v: 18"></span><span class="ok" style="--v: 22"></span><span class="bad" style="--v: 40" title="40 · 11:00"></span><span class="ok" style="--v: 30"></span><span class="warning" style="--v: 26"></span><span class="ok" style="--v: 15"></span><span style="--v: 8"></span>
+            <span class="stack" style="--v: 34"><i class="ok" style="--p: 70"></i><i class="warning" style="--p: 20"></i><i class="bad" style="--p: 10"></i></span>
+          </div>
+          <div class="sy-bars-axis"><span>08:00</span><span>12:00</span><span>16:00</span></div>
+          <p style="margin:14px 0 6px;font:12px var(--sy-mono);color:var(--sy-muted)">20 derniers runs</p>
+          <span class="sy-strip"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="bad"></i><i class="ok"></i><i class="ok"></i><i class="warning"></i><i class="ok"></i><i></i><i class="ok"></i></span>
+        </div></div>
+      </div>
+      <div class="note"><span class="sy-m">--max</span> sur le conteneur, <span class="sy-m">--v</span> et un ton par barre ; une barre <span class="sy-m">.stack</span> empile des parts en pourcentage. Remplace <span class="sy-m">hw-durations</span>, <span class="sy-m">fm-bars</span>, <span class="sy-m">sb-traffic</span>, <span class="sy-m">hw-strip</span>, <span class="sy-m">sb-spark</span>.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Déroulé</b><code>.sy-trail · .sy-method</code></div>
+      <div class="stage sunk">
+        <div class="sy-panel">
+          <ol class="sy-trail">
+            <li><span class="sy-dot ok"></span><div><b>Appel envoyé</b><small><span class="sy-method post">POST</span> /api/contacts · 200 en 84 ms</small></div><time>14:02:11</time></li>
+            <li><span class="sy-dot warning"></span><div><b>Jeton renouvelé</b><small>le premier a expiré (401)</small></div><time>14:02:12</time></li>
+            <li><span class="sy-dot bad"></span><div><b>Refusé</b><small>INVALID_EMAIL_ADDRESS · pas de nouvel essai</small></div><time>14:02:13</time></li>
+          </ol>
+        </div>
+      </div>
+      <div class="note">Ce qui s'est passé, dans l'ordre. Remplace <span class="sy-m">sb-steps</span> et les listes d'étapes de Tollbooth et Fluxx. Méthodes : <span class="sy-method get">GET</span> <span class="sy-method post">POST</span> <span class="sy-method put">PUT</span> <span class="sy-method delete">DELETE</span> <span class="sy-method solid get">GET</span>.</div>
+    </section>
+
+    <section class="blk">
+      <div class="blk-h"><b>Choix</b><code>.sy-choices · input.sy-radio · input.sy-checkbox</code></div>
+      <div class="stage sunk">
+        <div class="sy-panel"><div class="sy-pad" style="display:flex;flex-direction:column;gap:14px">
+          <div class="sy-choices" role="radiogroup" aria-label="Chevauchement"><label><input type="radio" name="ov" checked> passer</label><label><input type="radio" name="ov"> attendre</label><label><input type="radio" name="ov"> autoriser</label></div>
+          <div class="sy-choices" aria-label="Canaux"><label><input type="checkbox" checked> mail</label><label><input type="checkbox" checked> slack</label><label><input type="checkbox"> webhook</label></div>
+          <label style="display:inline-flex;gap:8px;align-items:center;font-size:13px"><input class="sy-checkbox" type="checkbox" checked> Me notifier des alertes critiques</label>
+        </div></div>
+      </div>
+      <div class="note">Peu d'options : des cases libellées plutôt qu'une liste. Les cases carrées valent aussi seules (<span class="sy-m">.sy-radio</span>, <span class="sy-m">.sy-checkbox</span>).</div>
     </section>
   </div>
 
