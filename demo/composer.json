@@ -23,7 +23,7 @@
         "league/flysystem-async-aws-s3": "^3.29",
         "league/flysystem-sftp-v3": "^3.29",
         "sevj/flagman": "^0.2.2",
-        "sevj/fluxx": "^2.7",
+        "sevj/fluxx": "dev-feature/ajustements as 2.7.99",
         "sevj/headway": "^0.6",
         "sevj/signalbox": "^0.6",
         "sevj/switchyard-contracts": "^1.3",

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7247e07e7483a5925325b0db8749c9f9",
+    "content-hash": "516ca6896eaa8900c9d8a06a4eb93fb2",
     "packages": [
         {
             "name": "async-aws/core",
@@ -2272,16 +2272,16 @@
         },
         {
             "name": "sevj/fluxx",
-            "version": "v2.7.0",
+            "version": "dev-feature/ajustements",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "5091e909d501861e43046834bd20169f1dc0d5de"
+                "reference": "5c3489a06e1cd2dcea5da5a43aafe34c9ff29a00"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/5091e909d501861e43046834bd20169f1dc0d5de",
-                "reference": "5091e909d501861e43046834bd20169f1dc0d5de",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/5c3489a06e1cd2dcea5da5a43aafe34c9ff29a00",
+                "reference": "5c3489a06e1cd2dcea5da5a43aafe34c9ff29a00",
                 "shasum": ""
             },
             "require": {
@@ -2370,7 +2370,7 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-29T02:06:12+00:00"
+            "time": "2026-11-29T12:31:44+00:00"
         },
         {
             "name": "sevj/headway",
@@ -8041,9 +8041,18 @@
         }
     ],
     "packages-dev": [],
-    "aliases": [],
+    "aliases": [
+        {
+            "package": "sevj/fluxx",
+            "version": "dev-feature/ajustements",
+            "alias": "2.7.99",
+            "alias_normalized": "2.7.99.0"
+        }
+    ],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "sevj/fluxx": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
