@@ -2378,12 +2378,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/headway.git",
-                "reference": "ad13cddf72c7b0800daac011401c8bdf5f8bf1f6"
+                "reference": "0969750ee28341a5aa5249fcc026c22a1c665820"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/headway/zipball/ad13cddf72c7b0800daac011401c8bdf5f8bf1f6",
-                "reference": "ad13cddf72c7b0800daac011401c8bdf5f8bf1f6",
+                "url": "https://api.github.com/repos/sevj/headway/zipball/0969750ee28341a5aa5249fcc026c22a1c665820",
+                "reference": "0969750ee28341a5aa5249fcc026c22a1c665820",
                 "shasum": ""
             },
             "require": {
@@ -2467,7 +2467,7 @@
                 "scheduler",
                 "symfony"
             ],
-            "time": "2026-11-29T14:18:06+00:00"
+            "time": "2026-11-29T14:26:55+00:00"
         },
         {
             "name": "sevj/signalbox",
@@ -2733,12 +2733,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-ui.git",
-                "reference": "460bfbe739423cb8f2e9e0541f0018ef0cca3c37"
+                "reference": "952ab328fa496068acf71931195aea3902189941"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-ui/zipball/460bfbe739423cb8f2e9e0541f0018ef0cca3c37",
-                "reference": "460bfbe739423cb8f2e9e0541f0018ef0cca3c37",
+                "url": "https://api.github.com/repos/sevj/switchyard-ui/zipball/952ab328fa496068acf71931195aea3902189941",
+                "reference": "952ab328fa496068acf71931195aea3902189941",
                 "shasum": ""
             },
             "require": {
@@ -2799,7 +2799,7 @@
                 "twig",
                 "ui"
             ],
-            "time": "2026-11-29T13:16:32+00:00"
+            "time": "2026-11-29T14:26:33+00:00"
         },
         {
             "name": "sevj/tollbooth",
