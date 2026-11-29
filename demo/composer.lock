@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "763f7ea4827c518b5ebc0965944ed274",
+    "content-hash": "53d756ca498da879c02ce108c2a91ea1",
     "packages": [
         {
             "name": "async-aws/core",
@@ -2176,12 +2176,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/flagman.git",
-                "reference": "9fb82a1548962394326951968e20546557fb7238"
+                "reference": "30fbb29a0c053e8b7259cbd17c5b2aa6f252162a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/flagman/zipball/9fb82a1548962394326951968e20546557fb7238",
-                "reference": "9fb82a1548962394326951968e20546557fb7238",
+                "url": "https://api.github.com/repos/sevj/flagman/zipball/30fbb29a0c053e8b7259cbd17c5b2aa6f252162a",
+                "reference": "30fbb29a0c053e8b7259cbd17c5b2aa6f252162a",
                 "shasum": ""
             },
             "require": {
@@ -2268,7 +2268,7 @@
                 "notifications",
                 "symfony"
             ],
-            "time": "2026-11-29T14:50:28+00:00"
+            "time": "2026-11-29T15:10:31+00:00"
         },
         {
             "name": "sevj/fluxx",
@@ -2276,12 +2276,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "0c85f66064265d541ce0aecb25037977689a22b7"
+                "reference": "c3fe873db212f00b46f0fded941d694afaeb1f73"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/0c85f66064265d541ce0aecb25037977689a22b7",
-                "reference": "0c85f66064265d541ce0aecb25037977689a22b7",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/c3fe873db212f00b46f0fded941d694afaeb1f73",
+                "reference": "c3fe873db212f00b46f0fded941d694afaeb1f73",
                 "shasum": ""
             },
             "require": {
@@ -2370,7 +2370,7 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-29T14:25:15+00:00"
+            "time": "2026-11-29T15:06:01+00:00"
         },
         {
             "name": "sevj/headway",
@@ -2378,12 +2378,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/headway.git",
-                "reference": "cdafa34c8a4ebae7eae3d4d6d7ed3dcf2b88ba6b"
+                "reference": "1e62b3ded8b47674471c73455f5d73e974c59914"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/headway/zipball/cdafa34c8a4ebae7eae3d4d6d7ed3dcf2b88ba6b",
-                "reference": "cdafa34c8a4ebae7eae3d4d6d7ed3dcf2b88ba6b",
+                "url": "https://api.github.com/repos/sevj/headway/zipball/1e62b3ded8b47674471c73455f5d73e974c59914",
+                "reference": "1e62b3ded8b47674471c73455f5d73e974c59914",
                 "shasum": ""
             },
             "require": {
@@ -2467,20 +2467,20 @@
                 "scheduler",
                 "symfony"
             ],
-            "time": "2026-11-29T14:29:30+00:00"
+            "time": "2026-11-29T15:05:02+00:00"
         },
         {
             "name": "sevj/signalbox",
-            "version": "v0.6.1",
+            "version": "dev-feature/ajustements",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/signalbox.git",
-                "reference": "4f96a62d6facccd715850e5030dfc5875b9ab599"
+                "reference": "cadb8b307e2f1d4d0558a303e30cb1d1e534f1f3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/signalbox/zipball/4f96a62d6facccd715850e5030dfc5875b9ab599",
-                "reference": "4f96a62d6facccd715850e5030dfc5875b9ab599",
+                "url": "https://api.github.com/repos/sevj/signalbox/zipball/cadb8b307e2f1d4d0558a303e30cb1d1e534f1f3",
+                "reference": "cadb8b307e2f1d4d0558a303e30cb1d1e534f1f3",
                 "shasum": ""
             },
             "require": {
@@ -2567,7 +2567,7 @@
                 "partners",
                 "symfony"
             ],
-            "time": "2026-11-29T03:06:15+00:00"
+            "time": "2026-11-29T15:07:24+00:00"
         },
         {
             "name": "sevj/switchyard-contracts",
@@ -2575,12 +2575,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-contracts.git",
-                "reference": "50d5f2369a6471411724b33ce169d3e3feb67a88"
+                "reference": "e7eb44fd984d00cc31cbb33ec443e053e86ef44e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-contracts/zipball/50d5f2369a6471411724b33ce169d3e3feb67a88",
-                "reference": "50d5f2369a6471411724b33ce169d3e3feb67a88",
+                "url": "https://api.github.com/repos/sevj/switchyard-contracts/zipball/e7eb44fd984d00cc31cbb33ec443e053e86ef44e",
+                "reference": "e7eb44fd984d00cc31cbb33ec443e053e86ef44e",
                 "shasum": ""
             },
             "require": {
@@ -2635,7 +2635,7 @@
                 "interfaces",
                 "switchyard"
             ],
-            "time": "2026-11-29T13:43:46+00:00"
+            "time": "2026-11-29T14:59:24+00:00"
         },
         {
             "name": "sevj/switchyard-kit",
@@ -2807,12 +2807,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "880997138d78552fd9cb688d8ec261b2929f6b1a"
+                "reference": "fe935ae7046e9311b842eb0e04a09c090f8d007c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/880997138d78552fd9cb688d8ec261b2929f6b1a",
-                "reference": "880997138d78552fd9cb688d8ec261b2929f6b1a",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/fe935ae7046e9311b842eb0e04a09c090f8d007c",
+                "reference": "fe935ae7046e9311b842eb0e04a09c090f8d007c",
                 "shasum": ""
             },
             "require": {
@@ -2916,7 +2916,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-29T14:11:31+00:00"
+            "time": "2026-11-29T15:04:47+00:00"
         },
         {
             "name": "symfony/cache",
@@ -8061,6 +8061,12 @@
             "alias_normalized": "0.6.99.0"
         },
         {
+            "package": "sevj/signalbox",
+            "version": "dev-feature/ajustements",
+            "alias": "0.6.99",
+            "alias_normalized": "0.6.99.0"
+        },
+        {
             "package": "sevj/switchyard-contracts",
             "version": "dev-feature/ajustements",
             "alias": "1.3.99",
@@ -8090,6 +8096,7 @@
         "sevj/flagman": 20,
         "sevj/fluxx": 20,
         "sevj/headway": 20,
+        "sevj/signalbox": 20,
         "sevj/switchyard-contracts": 20,
         "sevj/switchyard-kit": 20,
         "sevj/switchyard-ui": 20,

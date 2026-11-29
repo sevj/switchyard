@@ -25,7 +25,7 @@
         "sevj/flagman": "dev-feature/ajustements as 0.2.99",
         "sevj/fluxx": "dev-feature/ajustements as 2.7.99",
         "sevj/headway": "dev-feature/ajustements as 0.6.99",
-        "sevj/signalbox": "^0.6",
+        "sevj/signalbox": "dev-feature/ajustements as 0.6.99",
         "sevj/switchyard-contracts": "dev-feature/ajustements as 1.3.99",
         "sevj/switchyard-kit": "dev-feature/ajustements as 1.3.99",
         "sevj/switchyard-ui": "dev-feature/ajustements as 1.3.99",
