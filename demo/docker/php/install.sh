@@ -27,6 +27,8 @@ php bin/console demo:setup
 php bin/console headway:schedule catalog_sync_2min fluxx.workflow.catalog_sync "2 minutes" -q
 php bin/console headway:schedule contacts_export_4min fluxx.workflow.failing_pages "4 minutes" -q
 php bin/console headway:schedule media_import_7min fluxx.workflow.snowball "7 minutes" -q
+# Fluxx reads the price lists Tollbooth received (source "pull: true") in batches.
+php bin/console headway:schedule price_lists_10min fluxx.workflow.price_lists_import "10 minutes" -q
 # Signalbox: calls to the fake CRM every 2 minutes, so the outbound log and its problems fill up.
 php bin/console headway:schedule crm_calls_2min app.command.demo:crm-calls "2 minutes" -q
 # Signalbox: an order file dropped at the fake carrier every 5 minutes.

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8bf1f44a9181ba68cfa65e7b054576ec",
+    "content-hash": "c43c07a70ce98e0b00b40760187af3ae",
     "packages": [
         {
             "name": "async-aws/core",
@@ -2276,12 +2276,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "684afc21af1aad488307b3dba784df05c528e6b2"
+                "reference": "5c0dc62463942930c796b456eec24111ba3f7477"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/684afc21af1aad488307b3dba784df05c528e6b2",
-                "reference": "684afc21af1aad488307b3dba784df05c528e6b2",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/5c0dc62463942930c796b456eec24111ba3f7477",
+                "reference": "5c0dc62463942930c796b456eec24111ba3f7477",
                 "shasum": ""
             },
             "require": {
@@ -2370,7 +2370,7 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-29T13:06:49+00:00"
+            "time": "2026-11-29T13:48:31+00:00"
         },
         {
             "name": "sevj/headway",
@@ -2571,16 +2571,16 @@
         },
         {
             "name": "sevj/switchyard-contracts",
-            "version": "v1.3.0",
+            "version": "dev-feature/ajustements",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-contracts.git",
-                "reference": "2522c3a797644cd2fd1c4af7bf21314d3af5fa5d"
+                "reference": "50d5f2369a6471411724b33ce169d3e3feb67a88"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-contracts/zipball/2522c3a797644cd2fd1c4af7bf21314d3af5fa5d",
-                "reference": "2522c3a797644cd2fd1c4af7bf21314d3af5fa5d",
+                "url": "https://api.github.com/repos/sevj/switchyard-contracts/zipball/50d5f2369a6471411724b33ce169d3e3feb67a88",
+                "reference": "50d5f2369a6471411724b33ce169d3e3feb67a88",
                 "shasum": ""
             },
             "require": {
@@ -2635,7 +2635,7 @@
                 "interfaces",
                 "switchyard"
             ],
-            "time": "2026-11-29T02:43:02+00:00"
+            "time": "2026-11-29T13:43:46+00:00"
         },
         {
             "name": "sevj/switchyard-kit",
@@ -2807,12 +2807,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "b752c246a584da239fa94202855947f34a3acac0"
+                "reference": "25c727692966740b3f361e094858bdf53ead89c1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/b752c246a584da239fa94202855947f34a3acac0",
-                "reference": "b752c246a584da239fa94202855947f34a3acac0",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/25c727692966740b3f361e094858bdf53ead89c1",
+                "reference": "25c727692966740b3f361e094858bdf53ead89c1",
                 "shasum": ""
             },
             "require": {
@@ -2916,7 +2916,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-29T13:40:59+00:00"
+            "time": "2026-11-29T13:51:21+00:00"
         },
         {
             "name": "symfony/cache",
@@ -8055,6 +8055,12 @@
             "alias_normalized": "0.6.99.0"
         },
         {
+            "package": "sevj/switchyard-contracts",
+            "version": "dev-feature/ajustements",
+            "alias": "1.3.99",
+            "alias_normalized": "1.3.99.0"
+        },
+        {
             "package": "sevj/switchyard-ui",
             "version": "dev-feature/ajustements",
             "alias": "1.3.99",
@@ -8071,6 +8077,7 @@
     "stability-flags": {
         "sevj/fluxx": 20,
         "sevj/headway": 20,
+        "sevj/switchyard-contracts": 20,
         "sevj/switchyard-ui": 20,
         "sevj/tollbooth": 20
     },

@@ -54,6 +54,7 @@ final class DemoKernel extends Kernel
         Workflow\SnowballWorkflow::class,
         Workflow\FailingPagesWorkflow::class,
         Workflow\StockFeedWorkflow::class,
+        Workflow\PriceListsImportWorkflow::class,
         Api\Catalog\ListProducts::class,
         Api\Catalog\GetProduct::class,
         Api\Catalog\CreateOrder::class,
@@ -333,7 +334,8 @@ final class DemoKernel extends Kernel
                         'after' => ['move_to' => 'Processed'],
                         'poll_every' => '2 minutes',
                         'expect' => ['every' => '30 minutes'],
-                        'handler' => Inbound\PriceListHandler::class,
+                        // Read in batches by the price_lists_import workflow, which Headway runs every 10 minutes.
+                        'pull' => true,
                     ],
                 ],
             ],
@@ -364,7 +366,7 @@ final class DemoKernel extends Kernel
         $services->set('demo.supplier_bucket', Filesystem::class)
             ->args([inline_service(AsyncAwsS3Adapter::class)->args([service('demo.s3'), Inbound\PartnersCommand::BUCKET])]);
 
-        foreach ([Inbound\PaymentEventsHandler::class, Inbound\CarrierAckHandler::class, Inbound\CarrierAckReader::class, Inbound\PriceListHandler::class] as $handler) {
+        foreach ([Inbound\PaymentEventsHandler::class, Inbound\CarrierAckHandler::class, Inbound\CarrierAckReader::class] as $handler) {
             $services->set($handler);
         }
         $services->set(Inbound\PartnersCommand::class)
