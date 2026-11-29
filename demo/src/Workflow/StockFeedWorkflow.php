@@ -29,7 +29,7 @@ final readonly class StockFeedWorkflow implements WorkflowInterface, ExecutableW
     {
         return new WorkflowDefinition('stock_feed_import', 'Stock feed import', 'Supplier bucket', 'Catalog', [
             new S('read_feed', 'Read the feed', WorkflowStepType::Read, $this),
-            new S('update_stock', 'Update the stock', WorkflowStepType::Write, new Step('update_stock', static fn (WorkflowStepInput $input): WorkflowStepResult => new WorkflowStepResult(processedCount: \count($input->records()))), ['read_feed']),
+            new S('update_stock', 'Update the stock', WorkflowStepType::Write, new Step('update_stock', static fn (WorkflowStepInput $input): WorkflowStepResult => new WorkflowStepResult(processedCount: \count($input->mergedRecords()))), ['read_feed']),
         ], description: 'Reads each stock feed Tollbooth received from the supplier, then updates the stock.', category: 'Catalog');
     }
 
