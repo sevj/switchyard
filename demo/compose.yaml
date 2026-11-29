@@ -18,6 +18,10 @@ x-app: &app
     MESSENGER_TRANSPORT_HEADWAY_DSN: redis://redis:6379/headway_jobs/headway/console
     MAILER_DSN: null://null
     SWITCHYARD_HEALTH_TOKEN: demo-health-token
+    MESSENGER_TRANSPORT_INBOUND_DSN: redis://redis:6379/tollbooth_inbound/tollbooth/inbound
+    PAYMENTS_WEBHOOK_SECRET: whsec_demo_payments
+    CARRIER_SFTP_PASSWORD: carrier-pass
+    SUPPLIER_IMAP_DSN: imap://prices:secret@mail:3143
   depends_on: &app-depends
     init:
       condition: service_completed_successfully
@@ -101,6 +105,43 @@ services:
     restart: unless-stopped
     cpus: 0.25
 
+  # Tollbooth inbound: handles what the fake partners send (webhooks, files, mails) after they got their answer.
+  inbound-worker:
+    <<: *app
+    command: php bin/console messenger:consume tollbooth_inbound --time-limit=3600 --memory-limit=256M
+    restart: unless-stopped
+    cpus: 0.25
+
+  # Plays the partners: a payment provider's webhooks, the carrier's acknowledgement files on its SFTP
+  # server, a supplier's stock feed in its bucket, the supplier's price lists by mail.
+  partners:
+    <<: *app
+    command: php bin/console demo:partners
+    restart: unless-stopped
+    cpus: 0.25
+
+  # The carrier's SFTP server: Signalbox drops orders in /outbox, the carrier answers in /inbox.
+  sftp:
+    image: atmoz/sftp:alpine
+    command: carrier:carrier-pass:1001:100:outbox,inbox
+    cpus: 0.25
+
+  # The supplier's bucket (S3 API, SeaweedFS: MinIO no longer ships free images).
+  s3:
+    image: chrislusf/seaweedfs:latest
+    command: server -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=64 -volume.max=4
+    volumes:
+      - s3:/data
+    cpus: 0.5
+
+  # The shared mailbox prices@us.test (IMAP 3143, SMTP 3025 for the fake supplier).
+  mail:
+    image: greenmail/standalone:2.1.3
+    environment:
+      GREENMAIL_OPTS: -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0 -Dgreenmail.users=prices:secret@us.test
+      JAVA_OPTS: -Xmx128m
+    cpus: 0.25
+
   # One-off commands: docker compose run --rm php php bin/console …
   php:
     <<: *app
@@ -137,3 +178,4 @@ volumes:
   cache:
   composer-cache:
   postgres:
+  s3:

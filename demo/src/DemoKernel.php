@@ -24,7 +24,13 @@ use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use Signalbox\SignalboxBundle;
 
+use AsyncAws\S3\S3Client;
+use League\Flysystem\AsyncAwsS3\AsyncAwsS3Adapter;
+use League\Flysystem\PhpseclibV3\SftpAdapter;
+use League\Flysystem\PhpseclibV3\SftpConnectionProvider;
+use Tollbooth\Inbound\Messenger\HandleReception;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use Tollbooth\TollboothBundle;
 
 /**
@@ -115,10 +121,16 @@ final class DemoKernel extends Kernel
                     ],
                     // Headway's job runs, read by the headway-jobs worker.
                     'headway_jobs' => '%env(MESSENGER_TRANSPORT_HEADWAY_DSN)%',
+                    // What Tollbooth received, handled after the partner got its answer (inbound-worker).
+                    'tollbooth_inbound' => [
+                        'dsn' => '%env(MESSENGER_TRANSPORT_INBOUND_DSN)%',
+                        'retry_strategy' => ['max_retries' => 2, 'delay' => 5000],
+                    ],
                 ],
                 'routing' => [
                     RunWorkflowStepMessage::class => 'fluxx',
                     BuildRunReportMessage::class => 'fluxx',
+                    HandleReception::class => 'tollbooth_inbound',
                 ],
             ],
         ]);
@@ -250,6 +262,59 @@ final class DemoKernel extends Kernel
             'monitoring' => ['enabled' => true, 'connection' => 'default'],
             'docs' => ['title' => 'Switchyard demo API', 'version' => '1.0.0'],
             'health' => ['token' => 'demo'],
+            // What partners send outside the API, played by demo:partners (the "partners" service).
+            'inbound' => [
+                'enabled' => true,
+                'local_directory' => '/cache/inbound',
+                'sources' => [
+                    // A payment provider's webhooks, signed like Stripe's.
+                    'payments' => [
+                        'channel' => 'webhook',
+                        'partner' => 'paybox',
+                        'path' => '/hooks/payments',
+                        'verify' => ['type' => 'hmac', 'header' => 'Pay-Signature', 'secret' => '%env(PAYMENTS_WEBHOOK_SECRET)%', 'scheme' => 'timestamped'],
+                        'event_id' => 'id',
+                        'handler' => Inbound\PaymentEventsHandler::class,
+                    ],
+                    // The carrier answers each order file Signalbox drops in /outbox with an ack file in /inbox.
+                    'carrier_acks' => [
+                        'channel' => 'files',
+                        'partner' => 'carrier',
+                        'storage' => 'demo.carrier_storage',
+                        'path' => '/inbox',
+                        'pattern' => 'ack-*.csv',
+                        'stable_for' => '10 seconds',
+                        'after' => ['move_to' => '/inbox/done'],
+                        'poll_every' => '1 minute',
+                        'handler' => Inbound\CarrierAckHandler::class,
+                    ],
+                    // The supplier exports its stock to its bucket; we delete what we read.
+                    'stock_feed' => [
+                        'channel' => 'files',
+                        'partner' => 'supplier',
+                        'storage' => 'demo.supplier_bucket',
+                        'path' => '/feed',
+                        'pattern' => 'stock-*.json',
+                        'stable_for' => '5 seconds',
+                        'after' => 'delete',
+                        'poll_every' => '2 minutes',
+                        'retention' => ['content' => '7 days'],
+                        'handler' => Inbound\StockFeedHandler::class,
+                    ],
+                    // The supplier's price lists, CSV attachments to prices@us.test.
+                    'price_lists' => [
+                        'channel' => 'mailbox',
+                        'partner' => 'supplier',
+                        'mailbox' => '%env(SUPPLIER_IMAP_DSN)%',
+                        'from' => ['*@supplier.example'],
+                        'subject' => '/^price list/i',
+                        'attachments' => '*.csv',
+                        'after' => ['move_to' => 'Processed'],
+                        'poll_every' => '2 minutes',
+                        'handler' => Inbound\PriceListHandler::class,
+                    ],
+                ],
+            ],
         ]);
 
         $services = $container->services()->defaults()->autowire()->autoconfigure();
@@ -259,9 +324,37 @@ final class DemoKernel extends Kernel
             $services->set($class)->public();
         }
 
-        // The fake carrier's outbox, on the shared /cache volume until an SFTP server joins the demo.
+        // The fake carrier's SFTP server: Signalbox drops orders in /outbox, Tollbooth reads acks in /inbox.
         $services->set('demo.carrier_storage', Filesystem::class)
-            ->args([inline_service(LocalFilesystemAdapter::class)->args(['/cache/carrier'])]);
+            ->args([inline_service(SftpAdapter::class)->args([
+                inline_service(SftpConnectionProvider::class)->factory([SftpConnectionProvider::class, 'fromArray'])->args([[
+                    'host' => 'sftp',
+                    'username' => 'carrier',
+                    'password' => '%env(CARRIER_SFTP_PASSWORD)%',
+                    'timeout' => 5,
+                ]]),
+                '/',
+            ])]);
+
+        // The supplier's bucket (S3 API).
+        $services->set('demo.s3', S3Client::class)
+            ->args([['endpoint' => 'http://s3:8333', 'pathStyleEndpoint' => true, 'region' => 'us-east-1', 'accessKeyId' => 'demo', 'accessKeySecret' => 'demo']]);
+        $services->set('demo.supplier_bucket', Filesystem::class)
+            ->args([inline_service(AsyncAwsS3Adapter::class)->args([service('demo.s3'), Inbound\PartnersCommand::BUCKET])]);
+
+        foreach ([Inbound\PaymentEventsHandler::class, Inbound\CarrierAckHandler::class, Inbound\StockFeedHandler::class, Inbound\PriceListHandler::class] as $handler) {
+            $services->set($handler);
+        }
+        $services->set(Inbound\PartnersCommand::class)
+            ->args([
+                service('http_client'),
+                service('demo.carrier_storage'),
+                service('demo.supplier_bucket'),
+                service('demo.s3'),
+                'http://web:8000/hooks/payments',
+                '%env(PAYMENTS_WEBHOOK_SECRET)%',
+                'smtp://mail:3025',
+            ]);
     }
 
     protected function configureRoutes(RoutingConfigurator $routes): void
