@@ -2806,12 +2806,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "6788ccd640833021bab1553fd71e4ba5e0fd85be"
+                "reference": "353a277049f179dd14b2503b023e916636bd72aa"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/6788ccd640833021bab1553fd71e4ba5e0fd85be",
-                "reference": "6788ccd640833021bab1553fd71e4ba5e0fd85be",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/353a277049f179dd14b2503b023e916636bd72aa",
+                "reference": "353a277049f179dd14b2503b023e916636bd72aa",
                 "shasum": ""
             },
             "require": {
@@ -2844,6 +2844,7 @@
                 "deptrac/deptrac": "^4.7",
                 "doctrine/dbal": "^4.0",
                 "doctrine/doctrine-bundle": "^2.13 || ^3.0",
+                "dragonmantank/cron-expression": "^3.4",
                 "friendsofphp/php-cs-fixer": "^3.95",
                 "league/flysystem": "^3.29",
                 "phpstan/phpstan": "^2.3",
@@ -2858,6 +2859,7 @@
             },
             "suggest": {
                 "doctrine/doctrine-bundle": "To store monitored calls in a database configured by the application",
+                "dragonmantank/cron-expression": "For inbound expectations on a cron schedule (\"a file by 8:00 on weekdays\")",
                 "league/flysystem": "To keep the raw contents of inbound receptions (tollbooth.inbound), and read partners' SFTP servers and buckets",
                 "sevj/switchyard-contracts": "To link the API calls Tollbooth serves to the Fluxx workflows they start",
                 "symfony/messenger": "To handle inbound receptions after the partner got its answer",
@@ -2913,7 +2915,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-29T01:35:29+00:00"
+            "time": "2026-11-29T01:43:57+00:00"
         },
         {
             "name": "symfony/cache",

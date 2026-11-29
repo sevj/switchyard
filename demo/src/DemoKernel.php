@@ -275,6 +275,7 @@ final class DemoKernel extends Kernel
                         'path' => '/hooks/payments',
                         'verify' => ['type' => 'hmac', 'header' => 'Pay-Signature', 'secret' => '%env(PAYMENTS_WEBHOOK_SECRET)%', 'scheme' => 'timestamped'],
                         'event_id' => 'id',
+                        'expect' => ['every' => '10 minutes'],
                         'handler' => Inbound\PaymentEventsHandler::class,
                     ],
                     // The carrier answers each order file Signalbox drops in /outbox with an ack file in /inbox.
@@ -287,6 +288,9 @@ final class DemoKernel extends Kernel
                         'stable_for' => '10 seconds',
                         'after' => ['move_to' => '/inbox/done'],
                         'poll_every' => '1 minute',
+                        // An ack for each order file, and orders leave every 5 minutes.
+                        'expect' => ['every' => '15 minutes'],
+                        'credentials_expire_at' => '2027-01-15',
                         'handler' => Inbound\CarrierAckHandler::class,
                     ],
                     // The supplier exports its stock to its bucket; we delete what we read.
@@ -302,6 +306,8 @@ final class DemoKernel extends Kernel
                         'retention' => ['content' => '7 days'],
                         // A Fluxx workflow, not a handler: its run has the reception as its cause.
                         'workflow' => 'stock_feed_import',
+                        // The supplier exports at least every 2 hours, at :00 (cron schedule).
+                        'expect' => ['schedule' => '0 */2 * * *', 'grace' => '15 minutes'],
                     ],
                     // The supplier's price lists, CSV attachments to prices@us.test.
                     'price_lists' => [
@@ -313,6 +319,7 @@ final class DemoKernel extends Kernel
                         'attachments' => '*.csv',
                         'after' => ['move_to' => 'Processed'],
                         'poll_every' => '2 minutes',
+                        'expect' => ['every' => '30 minutes'],
                         'handler' => Inbound\PriceListHandler::class,
                     ],
                 ],

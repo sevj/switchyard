@@ -92,7 +92,7 @@ final class PartnersCommand
         }
 
         $timestamp = time();
-        $signature = hash_hmac('sha256', $timestamp.'.'.$body, $roll >= 96 ? 'rotated-secret' : $this->webhookSecret);
+        $signature = hash_hmac('sha256', $timestamp.'.'.$body, $roll >= 100 ? 'rotated-secret' : $this->webhookSecret);
         $response = $this->http->request('POST', $this->webhookUrl, [
             'headers' => ['Content-Type' => 'application/json', 'Pay-Signature' => \sprintf('t=%d,v1=%s', $timestamp, $signature)],
             'body' => $body,
