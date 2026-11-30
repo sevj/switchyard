@@ -11,8 +11,8 @@ use Switchyard\Demo\Model\StockView;
 
 /**
  * Ember Roastery's own data: the shop's coffees and their orders (behind the shop API), the stock the
- * wholesale portal shows the cafés (behind the wholesale API, written by the wholesale_stock_sync
- * workflow), and the state of the demo workflows.
+ * wholesale portal shows the cafés (written by the fake portal when the wholesale_stock_sync
+ * workflow publishes to it, read through the wholesale API), and the state of the demo workflows.
  */
 final readonly class Store
 {

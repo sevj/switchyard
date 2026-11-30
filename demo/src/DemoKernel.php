@@ -62,9 +62,9 @@ final class DemoKernel extends Kernel
         Api\Shop\SalesReport::class,
         Api\Wholesale\RequestStockSync::class,
         Api\Wholesale\ListStock::class,
-        Api\Wholesale\UpdateStock::class,
         Outbound\FakeCrm::class,
         Outbound\FakeMailcrest::class,
+        Outbound\FakeWholesalePortal::class,
         Outbound\CrmSyncCommand::class,
         Outbound\ShipmentsCommand::class,
     ];
@@ -278,15 +278,17 @@ final class DemoKernel extends Kernel
                     'auth' => ['type' => 'api_key', 'name' => 'X-Mailcrest-Key', 'value' => Outbound\FakeMailcrest::API_KEY],
                     'log' => ['bodies' => 'failures'],
                 ],
-                // The cafés' wholesale portal (its API is served by Tollbooth), called by the
-                // wholesale_stock_sync workflow: its calls name the Fluxx step that made them.
+                // The cafés' wholesale portal (a fake the demo serves under /fake/wholesale-portal), called by
+                // the wholesale_stock_sync workflow: its calls name the Fluxx step that made them.
                 'wholesale_portal' => [
-                    'base_uri' => 'http://web:8000/api/wholesale/',
-                    // Not a partner: the demo's own API, served by Tollbooth.
-                    'target' => 'tollbooth:api:wholesale',
+                    'base_uri' => 'http://web:8000/fake/wholesale-portal/',
+                    'partner_key' => 'cafes',
                     'timeout' => 5,
-                    'paths' => ['PUT /stock/{sku}', 'POST /stock-syncs'],
-                    'auth' => ['type' => 'api_key', 'name' => 'X-Api-Key', 'value' => DemoKeys::key('wholesale-sync')],
+                    'paths' => ['PUT /stock/{sku}'],
+                    // 36 PUTs a run, a run every 2 minutes: about one run in three goes over and waits, as
+                    // "waiting" in Fluxx, until the window frees calls, then publishes again.
+                    'limits' => ['100/5 minutes'],
+                    'auth' => ['type' => 'api_key', 'name' => 'X-Portal-Key', 'value' => Outbound\FakeWholesalePortal::API_KEY],
                 ],
             ],
         ]);
@@ -445,5 +447,6 @@ final class DemoKernel extends Kernel
         $routes->add('fake_crm_contact', '/fake/crm/contacts/{id}')->controller([Outbound\FakeCrm::class, 'contact'])->methods(['GET']);
         $routes->add('fake_crm_contacts', '/fake/crm/contacts')->controller([Outbound\FakeCrm::class, 'createContact'])->methods(['POST']);
         $routes->add('fake_mailcrest_subscribers', '/fake/mailcrest/lists/newsletter/subscribers')->controller([Outbound\FakeMailcrest::class, 'subscribers'])->methods(['POST']);
+        $routes->add('fake_wholesale_portal_stock', '/fake/wholesale-portal/stock/{sku}')->controller([Outbound\FakeWholesalePortal::class, 'stock'])->methods(['PUT']);
     }
 }

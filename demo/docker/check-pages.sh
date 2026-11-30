@@ -56,7 +56,7 @@ done
 for rule in $(psql "SELECT id FROM flagman_rule ORDER BY id LIMIT 4"); do check "/switchyard/flagman/rules/$rule"; check "/switchyard/flagman/rules/$rule/alerts"; done
 for alert in $(psql "SELECT id FROM flagman_alert ORDER BY id DESC LIMIT 2"); do check "/switchyard/flagman/alerts/$alert"; done
 # Signalbox: its screens, one problem and one send.
-for path in /switchyard/signalbox/ /switchyard/signalbox/outbound /switchyard/signalbox/outbound/parcelway /switchyard/signalbox/partners /switchyard/signalbox/partners/loopline /switchyard/signalbox/problems "/switchyard/signalbox/problems?state=resolved" /switchyard/signalbox/sends "/switchyard/signalbox/sends?result=failed&period=7d" /switchyard/signalbox/blocked "/switchyard/signalbox/sends?channel=mail" "/switchyard/signalbox/sends?channel=file"; do
+for path in /switchyard/signalbox/ /switchyard/signalbox/outbound /switchyard/signalbox/outbound/parcelway /switchyard/signalbox/partners /switchyard/signalbox/partners/loopline /switchyard/signalbox/callers /switchyard/signalbox/problems "/switchyard/signalbox/problems?state=resolved" /switchyard/signalbox/sends "/switchyard/signalbox/sends?result=failed&period=7d" /switchyard/signalbox/blocked "/switchyard/signalbox/sends?channel=mail" "/switchyard/signalbox/sends?channel=file"; do
     check "$path"
 done
 for problem in $(psql "SELECT id FROM signalbox_problem ORDER BY last_seen DESC LIMIT 2"); do check "/switchyard/signalbox/problems/$problem"; done
@@ -86,8 +86,8 @@ done
 for reception in $(psql "SELECT DISTINCT ON (source) id FROM tollbooth_inbound_reception ORDER BY source, received_at DESC"); do
     check "/switchyard/tollbooth/inbound/receptions/$reception"
 done
-for path in apis/shop/endpoints/list_products apis/shop/endpoints/create_order apis/wholesale/endpoints/update_stock \
-    consumers/webshop00001 consumers/wholesync001 consumers/cafeportal01 consumers/cafeportal02 consumers/roasteryerp2 consumers/mobileapp001 \
+for path in apis/shop/endpoints/list_products apis/shop/endpoints/create_order apis/wholesale/endpoints/list_stock \
+    consumers/webshop00001 consumers/cafeportal01 consumers/cafeportal02 consumers/roasteryerp2 consumers/mobileapp001 \
     "consumers?api=shop" "consumers?api=wholesale" consumers/keys/new apis/shop/models/ProductView; do
     check "/switchyard/tollbooth/$path"
 done
@@ -105,7 +105,7 @@ redirect /_tollbooth/status/wholesale /switchyard/tollbooth/health  # which send
 redirect '/_tollbooth/requests/shop?status=4xx' '/switchyard/tollbooth/apis/shop/requests?status=4xx'
 # Tollbooth 0.32 put every screen under the API of a selector.
 redirect /switchyard/tollbooth/shop/endpoints/list_products /switchyard/tollbooth/apis/shop/endpoints/list_products
-redirect /switchyard/tollbooth/wholesale/consumers/wholesync001 /switchyard/tollbooth/consumers/wholesync001
+redirect /switchyard/tollbooth/wholesale/consumers/cafeportal01 /switchyard/tollbooth/consumers/cafeportal01
 redirect '/switchyard/tollbooth/shop/inbound/receptions?state=replay' '/switchyard/tollbooth/inbound/receptions?state=replay'
 redirect /fluxx/workflow /switchyard/fluxx/workflows
 redirect /fluxx/workflow/wholesale_stock_sync /switchyard/fluxx/workflows/wholesale_stock_sync
@@ -228,7 +228,8 @@ if ! printf '%s' "$steps" | grep -q 'fx-node-links'; then FAILED=$((FAILED + 1))
 tracks /switchyard/fluxx/workflows/green_offers_import 'green_offers'
 tracks /switchyard/tollbooth/inbound/sources/warehouse_stock 'warehouse_stock_import'
 tracks /switchyard/tollbooth/inbound/sources/payments 'Paynest'
-tracks /switchyard/tollbooth/apis/wholesale/map 'wholesale_portal'
+tracks /switchyard/tollbooth/apis/wholesale/map 'wholesale_stock_sync'
+tracks /switchyard/signalbox/partners/wholesale_portal 'wholesale_stock_sync'
 tracks /switchyard/signalbox/partners/loopline 'crm_sync'
 tracks /switchyard/headway/jobs/config:green_offers_import 'green_offers_import'
 tracks /switchyard/flagman/rules/3 'payments'

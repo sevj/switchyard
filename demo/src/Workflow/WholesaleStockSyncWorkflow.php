@@ -21,9 +21,9 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
  * The suite's cross-product flow in the demo: Fluxx publishes the shop's stock to the wholesale portal the
- * cafés order from, through the wholesale API that Tollbooth serves. Every call shows in Tollbooth as the
- * consumer "wholesale-sync" and in Signalbox under the "wholesale_portal" client; refused calls show in
- * the run report, and the check step compares both sides.
+ * cafés order from (a fake partner the demo serves). Every call shows in Signalbox under the
+ * "wholesale_portal" client, with its quota; refused calls show in the run report, and the check step
+ * compares both sides.
  */
 final readonly class WholesaleStockSyncWorkflow implements WorkflowInterface
 {

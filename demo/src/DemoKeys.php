@@ -28,8 +28,6 @@ final class DemoKeys
         // The roastery's ERP: sales reports, and wholesale syncs after a roast. Its keys expire soon.
         'roastery-erp-shop' => ['api' => 'shop', 'id' => 'roasteryerp1', 'plan' => 'partner', 'expires_at' => '2027-01-15', 'system' => 'roastery_erp'],
         'roastery-erp-wholesale' => ['api' => 'wholesale', 'id' => 'roasteryerp2', 'plan' => 'partner', 'expires_at' => '2027-01-15', 'system' => 'roastery_erp'],
-        // Fluxx's wholesale_stock_sync workflow, through the Signalbox client "wholesale_portal", which declares the link.
-        'wholesale-sync' => ['api' => 'wholesale', 'id' => 'wholesync001', 'plan' => 'partner'],
     ];
 
     public static function key(string $consumer): string

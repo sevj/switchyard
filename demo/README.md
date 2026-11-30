@@ -74,7 +74,7 @@ configuration" with the id `config:<name>`. Each job is named after what it runs
 
 | Job | Every | Runs | Shows |
 | --- | --- | --- | --- |
-| `wholesale_stock_sync` | 2 min | Fluxx workflow | The cross-product flow: Fluxx reads the shop's stock and publishes it to the wholesale API that Tollbooth serves, through the Signalbox client `wholesale_portal` (consumer `wholesale-sync`). The portal refuses one call in 25 (503), which shows in the run report's anomalies, and a check step compares both sides, so runs often end `completed_with_warnings` |
+| `wholesale_stock_sync` | 2 min | Fluxx workflow | The cross-product flow: Fluxx reads the shop's stock and publishes it to the cafés' wholesale portal (a fake partner under `/fake/wholesale-portal`), through the Signalbox client `wholesale_portal` and its quota of 100 calls per 5 minutes. The portal refuses one call in 25 (503), which shows in the run report's anomalies, and a check step compares both sides, so runs often end `completed_with_warnings` |
 | `newsletter_export` | 4 min | Fluxx workflow | A loop of 6 pages of subscribers; every other run the mailing platform refuses page 3 (business error): a failed run and a failed batch to relaunch from the back office |
 | `green_lots_import` | 7 min | Fluxx workflow | Asks Verdant Imports for its lots and polls until the export is ready, then a loop whose batches discover more lots (3 in flight, an idle driver, the lot and its producer written in parallel and joined, an ordered link step) |
 | `green_offers_import` | 10 min | Fluxx workflow | Reads in a batch the offers Tollbooth received by mail (source `green_offers`, `pull: true`); an offer with the wrong separator is rejected on its own |
@@ -106,7 +106,7 @@ Two groups under `/api`, authenticated with `X-Api-Key`:
 | Group | Endpoints | Consumers |
 | --- | --- | --- |
 | `shop` (`/api/shop`) | `GET /products`, `GET /products/{sku}`, `POST /orders`, `GET /orders/{id}`, `GET /reports/sales` (slow, own limit of 20/minute) | `web-shop` (plan pro), `mobile-app` (plan free: its bursts get 429s), `cafe-portal-shop` (pro), `roastery-erp-shop` (partner), `reporting-tool` (pro) |
-| `wholesale` (`/api/wholesale`) | `GET /stock`, `PUT /stock/{sku}`, `POST /stock-syncs` (starts Fluxx's wholesale_stock_sync: the run's "Started by" opens the call, and the call lists the run under "Started") | `cafe-portal-wholesale` (pro), `wholesale-sync` (Fluxx), `roastery-erp-wholesale` (partner) |
+| `wholesale` (`/api/wholesale`) | `GET /stock`, `POST /stock-syncs` (starts Fluxx's wholesale_stock_sync: the run's "Started by" opens the call, and the call lists the run under "Started") | `cafe-portal-wholesale` (pro), `roastery-erp-wholesale` (partner) |
 
 A key opens one API: on the other one it is refused with a 403 ("This key gives access to the API shop,
 not to wholesale."). The cafés' portal and the roastery's ERP call both APIs, so each has two keys.
@@ -123,7 +123,6 @@ revoke actions have something to act on. The others are derived from the consume
 | cafe-portal-wholesale | wholesale | `tb_live_cafeportal01_cafeportalwholesaleEmber2026cafe` |
 | roastery-erp-shop | shop | `tb_live_roasteryerp1_roasteryerpshopEmber2026roastery` (expires on 2027-01-15) |
 | roastery-erp-wholesale | wholesale | `tb_live_roasteryerp2_roasteryerpwholesaleEmber2026roa` (expires on 2027-01-15) |
-| wholesale-sync | wholesale | `tb_live_wholesync001_wholesalesyncEmber2026wholesales` |
 
 ```
 curl -H "X-Api-Key: tb_live_webshop00001_webshopEmber2026webshopEmber2026" http://localhost:8090/api/shop/products/ER-GUJI-250
