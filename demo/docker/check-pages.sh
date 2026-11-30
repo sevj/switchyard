@@ -101,7 +101,7 @@ redirect() {
 # The old home redirects to the new one, which sends on to the first group's map.
 redirect /_tollbooth /switchyard/tollbooth
 redirect /_tollbooth/endpoints/shop /switchyard/tollbooth/apis/shop/endpoints
-redirect /_tollbooth/status/wholesale /switchyard/tollbooth/health
+redirect /_tollbooth/status/wholesale /switchyard/tollbooth/health  # which sends on to /switchyard#tollbooth
 redirect '/_tollbooth/requests/shop?status=4xx' '/switchyard/tollbooth/apis/shop/requests?status=4xx'
 # Tollbooth 0.32 put every screen under the API of a selector.
 redirect /switchyard/tollbooth/shop/endpoints/list_products /switchyard/tollbooth/apis/shop/endpoints/list_products
