@@ -2272,16 +2272,16 @@
         },
         {
             "name": "sevj/fluxx",
-            "version": "v2.0.0",
+            "version": "v2.0.1",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "c07efff6a6d3febdbc597494cb7b8b4b230dbf78"
+                "reference": "ea95c4ec9b2ac8f7681c6b5d634da30246e84703"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/c07efff6a6d3febdbc597494cb7b8b4b230dbf78",
-                "reference": "c07efff6a6d3febdbc597494cb7b8b4b230dbf78",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/ea95c4ec9b2ac8f7681c6b5d634da30246e84703",
+                "reference": "ea95c4ec9b2ac8f7681c6b5d634da30246e84703",
                 "shasum": ""
             },
             "require": {
@@ -2370,7 +2370,7 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-30T20:42:04+00:00"
+            "time": "2026-11-30T21:56:51+00:00"
         },
         {
             "name": "sevj/headway",
@@ -2808,16 +2808,16 @@
         },
         {
             "name": "sevj/tollbooth",
-            "version": "v1.0.0",
+            "version": "v1.1.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "0da94feb97e9f1d96aa2bc9f00f3ff9f7e9bee19"
+                "reference": "a6b6ae2cefbae2cfb6fdb37d8479c101a7b16cc0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/0da94feb97e9f1d96aa2bc9f00f3ff9f7e9bee19",
-                "reference": "0da94feb97e9f1d96aa2bc9f00f3ff9f7e9bee19",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/a6b6ae2cefbae2cfb6fdb37d8479c101a7b16cc0",
+                "reference": "a6b6ae2cefbae2cfb6fdb37d8479c101a7b16cc0",
                 "shasum": ""
             },
             "require": {
@@ -2855,6 +2855,7 @@
                 "league/flysystem": "^3.29",
                 "phpstan/phpstan": "^2.3",
                 "phpunit/phpunit": "^12.4 || ^13.4",
+                "predis/predis": "^2.2 || ^3.0",
                 "sevj/switchyard-contracts": "^1.5",
                 "symfony/browser-kit": "^7.4 || ^8.0",
                 "symfony/clock": "^7.4 || ^8.0",
@@ -2866,6 +2867,7 @@
             "suggest": {
                 "doctrine/doctrine-bundle": "To store monitored calls in a database configured by the application",
                 "dragonmantank/cron-expression": "For inbound expectations on a cron schedule (\"a file by 8:00 on weekdays\")",
+                "ext-redis": "To count rate limits on Redis over sliding windows, with one atomic script per limit and no lock (tollbooth.rate_limit.redis); predis/predis works too",
                 "league/flysystem": "To keep the raw contents of inbound receptions (tollbooth.inbound), and read partners' SFTP servers and buckets",
                 "sevj/switchyard-contracts": "To link the API calls Tollbooth serves to the Fluxx workflows they start, and (^1.3) to publish inbound deferred outcomes",
                 "symfony/messenger": "To handle inbound receptions after the partner got its answer",
@@ -2921,7 +2923,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-30T20:34:32+00:00"
+            "time": "2026-11-30T21:56:35+00:00"
         },
         {
             "name": "symfony/cache",
