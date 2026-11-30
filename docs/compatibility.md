@@ -19,7 +19,7 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 
 | Product | Version | switchyard-kit | switchyard-ui | switchyard-contracts (optional) |
 | --- | --- | --- | --- | --- |
-| Fluxx | 2.1 | ^1.5 | ^1.4 | ^1.5: as 2.0, and what a run and its steps started |
+| Fluxx | 2.8 | ^1.5 | ^1.4 | ^1.5: as 2.0, and what a run and its steps started |
 | Fluxx | 2.0 | ^1.4 | ^1.4 | ^1.5: Headway schedules and is told when a run ends, links, alerts, Signalbox quotas |
 | Tollbooth | 1.2 | ^1.5 | ^1.4 | ^1.5: as 1.1, what a call started read through the kit |
 | Tollbooth | 1.0, 1.1 | ^1.4 | ^1.4 | ^1.5: links, inbound deferred outcomes |
@@ -36,7 +36,10 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 | Flagman | 0.2 | ^1.0 | ^1.0 | ^0.3 or ^1.0 (required) |
 
 Fluxx 2.0 gathers what was first published as 2.0.0 to 2.7.0: those tags were replaced by the one 2.0.0, so a
-host pinned to one of them moves to ^2.0.
+host pinned to one of them moves to ^2.0. Fluxx 2.8.0 was first published as 2.1.0 on 2026-12-01, a number those
+releases had used: a host that installed it moves to ^2.8, the code is the same. A Composer cache that still holds
+the old 2.x tags refuses the new ones ("would clobber existing tag"): delete its `vcs/git-github.com-sevj-fluxx.git`
+folder, and the `vendor/sevj/fluxx` clone of an install from source, then install again.
 
 The demo host (`demo/`) always runs the latest release of each: its `composer.lock` is the set
 tested together.
