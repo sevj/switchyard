@@ -36,9 +36,7 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 | Flagman | 0.2 | ^1.0 | ^1.0 | ^0.3 or ^1.0 (required) |
 
 Fluxx 2.0 gathers what was first published as 2.0.0 to 2.7.0: those tags were replaced by the one 2.0.0, so a
-host pinned to one of them moves to ^2.0. A Composer cache that still holds those old tags refuses the new 2.1.0
-("would clobber existing tag"): delete its `vcs/git-github.com-sevj-fluxx.git` folder, and the `vendor/sevj/fluxx`
-clone of an install from source, then install again.
+host pinned to one of them moves to ^2.0.
 
 The demo host (`demo/`) always runs the latest release of each: its `composer.lock` is the set
 tested together.
