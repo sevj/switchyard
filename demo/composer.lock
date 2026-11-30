@@ -2176,12 +2176,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/flagman.git",
-                "reference": "023d1d7bab7c536b044349fd98e034aceee74aab"
+                "reference": "236b43bebb26fce282ec16f163df782e5ecd036b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/flagman/zipball/023d1d7bab7c536b044349fd98e034aceee74aab",
-                "reference": "023d1d7bab7c536b044349fd98e034aceee74aab",
+                "url": "https://api.github.com/repos/sevj/flagman/zipball/236b43bebb26fce282ec16f163df782e5ecd036b",
+                "reference": "236b43bebb26fce282ec16f163df782e5ecd036b",
                 "shasum": ""
             },
             "require": {
@@ -2268,7 +2268,7 @@
                 "notifications",
                 "symfony"
             ],
-            "time": "2026-11-30T14:21:24+00:00"
+            "time": "2026-11-30T14:32:51+00:00"
         },
         {
             "name": "sevj/fluxx",
@@ -2276,12 +2276,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "70a7ba7f4cd39701f882bcef91e8f89ae5df2fc5"
+                "reference": "8d9c610147fb3537eef36cb39a1049ae00117907"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/70a7ba7f4cd39701f882bcef91e8f89ae5df2fc5",
-                "reference": "70a7ba7f4cd39701f882bcef91e8f89ae5df2fc5",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/8d9c610147fb3537eef36cb39a1049ae00117907",
+                "reference": "8d9c610147fb3537eef36cb39a1049ae00117907",
                 "shasum": ""
             },
             "require": {
@@ -2370,7 +2370,7 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-30T13:59:06+00:00"
+            "time": "2026-11-30T14:32:40+00:00"
         },
         {
             "name": "sevj/headway",
@@ -2378,12 +2378,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/headway.git",
-                "reference": "355eaa3e3bcf40a4979396bdce7f27d2e3debd9a"
+                "reference": "fd8e026b3e9027a9b7602cab35f1054acda7c642"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/headway/zipball/355eaa3e3bcf40a4979396bdce7f27d2e3debd9a",
-                "reference": "355eaa3e3bcf40a4979396bdce7f27d2e3debd9a",
+                "url": "https://api.github.com/repos/sevj/headway/zipball/fd8e026b3e9027a9b7602cab35f1054acda7c642",
+                "reference": "fd8e026b3e9027a9b7602cab35f1054acda7c642",
                 "shasum": ""
             },
             "require": {
@@ -2467,7 +2467,7 @@
                 "scheduler",
                 "symfony"
             ],
-            "time": "2026-11-30T13:53:25+00:00"
+            "time": "2026-11-30T14:32:48+00:00"
         },
         {
             "name": "sevj/signalbox",
@@ -2475,12 +2475,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/signalbox.git",
-                "reference": "8c5c49f1bae8494e03937aa279af40a1026bc2ad"
+                "reference": "be579fcb31c5c1b6083aff8d8668e26c38674a53"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/signalbox/zipball/8c5c49f1bae8494e03937aa279af40a1026bc2ad",
-                "reference": "8c5c49f1bae8494e03937aa279af40a1026bc2ad",
+                "url": "https://api.github.com/repos/sevj/signalbox/zipball/be579fcb31c5c1b6083aff8d8668e26c38674a53",
+                "reference": "be579fcb31c5c1b6083aff8d8668e26c38674a53",
                 "shasum": ""
             },
             "require": {
@@ -2567,7 +2567,7 @@
                 "partners",
                 "symfony"
             ],
-            "time": "2026-11-30T13:29:23+00:00"
+            "time": "2026-11-30T14:32:55+00:00"
         },
         {
             "name": "sevj/switchyard-contracts",
@@ -2643,12 +2643,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "b353d987c5eb0d43d5a1a413f1912fd52d109e3f"
+                "reference": "362510f80d4a88c0d52bed987f5e0c693bc29e3f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/b353d987c5eb0d43d5a1a413f1912fd52d109e3f",
-                "reference": "b353d987c5eb0d43d5a1a413f1912fd52d109e3f",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/362510f80d4a88c0d52bed987f5e0c693bc29e3f",
+                "reference": "362510f80d4a88c0d52bed987f5e0c693bc29e3f",
                 "shasum": ""
             },
             "require": {
@@ -2725,7 +2725,7 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-11-30T13:37:03+00:00"
+            "time": "2026-11-30T14:29:24+00:00"
         },
         {
             "name": "sevj/switchyard-ui",
@@ -2807,12 +2807,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "7282917ee7820adaff779b504e75f10787102c62"
+                "reference": "cdfa7cbe53cb0b7c9655b77192a63846e470e184"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/7282917ee7820adaff779b504e75f10787102c62",
-                "reference": "7282917ee7820adaff779b504e75f10787102c62",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/cdfa7cbe53cb0b7c9655b77192a63846e470e184",
+                "reference": "cdfa7cbe53cb0b7c9655b77192a63846e470e184",
                 "shasum": ""
             },
             "require": {
@@ -2916,7 +2916,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-30T14:26:54+00:00"
+            "time": "2026-11-30T14:32:44+00:00"
         },
         {
             "name": "symfony/cache",
