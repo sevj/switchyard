@@ -50,21 +50,23 @@ final class DemoKernel extends Kernel
         Command\SetupCommand::class,
         Command\LaunchCommand::class,
         Command\TrafficCommand::class,
-        Workflow\CatalogSyncWorkflow::class,
-        Workflow\SnowballWorkflow::class,
-        Workflow\FailingPagesWorkflow::class,
-        Workflow\StockFeedWorkflow::class,
-        Api\Catalog\ListProducts::class,
-        Api\Catalog\GetProduct::class,
-        Api\Catalog\CreateOrder::class,
-        Api\Catalog\GetOrder::class,
-        Api\Catalog\SalesReport::class,
-        Api\Catalog\RequestStockSync::class,
-        Api\Partner\ListStock::class,
-        Api\Partner\UpdateStock::class,
+        Workflow\WholesaleStockSyncWorkflow::class,
+        Workflow\GreenLotsImportWorkflow::class,
+        Workflow\NewsletterExportWorkflow::class,
+        Workflow\WarehouseStockImportWorkflow::class,
+        Workflow\GreenOffersImportWorkflow::class,
+        Api\Shop\ListProducts::class,
+        Api\Shop\GetProduct::class,
+        Api\Shop\CreateOrder::class,
+        Api\Shop\GetOrder::class,
+        Api\Shop\SalesReport::class,
+        Api\Wholesale\RequestStockSync::class,
+        Api\Wholesale\ListStock::class,
         Outbound\FakeCrm::class,
-        Outbound\CrmCallsCommand::class,
-        Outbound\CarrierDropCommand::class,
+        Outbound\FakeMailcrest::class,
+        Outbound\FakeWholesalePortal::class,
+        Outbound\CrmSyncCommand::class,
+        Outbound\ShipmentsCommand::class,
     ];
 
     public function registerBundles(): iterable
@@ -111,6 +113,8 @@ final class DemoKernel extends Kernel
             'property_info' => ['enabled' => true],
             'router' => ['utf8' => true, 'default_uri' => 'http://localhost:8090'],
             'lock' => 'redis://redis:6379',
+            // Signalbox's quota counters: in Redis, shared by the web server and every worker.
+            'cache' => ['pools' => ['cache.quotas' => ['adapter' => 'cache.adapter.redis', 'provider' => 'redis://redis:6379']]],
             'mailer' => ['dsn' => '%env(MAILER_DSN)%'],
             'http_client' => [
             ],
@@ -184,45 +188,79 @@ final class DemoKernel extends Kernel
             'health' => ['token' => '%env(SWITCHYARD_HEALTH_TOKEN)%'],
             // Who the partners are; each product adds what it knows about them on /switchyard/partners.
             'partners' => [
-                'carrier' => [
-                    'name' => 'Carrier Express',
+                'parcelway' => [
+                    'name' => 'Parcelway',
                     'owner' => 'admin@demo.test',
                     'contacts' => [
-                        ['name' => 'IT desk', 'email' => 'it@carrier.example', 'role' => 'technical'],
-                        ['name' => 'Night shift', 'phone' => '+33 1 23 45 67 89', 'role' => 'on-call'],
+                        ['name' => 'Integration desk', 'email' => 'integration@parcelway.example', 'role' => 'technical'],
+                        ['name' => 'Night hub', 'phone' => '+33 4 72 00 00 00', 'role' => 'on-call'],
                     ],
-                    'links' => ['status' => 'https://status.carrier.example', 'SFTP guide' => 'https://docs.carrier.example/sftp'],
-                    'notes' => 'Order files go to /outbox every 5 minutes; an ack file per order file comes back in /inbox.',
+                    'links' => ['status' => 'https://status.parcelway.example', 'SFTP guide' => 'https://docs.parcelway.example/sftp'],
+                    'notes' => 'The carrier. Shipment files go to /outbox every 5 minutes; an ack file per shipment file comes back in /inbox.',
                 ],
-                'supplier' => [
-                    'name' => 'Supplier & Co',
-                    'contacts' => [['name' => 'Sales', 'email' => 'sales@supplier.example', 'role' => 'business']],
+                'northdock' => [
+                    'name' => 'Northdock Logistics',
+                    'contacts' => [['name' => 'Lyon warehouse', 'email' => 'lyon@northdock.example', 'role' => 'business']],
+                    'notes' => 'The warehouse that stores and packs the bags. Drops a stock count in its bucket every 2 hours at least.',
                 ],
-                'paybox' => ['name' => 'Paybox payments', 'links' => ['dashboard' => 'https://dashboard.paybox.example']],
+                'verdant' => [
+                    'name' => 'Verdant Imports',
+                    'contacts' => [['name' => 'Green coffee desk', 'email' => 'offers@verdant.example', 'role' => 'business']],
+                    'notes' => 'The green coffee importer. Mails its offers to green@ember.test and exports its lots on request.',
+                ],
+                'paynest' => ['name' => 'Paynest', 'links' => ['dashboard' => 'https://dashboard.paynest.example'], 'notes' => 'The payment provider of the shop.'],
+                'loopline' => ['name' => 'Loopline CRM', 'links' => ['API docs' => 'https://developer.loopline.example'], 'notes' => 'The CRM: customers and their loyalty tier.'],
+                'mailcrest' => ['name' => 'Mailcrest', 'links' => ['dashboard' => 'https://app.mailcrest.example'], 'notes' => 'The mailing platform: the newsletter subscribers go there.'],
+                'cafes' => ['name' => 'Partner cafés', 'notes' => 'The cafés that buy wholesale, through their ordering portal.'],
+            ],
+            // The roastery's own systems, drawn as stations on the yard plan: they call the API like partners do.
+            'systems' => [
+                'web_shop' => ['name' => 'Online shop', 'kind' => 'service'],
+                'mobile_app' => ['name' => 'Phone app', 'kind' => 'service'],
+                'roastery_erp' => ['name' => 'Roastery ERP', 'kind' => 'service'],
             ],
             // What is edited from the screens is kept here, on top of the configuration.
             'partner_storage' => ['enabled' => true],
         ]);
 
-        // Headway runs the products' maintenance tasks and the jobs on Fluxx's workflows: no crontab.
-        $container->extension('headway', ['connection' => 'default']);
+        // Headway runs the products' maintenance tasks and Ember Roastery's timetable: no crontab. The
+        // timetable is declared here, like a host would: each job is named after what it runs.
+        $container->extension('headway', [
+            'connection' => 'default',
+            'schedule' => [
+                'wholesale_stock_sync' => ['target' => 'fluxx.workflow.wholesale_stock_sync', 'schedule' => '2 minutes'],
+                'newsletter_export' => ['target' => 'fluxx.workflow.newsletter_export', 'schedule' => '4 minutes'],
+                'green_lots_import' => ['target' => 'fluxx.workflow.green_lots_import', 'schedule' => '7 minutes'],
+                // Fluxx reads the green coffee offers Tollbooth received by mail (source "pull: true") in batches.
+                'green_offers_import' => ['target' => 'fluxx.workflow.green_offers_import', 'schedule' => '10 minutes'],
+                // Signalbox: the new customers go to Loopline, the CRM.
+                'crm_sync' => ['target' => 'app.command.demo:crm-sync', 'schedule' => '2 minutes'],
+                // Signalbox: the last orders go to Parcelway as a shipment file.
+                'shipments' => ['target' => 'app.command.demo:shipments', 'schedule' => '5 minutes'],
+            ],
+        ]);
 
         // Flagman turns the products' signals into alerts; the demo sends no mail (MAILER_DSN is null).
-        $container->extension('flagman', ['sender' => 'alerts@demo.test']);
+        $container->extension('flagman', ['sender' => 'alerts@ember.test']);
 
-        // Signalbox watches the demo's calls to a fake CRM it serves itself under /fake/crm: one-minute
-        // OAuth2 tokens, tokens revoked early, refused contacts, HTML error pages, slow answers.
+        // Signalbox watches the shop's calls to Loopline, a fake CRM the demo serves itself under /fake/crm:
+        // one-minute OAuth2 tokens, tokens revoked early, refused contacts, HTML error pages, slow answers.
         $container->extension('signalbox', [
             // The demo's cache.app lives on a volume every container mounts: shared.
             'token_cache_shared' => true,
-            // Order files dropped at the fake carrier (demo:carrier-drop, every 5 minutes through Headway).
+            'rate_limit' => ['cache_pool' => 'cache.quotas'],
+            // Shipment files dropped at Parcelway (demo:shipments, every 5 minutes through Headway).
             'files' => [
-                'carrier' => ['storage' => 'demo.carrier_storage', 'keep' => true, 'expires_at' => '2027-01-15'],
+                'parcelway' => ['storage' => 'demo.carrier_storage', 'keep' => true, 'expires_at' => '2027-01-15', 'answer_within' => '15 minutes'],
             ],
             'partners' => [
-                'crm' => [
+                'loopline' => [
                     'base_uri' => 'http://web:8000/fake/crm/',
                     'timeout' => 2,
+                    // The endpoints it calls: each call and its problems are grouped under one of them.
+                    'paths' => ['POST /contacts', 'GET /contacts/{id}', 'POST /oauth/token'],
+                    // Its quota: a call over it is held, and the Fluxx step that makes it waits.
+                    'limits' => ['60/minute'],
                     'auth' => [
                         'type' => 'client_credentials',
                         'token_url' => 'http://web:8000/fake/crm/oauth/token',
@@ -232,12 +270,25 @@ final class DemoKernel extends Kernel
                     ],
                     'log' => ['bodies' => 'failures'],
                 ],
-                // The demo's own partner API (served by Tollbooth), called by the catalog_sync workflow:
-                // its calls name the Fluxx step that made them.
-                'partner_api' => [
-                    'base_uri' => 'http://web:8000/api/partner/',
+                // Mailcrest, the mailing platform (a fake the demo serves under /fake/mailcrest), called by the
+                // newsletter_export workflow: page 3 is refused one run in eight.
+                'mailcrest' => [
+                    'base_uri' => 'http://web:8000/fake/mailcrest/',
                     'timeout' => 5,
-                    'auth' => ['type' => 'api_key', 'name' => 'X-Api-Key', 'value' => DemoKeys::key('fluxx-sync')],
+                    'auth' => ['type' => 'api_key', 'name' => 'X-Mailcrest-Key', 'value' => Outbound\FakeMailcrest::API_KEY],
+                    'log' => ['bodies' => 'failures'],
+                ],
+                // The cafés' wholesale portal (a fake the demo serves under /fake/wholesale-portal), called by
+                // the wholesale_stock_sync workflow: its calls name the Fluxx step that made them.
+                'wholesale_portal' => [
+                    'base_uri' => 'http://web:8000/fake/wholesale-portal/',
+                    'partner_key' => 'cafes',
+                    'timeout' => 5,
+                    'paths' => ['PUT /stock/{sku}'],
+                    // 36 PUTs a run, a run every 2 minutes: about one run in three goes over and waits, as
+                    // "waiting" in Fluxx, until the window frees calls, then publishes again.
+                    'limits' => ['100/5 minutes'],
+                    'auth' => ['type' => 'api_key', 'name' => 'X-Portal-Key', 'value' => Outbound\FakeWholesalePortal::API_KEY],
                 ],
             ],
         ]);
@@ -257,14 +308,16 @@ final class DemoKernel extends Kernel
                 'doctrine_keys' => ['enabled' => true],
             ],
             'groups' => [
-                'catalog' => [
-                    'namespace' => 'Switchyard\\Demo\\Api\\Catalog',
-                    'prefix' => '/catalog',
+                // What the shop and the app call: the coffees, the orders, the sales.
+                'shop' => [
+                    'namespace' => 'Switchyard\\Demo\\Api\\Shop',
+                    'prefix' => '/shop',
                     'output' => ['case' => 'snake_case'],
                 ],
-                'partner' => [
-                    'namespace' => 'Switchyard\\Demo\\Api\\Partner',
-                    'prefix' => '/partner',
+                // What the cafés' portal and the wholesale sync call: the stock open to wholesale orders.
+                'wholesale' => [
+                    'namespace' => 'Switchyard\\Demo\\Api\\Wholesale',
+                    'prefix' => '/wholesale',
                     'output' => ['case' => 'snake_case'],
                     'rate_limits' => ['3000/hour'],
                 ],
@@ -281,68 +334,60 @@ final class DemoKernel extends Kernel
                 'anonymous_plan' => 'free',
             ],
             'monitoring' => ['enabled' => true, 'connection' => 'default'],
-            'docs' => ['title' => 'Switchyard demo API', 'version' => '1.0.0'],
+            'docs' => ['title' => 'Ember Roastery API', 'version' => '1.0.0'],
             'health' => ['token' => 'demo'],
-            // What partners send outside the API, played by demo:partners (the "partners" service).
+            // What the partners send outside the API, played by demo:partners (the "partners" service).
             'inbound' => [
                 'enabled' => true,
                 'local_directory' => '/cache/inbound',
                 'sources' => [
-                    // A payment provider's webhooks, signed like Stripe's.
-                    'payments' => [
-                        'channel' => 'webhook',
-                        'partner' => 'paybox',
-                        'path' => '/hooks/payments',
-                        'verify' => ['type' => 'hmac', 'header' => 'Pay-Signature', 'secret' => '%env(PAYMENTS_WEBHOOK_SECRET)%', 'scheme' => 'timestamped'],
-                        'event_id' => 'id',
-                        'expect' => ['every' => '10 minutes'],
-                        'handler' => Inbound\PaymentEventsHandler::class,
-                    ],
-                    // The carrier answers each order file Signalbox drops in /outbox with an ack file in /inbox.
+                    // Paynest's payment webhooks are declared with #[Webhook] on Inbound\PaymentEventsHandler.
+                    // Parcelway answers each shipment file Signalbox drops in /outbox with an ack file in /inbox.
                     'carrier_acks' => [
                         'channel' => 'files',
-                        'partner' => 'carrier',
+                        'partner' => 'parcelway',
                         'storage' => 'demo.carrier_storage',
                         'path' => '/inbox',
                         'pattern' => 'ack-*.csv',
                         'stable_for' => '10 seconds',
                         'after' => ['move_to' => '/inbox/done'],
                         'poll_every' => '1 minute',
-                        // An ack for each order file, and orders leave every 5 minutes.
+                        // An ack for each shipment file, and shipments leave every 5 minutes.
                         'expect' => ['every' => '15 minutes'],
                         'credentials_expire_at' => '2027-01-15',
                         'handler' => Inbound\CarrierAckHandler::class,
-                        // ack-orders-….csv answers orders-….csv: one outcome per order, which Signalbox attaches to the drop.
+                        // ack-shipments-….csv answers shipments-….csv: one outcome per order, which Signalbox attaches to the drop.
                         'outcomes' => ['reference' => '/^ack-(?<reference>.+)$/', 'reader' => Inbound\CarrierAckReader::class],
                     ],
-                    // The supplier exports its stock to its bucket; we delete what we read.
-                    'stock_feed' => [
+                    // Northdock drops its stock counts in its bucket; we delete what we read.
+                    'warehouse_stock' => [
                         'channel' => 'files',
-                        'partner' => 'supplier',
-                        'storage' => 'demo.supplier_bucket',
-                        'path' => '/feed',
+                        'partner' => 'northdock',
+                        'storage' => 'demo.warehouse_bucket',
+                        'path' => '/stock',
                         'pattern' => 'stock-*.json',
                         'stable_for' => '5 seconds',
                         'after' => 'delete',
                         'poll_every' => '2 minutes',
                         'retention' => ['content' => '7 days'],
                         // A Fluxx workflow, not a handler: its run has the reception as its cause.
-                        'workflow' => 'stock_feed_import',
-                        // The supplier exports at least every 2 hours, at :00 (cron schedule).
+                        'workflow' => 'warehouse_stock_import',
+                        // The warehouse counts at least every 2 hours, at :00 (cron schedule).
                         'expect' => ['schedule' => '0 */2 * * *', 'grace' => '15 minutes'],
                     ],
-                    // The supplier's price lists, CSV attachments to prices@us.test.
-                    'price_lists' => [
+                    // Verdant Imports' green coffee offers, CSV attachments to green@ember.test.
+                    'green_offers' => [
                         'channel' => 'mailbox',
-                        'partner' => 'supplier',
-                        'mailbox' => '%env(SUPPLIER_IMAP_DSN)%',
-                        'from' => ['*@supplier.example'],
-                        'subject' => '/^price list/i',
+                        'partner' => 'verdant',
+                        'mailbox' => '%env(GREEN_IMAP_DSN)%',
+                        'from' => ['*@verdant.example'],
+                        'subject' => '/^green coffee offer/i',
                         'attachments' => '*.csv',
                         'after' => ['move_to' => 'Processed'],
                         'poll_every' => '2 minutes',
                         'expect' => ['every' => '30 minutes'],
-                        'handler' => Inbound\PriceListHandler::class,
+                        // Read in batches by the green_offers_import workflow, which Headway runs every 10 minutes.
+                        'pull' => true,
                     ],
                 ],
             ],
@@ -355,36 +400,37 @@ final class DemoKernel extends Kernel
             $services->set($class)->public();
         }
 
-        // The fake carrier's SFTP server: Signalbox drops orders in /outbox, Tollbooth reads acks in /inbox.
+        // Parcelway's SFTP server: Signalbox drops shipments in /outbox, Tollbooth reads acks in /inbox.
         $services->set('demo.carrier_storage', Filesystem::class)
             ->args([inline_service(SftpAdapter::class)->args([
                 inline_service(SftpConnectionProvider::class)->factory([SftpConnectionProvider::class, 'fromArray'])->args([[
                     'host' => 'sftp',
-                    'username' => 'carrier',
+                    'username' => 'ember',
                     'password' => '%env(CARRIER_SFTP_PASSWORD)%',
                     'timeout' => 5,
                 ]]),
                 '/',
             ])]);
 
-        // The supplier's bucket (S3 API).
+        // Northdock's bucket (S3 API).
         $services->set('demo.s3', S3Client::class)
             ->args([['endpoint' => 'http://s3:8333', 'pathStyleEndpoint' => true, 'region' => 'us-east-1', 'accessKeyId' => 'demo', 'accessKeySecret' => 'demo']]);
-        $services->set('demo.supplier_bucket', Filesystem::class)
+        $services->set('demo.warehouse_bucket', Filesystem::class)
             ->args([inline_service(AsyncAwsS3Adapter::class)->args([service('demo.s3'), Inbound\PartnersCommand::BUCKET])]);
 
-        foreach ([Inbound\PaymentEventsHandler::class, Inbound\CarrierAckHandler::class, Inbound\CarrierAckReader::class, Inbound\PriceListHandler::class] as $handler) {
+        foreach ([Inbound\PaymentEventsHandler::class, Inbound\CarrierAckHandler::class, Inbound\CarrierAckReader::class] as $handler) {
             $services->set($handler);
         }
         $services->set(Inbound\PartnersCommand::class)
             ->args([
                 service('http_client'),
                 service('demo.carrier_storage'),
-                service('demo.supplier_bucket'),
+                service('demo.warehouse_bucket'),
                 service('demo.s3'),
-                'http://web:8000/hooks/payments',
+                'http://web:8000/hooks/paynest',
                 '%env(PAYMENTS_WEBHOOK_SECRET)%',
                 'smtp://mail:3025',
+                service(Store::class),
             ]);
     }
 
@@ -400,5 +446,7 @@ final class DemoKernel extends Kernel
         $routes->add('fake_crm_token', '/fake/crm/oauth/token')->controller([Outbound\FakeCrm::class, 'token'])->methods(['POST']);
         $routes->add('fake_crm_contact', '/fake/crm/contacts/{id}')->controller([Outbound\FakeCrm::class, 'contact'])->methods(['GET']);
         $routes->add('fake_crm_contacts', '/fake/crm/contacts')->controller([Outbound\FakeCrm::class, 'createContact'])->methods(['POST']);
+        $routes->add('fake_mailcrest_subscribers', '/fake/mailcrest/lists/newsletter/subscribers')->controller([Outbound\FakeMailcrest::class, 'subscribers'])->methods(['POST']);
+        $routes->add('fake_wholesale_portal_stock', '/fake/wholesale-portal/stock/{sku}')->controller([Outbound\FakeWholesalePortal::class, 'stock'])->methods(['PUT']);
     }
 }

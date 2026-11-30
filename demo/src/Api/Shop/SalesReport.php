@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Switchyard\Demo\Api\Catalog;
+namespace Switchyard\Demo\Api\Shop;
 
 use Switchyard\Demo\Model\SalesView;
 use Switchyard\Demo\Store;

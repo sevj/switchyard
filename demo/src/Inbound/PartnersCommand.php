@@ -7,6 +7,8 @@ namespace Switchyard\Demo\Inbound;
 use AsyncAws\S3\S3Client;
 use League\Flysystem\FileAttributes;
 use League\Flysystem\FilesystemOperator;
+use Switchyard\Demo\Catalog;
+use Switchyard\Demo\Store;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
@@ -16,29 +18,32 @@ use Symfony\Component\Mime\Email;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * Plays the partners that send things to the demo: what Tollbooth inbound receives.
+ * Plays Ember Roastery's partners, what Tollbooth inbound receives: Paynest's payment webhooks for the
+ * shop's orders, Parcelway's acknowledgements of the shipment files, Northdock's stock counts in its
+ * bucket, and Verdant Imports' green coffee offers by mail.
  */
-#[AsCommand('demo:partners', 'Play the partners: payment webhooks, carrier acknowledgements, stock feeds, price lists by mail')]
+#[AsCommand('demo:partners', 'Play the partners: payment webhooks, carrier acknowledgements, warehouse stock counts, green coffee offers by mail')]
 final class PartnersCommand
 {
-    public const string BUCKET = 'supplier-feed';
+    public const string BUCKET = 'northdock-exports';
 
     private ?string $lastEvent = null;
 
     public function __construct(
         private readonly HttpClientInterface $http,
         private readonly FilesystemOperator $carrier,
-        private readonly FilesystemOperator $supplier,
+        private readonly FilesystemOperator $warehouse,
         private readonly S3Client $s3,
         private readonly string $webhookUrl,
         private readonly string $webhookSecret,
         private readonly string $smtpDsn,
+        private readonly Store $store,
     ) {
     }
 
     public function __invoke(
         SymfonyStyle $io,
-        #[Option('Create the supplier\'s bucket, then stop')] bool $setup = false,
+        #[Option('Create the warehouse\'s bucket, then stop')] bool $setup = false,
         #[Option('One round, then stop')] bool $once = false,
         #[Option('Seconds between two rounds')] int $every = 20,
     ): int {
@@ -46,17 +51,17 @@ final class PartnersCommand
             if (!$this->s3->bucketExists(['Bucket' => self::BUCKET])->isSuccess()) {
                 $this->s3->createBucket(['Bucket' => self::BUCKET]);
             }
-            $io->success('The supplier\'s bucket is ready.');
+            $io->success('The warehouse\'s bucket is ready.');
 
             return Command::SUCCESS;
         }
 
         for ($round = 0; ; ++$round) {
             foreach ([
-                'payment' => fn (): string => $this->payment(),
-                'carrier' => fn (): string => $this->carrierAcks(),
-                'stock' => fn (): string => 0 === $round % 6 ? $this->stockFeed() : '',
-                'prices' => fn (): string => 0 === $round % 15 ? $this->priceList() : '',
+                'paynest' => fn (): string => $this->payment(),
+                'parcelway' => fn (): string => $this->carrierAcks(),
+                'northdock' => fn (): string => 0 === $round % 6 ? $this->stockCount() : '',
+                'verdant' => fn (): string => 0 === $round % 15 ? $this->greenOffer() : '',
             ] as $partner => $play) {
                 try {
                     $done = $play();
@@ -67,6 +72,7 @@ final class PartnersCommand
                     $io->writeln(\sprintf('[%s] %s failed: %s', date('H:i:s'), $partner, $exception->getMessage()));
                 }
             }
+
             if ($once) {
                 return Command::SUCCESS;
             }
@@ -74,18 +80,30 @@ final class PartnersCommand
         }
     }
 
+    /**
+     * Paynest tells the shop how the payment of a recent order went. Now and then the same event comes
+     * twice, or about an order the shop does not know yet, or signed with a secret rotated on their side.
+     */
     private function payment(): string
     {
         $roll = random_int(1, 100);
-        if ($roll <= 10 && null !== $this->lastEvent) {
+        if ($roll <= 3 && null !== $this->lastEvent) {
             $body = $this->lastEvent;
             $kind = 'delivered again';
         } else {
-            $order = $roll <= 20 ? 'X'.random_int(100, 999) : (string) random_int(10000, 99999);
+            $orders = $this->store->recentOrders(10);
+            if ([] === $orders) {
+                return '';
+            }
+            $order = $orders[array_rand($orders)];
+            if ($roll <= 5) {
+                // The payment page ran ahead of the shop: the order is not saved yet.
+                $order = ['id' => 'ord_'.bin2hex(random_bytes(5)), 'total_cents' => $order['total_cents']];
+            }
             $body = json_encode([
                 'id' => 'evt_'.bin2hex(random_bytes(6)),
-                'type' => random_int(1, 6) > 1 ? 'payment.succeeded' : 'payment.failed',
-                'data' => ['order' => $order, 'amount' => random_int(500, 25000)],
+                'type' => random_int(1, 20) > 1 ? 'payment.succeeded' : 'payment.failed',
+                'data' => ['order' => $order['id'], 'amount' => $order['total_cents'], 'currency' => 'EUR'],
             ], \JSON_THROW_ON_ERROR);
             $this->lastEvent = $body;
             $kind = 'sent';
@@ -94,13 +112,17 @@ final class PartnersCommand
         $timestamp = time();
         $signature = hash_hmac('sha256', $timestamp.'.'.$body, $roll >= 100 ? 'rotated-secret' : $this->webhookSecret);
         $response = $this->http->request('POST', $this->webhookUrl, [
-            'headers' => ['Content-Type' => 'application/json', 'Pay-Signature' => \sprintf('t=%d,v1=%s', $timestamp, $signature)],
+            'headers' => ['Content-Type' => 'application/json', 'Paynest-Signature' => \sprintf('t=%d,v1=%s', $timestamp, $signature)],
             'body' => $body,
         ]);
 
         return \sprintf('event %s, answered %d', $kind, $response->getStatusCode());
     }
 
+    /**
+     * Parcelway answers each shipment file the shop dropped with an ack file: one line per order,
+     * accepted or, rarely, refused. One file in a hundred comes back garbled.
+     */
     private function carrierAcks(): string
     {
         $acked = [];
@@ -116,10 +138,10 @@ final class PartnersCommand
 
             $lines = ['order_id;status;reason'];
             foreach (\array_slice(explode("\n", trim($this->carrier->read($item->path()))), 1) as $order) {
-                $reasons = ['unknown sku', 'address incomplete', 'over the weight limit'];
-                $lines[] = explode(';', $order)[0].';'.(random_int(1, 20) > 1 ? 'accepted;' : 'refused;'.$reasons[array_rand($reasons)]);
+                $reasons = ['address incomplete', 'postcode not served', 'parcel over 30 kg'];
+                $lines[] = explode(';', $order)[0].';'.(random_int(1, 60) > 1 ? 'accepted;' : 'refused;'.$reasons[array_rand($reasons)]);
             }
-            $content = random_int(1, 20) > 1 ? implode("\n", $lines)."\n" : "garbled\x00export\n";
+            $content = random_int(1, 100) > 1 ? implode("\n", $lines)."\n" : "garbled\x00export\n";
             $this->carrier->write($ack.'.part', $content);
             $this->carrier->move($ack.'.part', $ack);
             $acked[] = $name;
@@ -128,37 +150,52 @@ final class PartnersCommand
         return [] === $acked ? '' : 'acknowledged '.implode(', ', $acked);
     }
 
-    private function stockFeed(): string
+    /**
+     * Northdock counts the shelves and drops the count in its bucket. A product running low gets a fresh
+     * roast; now and then a discontinued bag is still on a shelf, and one file in forty is cut short.
+     */
+    private function stockCount(): string
     {
         $items = [];
-        for ($i = 0, $n = random_int(5, 30); $i < $n; ++$i) {
-            $items[] = ['sku' => \sprintf('AB-%04d', random_int(1, 9999)), 'quantity' => random_int(0, 500)];
+        foreach ($this->store->shopStock() as $sku => $stock) {
+            $items[] = ['sku' => $sku, 'quantity' => $stock < 12 ? $stock + random_int(30, 60) : $stock];
         }
-        $json = json_encode(['exported_at' => date('c'), 'items' => $items], \JSON_THROW_ON_ERROR);
-        if (1 === random_int(1, 8)) {
+        if (1 === random_int(1, 12)) {
+            $items[] = ['sku' => 'ER-KONA-250', 'quantity' => random_int(1, 6)];
+        }
+
+        $json = json_encode(['warehouse' => 'Northdock Lyon', 'counted_at' => date('c'), 'items' => $items], \JSON_THROW_ON_ERROR);
+        if (1 === random_int(1, 40)) {
             $json = substr($json, 0, (int) (\strlen($json) / 2));
         }
-        $name = 'feed/stock-'.date('Ymd-His').'.json';
-        $this->supplier->write($name, $json);
+        $name = 'stock/stock-'.date('Ymd-His').'.json';
+        $this->warehouse->write($name, $json);
 
         return $name.' uploaded';
     }
 
-    private function priceList(): string
+    /**
+     * Verdant Imports mails its green coffee offers as a CSV. One in thirty comes with commas instead of
+     * semicolons (rejected by the import), and the mailbox also gets spam, which the source filters out.
+     */
+    private function greenOffer(): string
     {
-        $csv = "sku;price\n";
-        for ($i = 0, $n = random_int(3, 12); $i < $n; ++$i) {
-            $csv .= \sprintf("AB-%04d;%.2f\n", random_int(1, 9999), random_int(100, 9999) / 100);
+        $separator = 1 === random_int(1, 30) ? ',' : ';';
+        $csv = implode($separator, ['lot', 'origin', 'price_per_kg'])."\n";
+        $origins = Catalog::origins();
+        for ($i = 0, $n = random_int(3, 10); $i < $n; ++$i) {
+            $csv .= implode($separator, [\sprintf('VI-26-%04d', random_int(100, 999)), $origins[array_rand($origins)], \sprintf('%.2f', random_int(520, 1480) / 100)])."\n";
         }
-        $from = 1 === random_int(1, 5) ? 'promo@spam.example' : 'sales@supplier.example';
+
+        $from = 1 === random_int(1, 5) ? 'promo@spam.example' : 'offers@verdant.example';
         $email = new Email()
             ->from($from)
-            ->to('prices@us.test')
-            ->subject('Price list '.date('Y-m-d H:i'))
-            ->text("Hello,\n\nPlease find our new prices attached.\n")
-            ->attach($csv, 'prices-'.date('Ymd-Hi').'.csv', 'text/csv');
+            ->to('green@ember.test')
+            ->subject('Green coffee offer '.date('Y-m-d H:i'))
+            ->text("Hello Ember team,\n\nHere are the lots we can ship this month. Samples on request.\n\nVerdant Imports\n")
+            ->attach($csv, 'offer-'.date('Ymd-Hi').'.csv', 'text/csv');
         Transport::fromDsn($this->smtpDsn)->send($email);
 
-        return 'mail sent from '.$from;
+        return 'offer mailed from '.$from;
     }
 }

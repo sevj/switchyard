@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Switchyard\Demo\Command;
 
+use Switchyard\Demo\Catalog;
 use Switchyard\Demo\DemoKeys;
 use Switchyard\Demo\Store;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -15,8 +16,9 @@ use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\HttpKernel\TerminableInterface;
 
 /**
- * Calls the demo API as its consumers would, through the kernel (no network), so Tollbooth records
- * every call: successes, 404s, 409s, 422s, 401s without a key, and 429s from the mobile app's bursts.
+ * Calls Ember Roastery's API as its consumers would (the shop, the app, the cafés' portal, the ERP),
+ * through the kernel (no network), so Tollbooth records every call: successes, 404s, 409s when a coffee
+ * runs out, 422s, 401s without a key, and 429s from the mobile app's bursts.
  */
 #[AsCommand('demo:traffic', 'Send live calls to the demo API, as its consumers would, until stopped')]
 final readonly class TrafficCommand
@@ -60,28 +62,32 @@ final readonly class TrafficCommand
      */
     private function nextCalls(): array
     {
-        $product = \sprintf('p_%03d', random_int(1, 40));
+        $sku = Catalog::randomSku();
         $roll = random_int(1, 100);
 
-        // About every ten minutes at one call per second, the ERP asks for a stock sync: an API call that
-        // starts a Fluxx run, linked both ways (Tollbooth → Fluxx).
+        // About every ten minutes at one call per second, the ERP asks for a wholesale sync after a roast:
+        // an API call that starts a Fluxx run, linked both ways (Tollbooth → Fluxx).
         if (1 === random_int(1, 600)) {
-            return [['erp-connector', 'POST', '/catalog/stock-syncs', null]];
+            return [['roastery-erp-wholesale', 'POST', '/wholesale/stock-syncs', null]];
         }
 
         return match (true) {
-            $roll <= 18 => [['web-shop', 'GET', '/catalog/products?page='.random_int(1, 2), null]],
-            $roll <= 34 => [['web-shop', 'GET', '/catalog/products/'.(random_int(1, 20) > 1 ? $product : 'p_999'), null]],
-            $roll <= 48 => [['web-shop', 'POST', '/catalog/orders', random_int(1, 12) > 1
-                ? ['product_id' => $product, 'quantity' => random_int(1, 6)]
-                : ['product_id' => $product, 'quantity' => 0]]],
-            $roll <= 54 => [['web-shop', 'GET', '/catalog/orders/'.(random_int(1, 6) > 1 ? ($this->store->recentOrderId() ?? 'o_missing') : 'o_missing'), null]],
-            $roll <= 70 => [['mobile-app', 'GET', '/catalog/products?category='.['books', 'games', 'music', 'films'][random_int(0, 3)], null]],
-            // A burst: more calls in a few seconds than the free plan allows, so some get a 429.
-            $roll <= 74 => array_fill(0, 8, ['mobile-app', 'GET', '/catalog/products/'.$product, null]),
-            $roll <= 84 => [['erp-connector', 'GET', '/catalog/reports/sales', null]],
-            $roll <= 94 => [['erp-connector', 'GET', '/partner/stock', null]],
-            default => [[null, 'GET', '/catalog/products', null]],
+            $roll <= 16 => [['web-shop', 'GET', '/shop/products?page='.random_int(1, 2), null]],
+            // Now and then a link to a coffee the shop no longer sells.
+            $roll <= 30 => [['web-shop', 'GET', '/shop/products/'.(random_int(1, 100) > 1 ? $sku : 'ER-KONA-250'), null]],
+            $roll <= 44 => [['web-shop', 'POST', '/shop/orders', match (random_int(1, 80)) {
+                1 => ['sku' => $sku, 'quantity' => 0],
+                2 => ['sku' => 'kona-250', 'quantity' => 1],
+                default => ['sku' => $sku, 'quantity' => random_int(1, 4)],
+            }]],
+            $roll <= 50 => [['web-shop', 'GET', '/shop/orders/'.(random_int(1, 50) > 1 ? ($this->store->recentOrderId() ?? 'ord_0000000000') : 'ord_0000000000'), null]],
+            $roll <= 64 => [['mobile-app', 'GET', '/shop/products?category='.Catalog::CATEGORIES[random_int(0, 3)], null]],
+            // Rarely, a burst: more calls in a few seconds than the free plan allows, so some get a 429.
+            $roll <= 68 => 1 === random_int(1, 5) ? array_fill(0, 8, ['mobile-app', 'GET', '/shop/products/'.$sku, null]) : [['mobile-app', 'GET', '/shop/products/'.$sku, null]],
+            $roll <= 80 => [['cafe-portal-wholesale', 'GET', '/wholesale/stock', null]],
+            $roll <= 86 => [['cafe-portal-shop', 'GET', '/shop/products/'.$sku, null]],
+            $roll <= 94 => [['roastery-erp-shop', 'GET', '/shop/reports/sales', null]],
+            default => [[null, 'GET', '/shop/products', null]],
         };
     }
 

@@ -9,8 +9,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 final class OrderInput
 {
     #[Assert\NotBlank]
-    #[Assert\Regex('/^p_\d{3}$/')]
-    public string $productId = '';
+    #[Assert\Regex('/^ER-[A-Z]{4}-(250|1K|01)$/', message: 'Not an Ember Roastery SKU (ER-GUJI-250, for example).')]
+    public string $sku = '';
 
     #[Assert\Positive]
     #[Assert\LessThanOrEqual(20)]

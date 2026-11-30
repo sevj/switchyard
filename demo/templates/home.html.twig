@@ -1,6 +1,6 @@
 {#- The demo's home page, from the presentation mock-up validated on 2026-11-28. Public: it is the page before the login. -#}
 {%- import _self as pz -%}
-{%- set signalbox_mark = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="10.8" y="8" width="2.4" height="13" style="fill: var(--sy-text)"></rect><rect x="7" y="20" width="10" height="2.2" style="fill: var(--sy-text)"></rect><path d="M11.4 8.4 L20.4 3 L21.9 5.6 L12.9 11 Z" style="fill: var(--sy-accent)"></path><circle cx="12" cy="9.2" r="2.3" style="fill: var(--sy-text)"></circle></svg>' -%}
+{%- set signalbox_mark = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 11V6H3v14h8v-3" style="fill: none; stroke: var(--sy-text); stroke-width: 2"></path><rect x="11" y="7.5" width="10.5" height="3" style="fill: var(--sy-accent)"></rect><path d="M17.5 7.5h1.8v3h-1.8z" style="fill: var(--sy-side)"></path><circle cx="11" cy="9" r="2.3" style="fill: var(--sy-text)"></circle><path d="M7 14h10" style="fill: none; stroke: var(--sy-accent); stroke-width: 2.4"></path><path d="M16.5 11.4l4.6 2.6-4.6 2.6z" style="fill: var(--sy-accent)"></path></svg>' -%}
 {%- set suite_mark = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke: var(--sy-accent)"></path><path d="M1 12h14" style="stroke: var(--sy-edge)"></path></svg>' -%}
 {%- set marks = {signalbox: signalbox_mark}|merge(installed|map(p => p.mark)) -%}
 {%- macro mark(marks, id, cls = 'mini') -%}<span class="{{ cls }}">{{ (marks[id] ?? '')|raw }}</span>{%- endmacro -%}
@@ -10,23 +10,23 @@
 {%- set apps = [
     {id: 'fluxx', kind: 'workflows', lead: "Orchestre les synchros entre systèmes, étape par étape, et montre ce qui tourne, ce qui a échoué et pourquoi.",
      points: ['Étapes asynchrones via Symfony Messenger, avec reprises et verrous', 'Exécutions en direct : étape en cours, progression, dernière activité', "Relance d'une exécution entière ou à partir d'une étape", "Runtime : workers, verrous, file d'attente, messages en vol"],
-     demo: "CatalogSync, Snowball et FailingPages, qui échoue une fois sur deux exprès", links: [],
+     demo: "La synchro du stock vers le portail des cafés, l'import des lots de café vert, et l'export newsletter refusé une fois sur deux exprès", links: [],
      related_label: 'relié à', related: ['headway lance', 'tollbooth corrèle', 'flagman alerte'], package: 'sevj/fluxx'},
     {id: 'tollbooth', kind: 'API entrantes', lead: "Construit l'API de l'appli à partir de simples classes PHP, et garde la barrière : qui appelle, combien, avec quelles erreurs.",
      points: ['Un attribut par endpoint : routage, entrée validée, erreurs au format RFC 9457', 'Documentation OpenAPI générée et publiée', "Clés d'API, consommateurs, quotas et limites de débit", "Suivi des appels, carte de l'API et santé"],
-     demo: "Une API catalogue et une API partenaire, avec du trafic en continu", links: [{label: 'doc publique', url: '/_tollbooth/docs/catalog'}],
+     demo: "L'API de la boutique et celle du portail des cafés, avec du trafic en continu ; les paiements, accusés du transporteur, stocks de l'entrepôt et offres de café vert qui arrivent", links: [{label: 'doc publique', url: '/_tollbooth/docs/shop'}],
      related_label: 'relié à', related: ['fluxx : requête → exécution', 'flagman alerte'], package: 'sevj/tollbooth'},
     {id: 'headway', kind: 'horaire', lead: "Tient l'horaire de l'appli : les tâches récurrentes tournent sur Symfony Scheduler, plus besoin de crontab.",
      points: ['Chaque exécution enregistrée, avec sa durée et son résultat', 'Alerte quand une tâche échoue, est ratée ou dure trop longtemps', 'Lancer une tâche à la main, la mettre en pause', 'Déclencheur natif des workflows Fluxx'],
-     demo: "Les tâches qui lancent les workflows, et la maintenance des autres applis", links: [],
+     demo: "L'horaire du torréfacteur : chaque tâche porte le nom de ce qu'elle lance", links: [],
      related_label: 'relié à', related: ['lance fluxx', 'flagman alerte'], package: 'sevj/headway'},
     {id: 'flagman', kind: 'alertes', lead: "Transforme ce que les autres applis détectent en alertes envoyées aux bonnes personnes, sans spam.",
      points: ['Des règles : ce qui devient une alerte, sa gravité, qui est prévenu', "Une alerte regroupe toutes les occurrences d'un même problème", "Acquitter, mettre en silence ; l'alerte se résout seule quand le problème disparaît", 'Envoi par Symfony Notifier et Mailer'],
-     demo: "Les alertes nées des échecs de FailingPages (aucun mail ne part)", links: [],
+     demo: "Les alertes nées des workflows en échec et des paiements non traités (aucun mail ne part)", links: [],
      related_label: 'écoute', related: ['fluxx', 'tollbooth', 'headway', 'santé'], package: 'sevj/flagman'},
     {id: 'signalbox', kind: 'appels sortants', lead: "Une couche sous les clients HTTP de l'appli, pour que chaque partenaire ait les mêmes garanties sans les réécrire.",
      points: ["Jetons renouvelés avant d'expirer, par un seul worker à la fois", 'Erreurs du partenaire remontées lisiblement, pas « 400 Bad Request »', 'Historique des appels par partenaire et par exécution Fluxx'],
-     demo: 'Pas encore', design: 'docs/design/signalbox.md', links: [],
+     demo: 'Les appels au CRM Loopline, la synchro vers le portail des cafés, les fichiers d’expédition chez Parcelway et leurs accusés', design: 'docs/design/signalbox.md', links: [],
      related_label: 'symétrique de', related: ['tollbooth'], package: 'sevj/signalbox'},
 ] -%}
 <!doctype html>
@@ -78,7 +78,7 @@
 <body>
 <header class="sy-bar">
 <span class="sy-bar-brand">{{ suite_mark|raw }}SWITCHYARD</span>
-<span class="sy-mu">démo de la suite</span>
+<span class="sy-mu">démo de la suite · Ember Roastery, torréfacteur en ligne</span>
 <span style="margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap">
 <a class="sy-btn sm" href="#apps" style="text-decoration: none">Les applis</a>
 <a class="sy-btn sm" href="#demo" style="text-decoration: none">Lancer la démo</a>

@@ -8,7 +8,7 @@ final readonly class OrderView
 {
     public function __construct(
         public string $id,
-        public string $productId,
+        public string $sku,
         public int $quantity,
         public float $total,
         public \DateTimeImmutable $createdAt,

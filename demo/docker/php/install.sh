@@ -23,28 +23,26 @@ php bin/console tollbooth:plan:setup -q
 php bin/console headway:setup -q
 php bin/console demo:setup
 
-# Headway starts the demo workflows, as a host would schedule them ("create or change": safe to rerun).
-php bin/console headway:schedule catalog_sync_2min fluxx.workflow.catalog_sync "2 minutes" -q
-php bin/console headway:schedule contacts_export_4min fluxx.workflow.failing_pages "4 minutes" -q
-php bin/console headway:schedule media_import_7min fluxx.workflow.snowball "7 minutes" -q
-# Signalbox: calls to the fake CRM every 2 minutes, so the outbound log and its problems fill up.
-php bin/console headway:schedule crm_calls_2min app.command.demo:crm-calls "2 minutes" -q
-# Signalbox: an order file dropped at the fake carrier every 5 minutes.
-php bin/console headway:schedule carrier_drop_5min app.command.demo:carrier-drop "5 minutes" -q
+# Ember Roastery's timetable is declared in DemoKernel (headway.schedule). A demo installed before that
+# created the same jobs from the console: remove them, or each would run twice.
+for job in wholesale_stock_sync newsletter_export green_lots_import green_offers_import crm_sync shipments; do
+    php bin/console headway:unschedule "$job" -q 2>/dev/null || true
+done
 
 # One key stored in the database, so the dashboard's rotate and revoke actions have something to act on.
 if php bin/console dbal:run-sql "SELECT 1 FROM tollbooth_api_key WHERE name = 'reporting-tool'" | grep -q 'empty result set'; then
-    php bin/console tollbooth:api-key:generate reporting-tool --plan=pro --store -q
+    php bin/console tollbooth:api-key:generate reporting-tool --api=shop --plan=pro --store -q
 fi
 
-# Flagman: its tables, then two rules to start with ("--if-missing": safe to rerun). Headway runs its
+# Flagman: its tables, then three rules to start with ("--if-missing": safe to rerun). Headway runs its
 # evaluation every minute through the recurring task contract.
 php bin/console flagman:setup -q
 php bin/console signalbox:setup -q
-# Tollbooth inbound: its tables, then the supplier's bucket the fake partners write to. Headway polls the
+# Tollbooth inbound: its tables, then Northdock's bucket the fake warehouse writes to. Headway polls the
 # sources through the recurring task contract.
 php bin/console tollbooth:inbound:setup -q
 php bin/console switchyard:partner:setup -q
 php bin/console demo:partners --setup -q
 php bin/console flagman:rule:create switchyard.health.check "Suite health" --severity=critical --role=suite_admin --filter=status=critical --if-missing -q
 php bin/console flagman:rule:create fluxx.run.failed "Workflow failures" --role=fluxx:operator --if-missing -q
+php bin/console flagman:rule:create tollbooth.inbound.failed "Paynest events not handled" --role=tollbooth:operator --filter=source=payments --if-missing -q

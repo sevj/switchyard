@@ -11,15 +11,18 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * The demo's own chores, until stopped. Headway starts the workflows (jobs created by install.sh); this
- * only keeps their data moving: Contacts export fails one run in two, and the stock is restocked.
+ * The demo's one chore, until stopped. Headway starts the workflows (jobs created by install.sh) and the
+ * warehouse's counts keep the stock up; this only makes the mailing platform refuse the newsletter export
+ * one run in eight, so there is often a failed batch to relaunch.
  */
-#[AsCommand('demo:launch', 'Keep the demo data moving: flip the failing export and restock, until stopped')]
+#[AsCommand('demo:launch', 'Keep the demo data moving: the newsletter export fails one run in eight, until stopped')]
 final readonly class LaunchCommand
 {
-    /** Seconds between two flips of the failing export: about one Headway run of failing_pages. */
+    /** Seconds between two flips of the failure flag: about one Headway run of newsletter_export. */
     private const int FLIP_EVERY = 240;
-    private const int RESTOCK_EVERY = 300;
+
+    /** The flag is on for one round in this many. */
+    private const int FAIL_EVERY = 8;
 
     public function __construct(
         private Store $store,
@@ -28,27 +31,17 @@ final readonly class LaunchCommand
 
     public function __invoke(SymfonyStyle $io, #[Option('Stop after one round')] bool $once = false): int
     {
-        $nextFlip = time();
-        $nextRestock = time() + self::RESTOCK_EVERY;
-        $failing = false;
+        $round = 0;
 
         while (true) {
-            if ($nextFlip <= time()) {
-                $this->store->setFailingPages($failing = !$failing);
-                $io->writeln(\sprintf('%s  contacts export will %s', date('H:i:s'), $failing ? 'fail' : 'succeed'));
-                $nextFlip = time() + self::FLIP_EVERY;
-            }
-
-            if ($nextRestock <= time()) {
-                $io->writeln(\sprintf('%s  restocked %d products', date('H:i:s'), $this->store->restock()));
-                $nextRestock = time() + self::RESTOCK_EVERY;
-            }
+            $this->store->setNewsletterFails($failing = 0 === ++$round % self::FAIL_EVERY);
+            $io->writeln(\sprintf('%s  newsletter export will %s', date('H:i:s'), $failing ? 'be refused on page 3' : 'go through'));
 
             if ($once) {
                 return Command::SUCCESS;
             }
 
-            sleep(5);
+            sleep(self::FLIP_EVERY);
         }
     }
 }

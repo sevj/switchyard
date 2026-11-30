@@ -7,6 +7,9 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 
 | Package | Version | Needs | Promise |
 | --- | --- | --- | --- |
+| switchyard-ui | 1.4 | — | stable: the README's *Versioning* section |
+| switchyard-kit | 1.4 | switchyard-ui ^1.4; switchyard-contracts ^1.5 for the suite's links and partners | stable; `switchyard:setup`, the general page and the yard plan's badges are new |
+| switchyard-contracts | 1.5 | — | stable, except what is marked `@experimental` (`Link`, `TargetFinished`, `RetryLaterFailure`, the `Signal` namespace) |
 | switchyard-ui | 1.0 | — | stable: the README's *Versioning* section |
 | switchyard-kit | 1.0 | switchyard-ui ^1.0 | stable: the README's *Versioning* section, [UPGRADE-1.0](https://github.com/sevj/switchyard-kit/blob/main/UPGRADE-1.0.md) from 0.x |
 | switchyard-contracts | 1.0 | — | stable, except the `Signal` namespace, experimental until Flagman is stable |
@@ -15,17 +18,29 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 
 | Product | Version | switchyard-kit | switchyard-ui | switchyard-contracts (optional) |
 | --- | --- | --- | --- | --- |
-| Fluxx | 2.3 | ^1.0 | ^1.0 | ^1.0: Headway schedules, links with Tollbooth calls, alerts in Flagman |
-| Fluxx | 2.1, 2.2 | ^0.3.3 | ^0.1.4 | ^0.2 (2.2: links with Tollbooth calls) |
-| Fluxx | 2.0 | ^0.3 | ^0.1.4 | ^0.1 |
+| Fluxx | 2.0 | ^1.4 | ^1.4 | ^1.5: Headway schedules and is told when a run ends, links, alerts, Signalbox quotas |
+| Tollbooth | 1.0 | ^1.4 | ^1.4 | ^1.5: links, inbound deferred outcomes |
+| Headway | 1.0 | ^1.4 | ^1.4 | ^1.5 (required) |
+| Signalbox | 1.0 | ^1.4 | ^1.4 | ^1.5 (required) |
+| Flagman | 1.0 | ^1.4 | ^1.4 | ^1.5 (required) |
 | Tollbooth | 0.29 | ^1.0 | ^1.0 | ^1.0: links with Fluxx runs |
 | Tollbooth | 0.27, 0.28 | ^0.3 | ^0.1.8 | ^0.2 (0.28) |
 | Headway | 0.5 | ^1.0 | ^1.0 | ^0.1 to ^1.0 (required) |
 | Headway | 0.4 | ^0.2 or ^0.3 | ^0.1.8 | ^0.1 (0.4.1: up to ^0.3) |
 | Flagman | 0.2 | ^1.0 | ^1.0 | ^0.3 or ^1.0 (required) |
 
+Fluxx 2.0 gathers what was first published as 2.0.0 to 2.7.0: those tags were replaced by the one 2.0.0, so a
+host pinned to one of them moves to ^2.0.
+
 The demo host (`demo/`) always runs the latest release of each: its `composer.lock` is the set
 tested together.
+
+## Moving a host to the releases of 2026-11-30
+
+Update every package at once (the products need the kit 1.4, the UI 1.4 and the contracts 1.5), then run
+`bin/console switchyard:setup` once: it converts each product's tables to the suite's column types (dates,
+JSON, booleans, foreign keys) and records what it did; `--dump-sql` gives the SQL for a migration instead.
+A host that reads the products' tables directly reads each product's upgrade notes first.
 
 ## Moving a host to the 1.0 packages
 

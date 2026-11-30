@@ -11,14 +11,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * A fake partner CRM the demo calls through Signalbox, as difficult as the real ones: OAuth2 client credentials
+ * Loopline, the fake CRM the shop calls through Signalbox, as difficult as the real ones: OAuth2 client credentials
  * with one-minute tokens, a new token revokes the previous one, tokens revoked early now and then,
  * contacts refused with the reason in a list of errors, HTML error pages, slow answers.
  */
 final readonly class FakeCrm
 {
-    public const string CLIENT_ID = 'demo-client';
-    public const string CLIENT_SECRET = 'demo-secret';
+    public const string CLIENT_ID = 'ember-shop';
+    public const string CLIENT_SECRET = 'ember-shop-secret';
     private const string TOKEN = 'fake_crm.token';
 
     public function __construct(
@@ -33,7 +33,7 @@ final readonly class FakeCrm
             return new JsonResponse(['error' => 'invalid_client', 'error_description' => 'Client authentication failed'], 401);
         }
 
-        if (random_int(1, 100) <= 10) {
+        if (random_int(1, 100) <= 2) {
             return $this->htmlError(503, 'Service Temporarily Unavailable');
         }
 
@@ -48,7 +48,7 @@ final readonly class FakeCrm
 
     public function contact(Request $request, string $id): Response
     {
-        return $this->authorized($request) ?? new JsonResponse(['Id' => $id, 'Email' => 'contact'.$id.'@exemple.fr']);
+        return $this->authorized($request) ?? new JsonResponse(['Id' => $id, 'Email' => 'customer'.$id.'@example.com', 'LoyaltyTier' => ['bean', 'roast', 'ember'][(int) $id % 3]]);
     }
 
     public function createContact(Request $request): Response
@@ -62,11 +62,11 @@ final readonly class FakeCrm
             return new JsonResponse([['message' => 'Email: invalid email address: '.(\is_string($email) ? $email : '?'), 'errorCode' => 'INVALID_EMAIL_ADDRESS', 'fields' => ['Email']]], 400);
         }
 
-        $roll = random_int(1, 100);
-        if ($roll <= 5) {
+        $roll = random_int(1, 200);
+        if ($roll <= 1) {
             return $this->htmlError(500, 'Internal Server Error');
         }
-        if ($roll <= 8) {
+        if ($roll <= 4) {
             sleep(3);
         }
 
@@ -82,7 +82,7 @@ final readonly class FakeCrm
             return new JsonResponse(['error' => 'invalid_token', 'error_description' => 'Session expired or invalid'], 401);
         }
 
-        if (random_int(1, 100) <= 5) {
+        if (random_int(1, 100) <= 1) {
             $this->cache->deleteItem(self::TOKEN);
 
             return new JsonResponse(['error' => 'invalid_token', 'error_description' => 'Session expired or invalid'], 401);

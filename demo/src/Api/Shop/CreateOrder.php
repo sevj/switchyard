@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Switchyard\Demo\Api\Catalog;
+namespace Switchyard\Demo\Api\Shop;
 
 use Switchyard\Demo\Model\OrderInput;
 use Switchyard\Demo\Model\OrderView;
@@ -20,7 +20,7 @@ final readonly class CreateOrder
 
     public function __invoke(#[Body] OrderInput $input): OrderView
     {
-        return $this->store->order($input->productId, $input->quantity)
-            ?? throw new ConflictHttpException(\sprintf('Product "%s" does not exist or has fewer than %d in stock.', $input->productId, $input->quantity));
+        return $this->store->order($input->sku, $input->quantity)
+            ?? throw new ConflictHttpException(\sprintf('"%s" is not sold, or fewer than %d are left in stock.', $input->sku, $input->quantity));
     }
 }
