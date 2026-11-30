@@ -248,7 +248,7 @@ final class DemoKernel extends Kernel
             'token_cache_shared' => true,
             // Shipment files dropped at Parcelway (demo:shipments, every 5 minutes through Headway).
             'files' => [
-                'parcelway' => ['storage' => 'demo.carrier_storage', 'keep' => true, 'expires_at' => '2027-01-15'],
+                'parcelway' => ['storage' => 'demo.carrier_storage', 'keep' => true, 'expires_at' => '2027-01-15', 'answer_within' => '15 minutes'],
             ],
             'partners' => [
                 'loopline' => [
