@@ -34,7 +34,7 @@ final readonly class LaunchCommand
         $round = 0;
 
         while (true) {
-            $this->store->setNewsletterFails($failing = 0 === $round++ % self::FAIL_EVERY);
+            $this->store->setNewsletterFails($failing = 0 === ++$round % self::FAIL_EVERY);
             $io->writeln(\sprintf('%s  newsletter export will %s', date('H:i:s'), $failing ? 'be refused on page 3' : 'go through'));
 
             if ($once) {
