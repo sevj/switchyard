@@ -42,21 +42,21 @@ for workflow in $(psql "SELECT DISTINCT workflow_name FROM fluxx_workflow_run OR
 done
 
 # Headway: its screens, and one page per job.
-for path in /switchyard/headway/ /switchyard/headway/jobs /switchyard/headway/today /switchyard/headway/executions /switchyard/headway/health /switchyard/headway/jobs/new; do
+for path in /switchyard/headway/ /switchyard/headway/jobs /switchyard/headway/today /switchyard/headway/executions /switchyard/headway/jobs/new; do
     check "$path"
 done
 for job in $(docker compose exec -T web php bin/console headway:list 2>/dev/null | grep -oE "(config|screen):[a-z0-9_]*"); do
     check "/switchyard/headway/jobs/$job"
 done
 # Flagman: its screens and My notifications.
-for path in /switchyard/flagman/ /switchyard/flagman/alerts /switchyard/flagman/rules /switchyard/flagman/rules/new /switchyard/flagman/silences /switchyard/flagman/channels /switchyard/flagman/health /switchyard/me/notifications; do
+for path in /switchyard/flagman/ /switchyard/flagman/alerts /switchyard/flagman/rules /switchyard/flagman/rules/new /switchyard/flagman/silences /switchyard/flagman/channels /switchyard/me/notifications; do
     check "$path"
 done
 # Flagman: each rule with its two tabs, and the last alerts.
 for rule in $(psql "SELECT id FROM flagman_rule ORDER BY id LIMIT 4"); do check "/switchyard/flagman/rules/$rule"; check "/switchyard/flagman/rules/$rule/alerts"; done
 for alert in $(psql "SELECT id FROM flagman_alert ORDER BY id DESC LIMIT 2"); do check "/switchyard/flagman/alerts/$alert"; done
 # Signalbox: its screens, one problem and one send.
-for path in /switchyard/signalbox/ /switchyard/signalbox/partners /switchyard/signalbox/partners/loopline /switchyard/signalbox/problems "/switchyard/signalbox/problems?state=resolved" /switchyard/signalbox/sends "/switchyard/signalbox/sends?result=failed&period=7d" /switchyard/signalbox/health /switchyard/signalbox/blocked "/switchyard/signalbox/sends?channel=mail" "/switchyard/signalbox/sends?channel=file"; do
+for path in /switchyard/signalbox/ /switchyard/signalbox/partners /switchyard/signalbox/partners/loopline /switchyard/signalbox/problems "/switchyard/signalbox/problems?state=resolved" /switchyard/signalbox/sends "/switchyard/signalbox/sends?result=failed&period=7d" /switchyard/signalbox/blocked "/switchyard/signalbox/sends?channel=mail" "/switchyard/signalbox/sends?channel=file"; do
     check "$path"
 done
 for problem in $(psql "SELECT id FROM signalbox_problem ORDER BY last_seen DESC LIMIT 2"); do check "/switchyard/signalbox/problems/$problem"; done
@@ -72,7 +72,7 @@ for group in shop wholesale; do
     check "/switchyard/tollbooth/consumers?api=$group"
     check "/_tollbooth/docs/$group"
 done
-for screen in consumers health configuration; do
+for screen in consumers configuration; do
     check "/switchyard/tollbooth/$screen"
 done
 # The suite's partner pages: the list, each partner, the edit form.
@@ -101,7 +101,7 @@ redirect() {
 # The old home redirects to the new one, which sends on to the first group's map.
 redirect /_tollbooth /switchyard/tollbooth
 redirect /_tollbooth/endpoints/shop /switchyard/tollbooth/apis/shop/endpoints
-redirect /_tollbooth/status/wholesale /switchyard/tollbooth/health
+redirect /_tollbooth/status/wholesale /switchyard/tollbooth/health  # which sends on to /switchyard#tollbooth
 redirect '/_tollbooth/requests/shop?status=4xx' '/switchyard/tollbooth/apis/shop/requests?status=4xx'
 # Tollbooth 0.32 put every screen under the API of a selector.
 redirect /switchyard/tollbooth/shop/endpoints/list_products /switchyard/tollbooth/apis/shop/endpoints/list_products
@@ -138,7 +138,7 @@ if [ "$health" != 200 ] && [ "$health" != 503 ]; then FAILED=$((FAILED + 1)); fi
 echo "$health /switchyard/health.json (token, expected 200 or 503)"
 
 # Fluxx's admin screens: a suite admin gets them (FLUXX_ADMIN).
-for path in /switchyard/fluxx/runtime /switchyard/fluxx/runtime/snapshot /switchyard/fluxx/health \
+for path in /switchyard/fluxx/runtime /switchyard/fluxx/runtime/snapshot \
     "/switchyard/fluxx/configuration?tab=runtime" "/switchyard/fluxx/configuration?tab=daily_recap"; do
     check "$path"
 done
@@ -212,6 +212,9 @@ for needle in 'class="gp-hello"' 'id="produits"' 'id="tollbooth"' 'id="fluxx"' '
     if ! printf '%s' "$general" | grep -q "$needle"; then FAILED=$((FAILED + 1)); echo "missing on the general page: $needle"; fi
 done
 redirect /switchyard/health '/switchyard#produits'
+for product in tollbooth fluxx signalbox headway flagman; do
+    redirect "/switchyard/$product/health" "/switchyard#$product"
+done
 # Each linked object's page shows its tracks; a linked step of a workflow carries a chip to what it reaches.
 tracks() {
     page=$(curl -s -c "$JAR" -b "$JAR" "$BASE$1")
