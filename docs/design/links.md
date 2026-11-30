@@ -1,6 +1,6 @@
 # Links — every exchange between the products and the partners is declared
 
-Status: draft for the user, 2026-11-30. Read with [suite.md](suite.md), [tollbooth-inbound.md](tollbooth-inbound.md)
+Status: draft, the user's decisions of 2026-11-30 in section 9. Read with [suite.md](suite.md), [tollbooth-inbound.md](tollbooth-inbound.md)
 and [inbound-pull.md](inbound-pull.md).
 
 ## 1. Why
@@ -29,11 +29,12 @@ exchange that isn't declared can't be watched. So:
 ```php
 namespace Switchyard\Contracts\Link;
 
-/** One end of a link: an object of a product, or a partner. */
+/** One end of a link: an object of a product, a partner, or a system of the host. */
 final readonly class LinkEnd
 {
     public static function object(ObjectReference $reference): self; // tollbooth:source:warehouse_stock
     public static function partner(string $partnerKey): self;        // PartnerKey rules: parcelway
+    public static function system(string $systemKey): self;          // a host system: roastery_erp
 }
 
 enum LinkKind: string
@@ -145,9 +146,26 @@ final class PushContactsStep implements StepInterface { … }
 - On a Fluxx step class, the link starts from every workflow that uses the step.
 - On a Tollbooth handler, it starts from the source the handler serves.
 - On a command run by Headway, it starts from the job.
-- Elsewhere in the host, it starts from `host:<class>`, which the map draws as the application itself.
 
 A compiler pass in the kit collects the attributes. Nothing is read at run time.
+
+### The host's own systems (decided 2026-11-30)
+
+The code also talks to things the suite does not know: the ERP's database, a shared folder, the
+accounting tool. The host names them as **systems**, so the map draws each one as its own station instead
+of one "application" block:
+
+```yaml
+switchyard:
+    systems:
+        roastery_erp: { name: 'Roastery ERP', kind: database }
+        accounting:   { name: 'Accounting', kind: service }
+```
+
+An attribute then points at it: `#[Link(to: 'system:roastery_erp', kind: LinkKind::Calls)]` on the step
+that writes there. An end `system:x` that is not declared fails `switchyard:links:check`. A system
+is drawn on the side its links come from: a system that only receives is drawn with the outbound
+partners.
 
 ## 4. Undeclared traffic
 
@@ -193,6 +211,13 @@ The kit also ships a PHPUnit trait for hosts, `AssertsLinks`, so the same checks
   - moving trains when traffic was seen in the last minutes.
 - **A click on a track** opens the list of its real links ("warehouse_stock → warehouse_stock_import ·
   starts · last 14:31"), each with a link to its object.
+- **Level of detail (decided 2026-11-30)**:
+  - **Products by default**: one station per product, one track per pair. It stays readable with any
+    number of links.
+  - **A click on a station unfolds it in place**: Tollbooth opens into its sources and APIs, each with
+    its own tracks, while the rest stays folded. The detail is where one looks.
+  - **Small suites open unfolded**: with 15 links or fewer, every station starts open.
+  - **On a partner's page**, the map is always at the object level: it only holds that partner's links.
 - **The sentence** above the map follows the home pages:
   - "Everything flows." when all is well;
   - "One track blocked." when a link failed, naming the link, with one button to its object;
@@ -242,10 +267,9 @@ shows them as undeclared until they are.
 
 Nothing is merged or released without the user's go.
 
-## 9. Open questions
+## 9. Decisions (the user, 2026-11-30)
 
-1. Is an undeclared link only drawn and signalled, or does `--strict` become the default in a host's CI?
-2. Host objects: is `host:<class>` enough, or does the host name its own "systems" (an ERP reached by
-   Doctrine, a shared database)?
-3. Is the map at the station level enough for a first version, or do we want the object level (each source
-   and workflow drawn) on demand?
+1. An undeclared link is drawn and signalled; the build fails on it only with `--strict`, never by default.
+2. The host declares its own systems (section 3): cleaner than one "application" block.
+3. Products by default, a station unfolds to its objects on a click, small suites open unfolded, the
+   partner's page at the object level (section 6).
