@@ -53,8 +53,6 @@ final class DemoKernel extends Kernel
         Workflow\WholesaleStockSyncWorkflow::class,
         Workflow\GreenLotsImportWorkflow::class,
         Workflow\NewsletterExportWorkflow::class,
-        // A service, so the kit reads its #[Link] when the container is built.
-        Workflow\SendSubscribersStep::class,
         Workflow\WarehouseStockImportWorkflow::class,
         Workflow\GreenOffersImportWorkflow::class,
         Api\Shop\ListProducts::class,
@@ -66,6 +64,7 @@ final class DemoKernel extends Kernel
         Api\Wholesale\ListStock::class,
         Api\Wholesale\UpdateStock::class,
         Outbound\FakeCrm::class,
+        Outbound\FakeMailcrest::class,
         Outbound\CrmSyncCommand::class,
         Outbound\ShipmentsCommand::class,
     ];
@@ -255,6 +254,8 @@ final class DemoKernel extends Kernel
                 'loopline' => [
                     'base_uri' => 'http://web:8000/fake/crm/',
                     'timeout' => 2,
+                    // The endpoints it calls: each call and its problems are grouped under one of them.
+                    'paths' => ['POST /contacts', 'GET /contacts/{id}', 'POST /oauth/token'],
                     'auth' => [
                         'type' => 'client_credentials',
                         'token_url' => 'http://web:8000/fake/crm/oauth/token',
@@ -264,6 +265,14 @@ final class DemoKernel extends Kernel
                     ],
                     'log' => ['bodies' => 'failures'],
                 ],
+                // Mailcrest, the mailing platform (a fake the demo serves under /fake/mailcrest), called by the
+                // newsletter_export workflow: page 3 is refused one run in two.
+                'mailcrest' => [
+                    'base_uri' => 'http://web:8000/fake/mailcrest/',
+                    'timeout' => 5,
+                    'auth' => ['type' => 'api_key', 'name' => 'X-Mailcrest-Key', 'value' => Outbound\FakeMailcrest::API_KEY],
+                    'log' => ['bodies' => 'failures'],
+                ],
                 // The cafés' wholesale portal (its API is served by Tollbooth), called by the
                 // wholesale_stock_sync workflow: its calls name the Fluxx step that made them.
                 'wholesale_portal' => [
@@ -271,6 +280,7 @@ final class DemoKernel extends Kernel
                     // Not a partner: the demo's own API, served by Tollbooth.
                     'target' => 'tollbooth:api:wholesale',
                     'timeout' => 5,
+                    'paths' => ['PUT /stock/{sku}', 'POST /stock-syncs'],
                     'auth' => ['type' => 'api_key', 'name' => 'X-Api-Key', 'value' => DemoKeys::key('wholesale-sync')],
                 ],
             ],
@@ -429,5 +439,6 @@ final class DemoKernel extends Kernel
         $routes->add('fake_crm_token', '/fake/crm/oauth/token')->controller([Outbound\FakeCrm::class, 'token'])->methods(['POST']);
         $routes->add('fake_crm_contact', '/fake/crm/contacts/{id}')->controller([Outbound\FakeCrm::class, 'contact'])->methods(['GET']);
         $routes->add('fake_crm_contacts', '/fake/crm/contacts')->controller([Outbound\FakeCrm::class, 'createContact'])->methods(['POST']);
+        $routes->add('fake_mailcrest_subscribers', '/fake/mailcrest/lists/newsletter/subscribers')->controller([Outbound\FakeMailcrest::class, 'subscribers'])->methods(['POST']);
     }
 }

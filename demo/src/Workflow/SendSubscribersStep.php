@@ -4,46 +4,29 @@ declare(strict_types=1);
 
 namespace Switchyard\Demo\Workflow;
 
-use Fluxx\Workflow\Context\WorkflowContext;
 use Fluxx\Workflow\Error\BusinessWorkflowException;
 use Fluxx\Workflow\Result\WorkflowStepResult;
-use Fluxx\Workflow\Step\ExecutableWorkflowStepInterface;
 use Fluxx\Workflow\Step\WorkflowStepInput;
-use Switchyard\Contracts\Link\Attribute\Link;
-use Switchyard\Demo\Store;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * Sends a page of subscribers to Mailcrest, the mailing platform. It calls Mailcrest itself rather than through
- * a building block, so it declares the exchange: every workflow that uses the step calls the partner.
+ * Sends a page of subscribers to Mailcrest, the mailing platform, through Signalbox's "mailcrest" client: the call
+ * shows in Signalbox (its failure rate, its log) and the workflow's step names the client it calls.
  */
-#[Link(to: 'partner:mailcrest', label: 'subscribers')]
-final readonly class SendSubscribersStep implements ExecutableWorkflowStepInterface
+final class SendSubscribersStep
 {
-    public function __construct(private Store $store)
+    public static function send(HttpClientInterface $mailcrest, WorkflowStepInput $input): WorkflowStepResult
     {
-    }
+        $page = $input->mergedRecords()[0]['page'] ?? $input->iteration();
+        $subscribers = array_map(static fn (int $i): array => ['email' => 'subscriber'.$page.'-'.$i.'@example.com'], range(1, 500));
 
-    public static function staticCode(): string
-    {
-        return 'send_subscribers';
-    }
+        $response = $mailcrest->request('POST', 'lists/newsletter/subscribers', ['json' => ['page' => $page, 'subscribers' => $subscribers]]);
+        if ($response->getStatusCode() >= 300) {
+            $error = $response->toArray(false);
 
-    public function code(): string
-    {
-        return 'send_page';
-    }
-
-    public function name(): string
-    {
-        return 'Send to Mailcrest';
-    }
-
-    public function execute(WorkflowContext $context, WorkflowStepInput $input): WorkflowStepResult
-    {
-        if (3 === $input->iteration() && $this->store->newsletterFails()) {
-            throw new BusinessWorkflowException('Mailcrest refused page 3 (HTTP 422: "anna.k@@example.com" in row 57 is not an email address).', 'refused');
+            throw new BusinessWorkflowException(\sprintf('Mailcrest refused page %d (HTTP %d: %s).', $page, $response->getStatusCode(), $error['message'] ?? 'no reason given'), 'refused');
         }
 
-        return new WorkflowStepResult(processedCount: 500);
+        return new WorkflowStepResult(processedCount: \count($subscribers));
     }
 }

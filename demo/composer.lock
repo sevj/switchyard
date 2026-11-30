@@ -2475,12 +2475,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/signalbox.git",
-                "reference": "efddf78ab3022296232721df36fa386c78b191bb"
+                "reference": "d6ec5b3b77165f7b873d7597e4ba69fd9071db4a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/signalbox/zipball/efddf78ab3022296232721df36fa386c78b191bb",
-                "reference": "efddf78ab3022296232721df36fa386c78b191bb",
+                "url": "https://api.github.com/repos/sevj/signalbox/zipball/d6ec5b3b77165f7b873d7597e4ba69fd9071db4a",
+                "reference": "d6ec5b3b77165f7b873d7597e4ba69fd9071db4a",
                 "shasum": ""
             },
             "require": {
@@ -2567,7 +2567,7 @@
                 "partners",
                 "symfony"
             ],
-            "time": "2026-11-30T15:10:34+00:00"
+            "time": "2026-11-30T15:27:18+00:00"
         },
         {
             "name": "sevj/switchyard-contracts",

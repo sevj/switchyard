@@ -243,7 +243,8 @@ tests and with `--strict`, not in the demo, which shows the good practice):
 | signalbox:client:loopline | sends | partner:loopline | Signalbox |
 | signalbox:client:wholesale_portal | sends | tollbooth:api:wholesale | Signalbox (client `target`: the demo calls its own API) |
 | fluxx:workflow:wholesale_stock_sync | calls | signalbox:client:wholesale_portal | Fluxx (`PartnerCallStep`) |
-| fluxx:workflow:newsletter_export | calls | partner:mailcrest | host (`#[Link]` on `SendSubscribersStep`) |
+| fluxx:workflow:newsletter_export | calls | signalbox:client:mailcrest | Fluxx (`PartnerCallStep`) |
+| signalbox:client:mailcrest | sends | partner:mailcrest | Signalbox |
 | headway:job:config:crm_sync | calls | signalbox:client:loopline | host (`#[Link]` on `CrmSyncCommand`, from the job that runs it) |
 | headway:job:config:shipments | calls | signalbox:channel:parcelway | host (`#[Link]` on `ShipmentsCommand`) |
 | tollbooth:api:wholesale | starts | fluxx:workflow:wholesale_stock_sync | host (`#[Link]` with `from` on the endpoint `RequestStockSync`) |
@@ -254,7 +255,8 @@ tests and with `--strict`, not in the demo, which shows the good practice):
 | partner:cafes | delivers | tollbooth:api:shop, tollbooth:api:wholesale | Tollbooth (consumer `partner`) |
 
 The newsletter goes to Mailcrest, the mailing platform, not to the CRM: the CRM is fed by the `demo:crm-sync`
-command that Headway runs. The shop, the app and the ERP are the roastery's own systems (`switchyard.systems`),
+command that Headway runs. Like every outbound call of the demo, it goes through Signalbox (client `mailcrest`): a
+refusal from Mailcrest shows in Signalbox, not only as a failed run in Fluxx. The shop, the app and the ERP are the roastery's own systems (`switchyard.systems`),
 the cafés a partner.
 
 ### What the implementation added to this note
