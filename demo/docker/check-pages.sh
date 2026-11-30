@@ -208,7 +208,7 @@ done
 # The general page: the sentence, a block per product (the former health pages), the line for monitoring
 # tools; the old health page redirects there.
 general=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard")
-for needle in 'class="gp-hello"' 'id="produits"' 'id="tollbooth"' 'id="fluxx"' 'id="signalbox"' 'id="headway"' 'id="flagman"' '/switchyard/health.json'; do
+for needle in 'id="switchyard"' 'id="produits"' 'id="tollbooth"' 'id="fluxx"' 'id="signalbox"' 'id="headway"' 'id="flagman"' '/switchyard/health.json'; do
     if ! printf '%s' "$general" | grep -q "$needle"; then FAILED=$((FAILED + 1)); echo "missing on the general page: $needle"; fi
 done
 redirect /switchyard/health '/switchyard#produits'
