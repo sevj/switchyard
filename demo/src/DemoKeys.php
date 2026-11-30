@@ -7,16 +7,22 @@ namespace Switchyard\Demo;
 use Tollbooth\Auth\ApiKey\ApiKeyFormat;
 
 /**
- * The demo API's consumers. Their keys are derived from their names so the README can print them.
+ * Who calls Ember Roastery's API. Their keys are derived from their names so the README can print them.
  */
 final class DemoKeys
 {
     /** @var array<string, array{id: string, plan: string, expires_at?: string}> */
     public const array CONSUMERS = [
+        // The online shop's storefront.
         'web-shop' => ['id' => 'webshop00001', 'plan' => 'pro'],
+        // The phone app: its bursts go over the free plan's limits.
         'mobile-app' => ['id' => 'mobileapp001', 'plan' => 'free'],
-        'erp-connector' => ['id' => 'erpconnect01', 'plan' => 'partner', 'expires_at' => '2027-01-15'],
-        'fluxx-sync' => ['id' => 'fluxxsync001', 'plan' => 'partner'],
+        // The cafés' ordering portal: what can be ordered wholesale.
+        'cafe-portal' => ['id' => 'cafeportal01', 'plan' => 'pro'],
+        // The roastery's ERP: sales reports and wholesale syncs after a roast. Its key expires soon.
+        'roastery-erp' => ['id' => 'roasteryerp1', 'plan' => 'partner', 'expires_at' => '2027-01-15'],
+        // Fluxx's wholesale_stock_sync workflow, through the Signalbox client "wholesale_portal".
+        'wholesale-sync' => ['id' => 'wholesync001', 'plan' => 'partner'],
     ];
 
     public static function key(string $consumer): string
@@ -32,7 +38,6 @@ final class DemoKeys
     public static function config(): array
     {
         $keys = [];
-
         foreach (self::CONSUMERS as $name => $consumer) {
             $keys[$name] = array_filter([
                 'id' => $consumer['id'],
@@ -47,6 +52,6 @@ final class DemoKeys
 
     private static function secret(string $consumer): string
     {
-        return substr(str_repeat(preg_replace('/[^a-z]/', '', $consumer).'Demo2026', 4), 0, 32);
+        return substr(str_repeat(preg_replace('/[^a-z]/', '', $consumer).'Ember2026', 4), 0, 32);
     }
 }

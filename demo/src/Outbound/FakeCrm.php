@@ -11,14 +11,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * A fake partner CRM the demo calls through Signalbox, as difficult as the real ones: OAuth2 client credentials
+ * Loopline, the fake CRM the shop calls through Signalbox, as difficult as the real ones: OAuth2 client credentials
  * with one-minute tokens, a new token revokes the previous one, tokens revoked early now and then,
  * contacts refused with the reason in a list of errors, HTML error pages, slow answers.
  */
 final readonly class FakeCrm
 {
-    public const string CLIENT_ID = 'demo-client';
-    public const string CLIENT_SECRET = 'demo-secret';
+    public const string CLIENT_ID = 'ember-shop';
+    public const string CLIENT_SECRET = 'ember-shop-secret';
     private const string TOKEN = 'fake_crm.token';
 
     public function __construct(
@@ -48,7 +48,7 @@ final readonly class FakeCrm
 
     public function contact(Request $request, string $id): Response
     {
-        return $this->authorized($request) ?? new JsonResponse(['Id' => $id, 'Email' => 'contact'.$id.'@exemple.fr']);
+        return $this->authorized($request) ?? new JsonResponse(['Id' => $id, 'Email' => 'customer'.$id.'@example.com', 'LoyaltyTier' => ['bean', 'roast', 'ember'][(int) $id % 3]]);
     }
 
     public function createContact(Request $request): Response

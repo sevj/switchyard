@@ -17,7 +17,7 @@ use Tollbooth\Monitoring\Doctrine\DoctrineCallStorage;
  * Prepares the database, as a host would on install. Safe to run again: it only creates what is
  * missing, so the init service runs it on every start.
  */
-#[AsCommand('demo:setup', 'Create the Fluxx, Tollbooth and demo tables, the catalog and the demo users when they are missing')]
+#[AsCommand('demo:setup', 'Create the Fluxx, Tollbooth and demo tables, the coffees of Ember Roastery and the demo users when they are missing')]
 final readonly class SetupCommand
 {
     public const string ADMIN_EMAIL = 'admin@demo.test';
@@ -44,7 +44,7 @@ final readonly class SetupCommand
         $products = $this->store->seedCatalog();
 
         if ($products > 0) {
-            $io->writeln(\sprintf('Catalog filled with %d products.', $products));
+            $io->writeln(\sprintf('Range of Ember Roastery: %d products.', $products));
         }
 
         // The suite's users log in everywhere (Fluxx 2.1 hands its users over to switchyard-kit).
@@ -54,7 +54,7 @@ final readonly class SetupCommand
 
         $viewer = ['fluxx' => AccessLevel::Viewer, 'tollbooth' => AccessLevel::Viewer, 'headway' => AccessLevel::Viewer, 'flagman' => AccessLevel::Viewer];
 
-        foreach ([[self::ADMIN_EMAIL, 'Demo admin', true, []], [self::VIEWER_EMAIL, 'Demo viewer', false, $viewer]] as [$email, $name, $admin, $access]) {
+        foreach ([[self::ADMIN_EMAIL, 'Ember ops', true, []], [self::VIEWER_EMAIL, 'Ember viewer', false, $viewer]] as [$email, $name, $admin, $access]) {
             $user = $this->suiteUsers->findByEmail($email);
 
             if (null === $user) {

@@ -24,7 +24,7 @@ check() {
 
 check /
 for path in /switchyard/fluxx /switchyard/fluxx/workflows /switchyard/fluxx/runs /switchyard/fluxx/runs/poll /switchyard/fluxx/runs/active /switchyard/fluxx/runs/active/poll \
-    /switchyard/fluxx/statistics "/switchyard/fluxx/statistics?range=week" "/switchyard/fluxx/statistics?workflow=catalog_sync&range=year" \
+    /switchyard/fluxx/statistics "/switchyard/fluxx/statistics?range=week" "/switchyard/fluxx/statistics?workflow=wholesale_stock_sync&range=year" \
     /switchyard/fluxx/assets/workflow-index.css /switchyard/fluxx/assets/logo.png /switchyard/fluxx/assets/favicon.svg /switchyard/fluxx/assets/scripts/run-catalog.js; do
     check "$path"
 done
@@ -56,7 +56,7 @@ done
 for rule in $(psql "SELECT id FROM flagman_rule ORDER BY id LIMIT 4"); do check "/switchyard/flagman/rules/$rule"; check "/switchyard/flagman/rules/$rule/alerts"; done
 for alert in $(psql "SELECT id FROM flagman_alert ORDER BY id DESC LIMIT 2"); do check "/switchyard/flagman/alerts/$alert"; done
 # Signalbox: its screens, one problem and one send.
-for path in /switchyard/signalbox/partners /switchyard/signalbox/partners/crm /switchyard/signalbox/problems "/switchyard/signalbox/problems?state=resolved" /switchyard/signalbox/sends "/switchyard/signalbox/sends?result=failed&period=7d" /switchyard/signalbox/health /switchyard/signalbox/blocked "/switchyard/signalbox/sends?channel=mail" "/switchyard/signalbox/sends?channel=file"; do
+for path in /switchyard/signalbox/partners /switchyard/signalbox/partners/loopline /switchyard/signalbox/problems "/switchyard/signalbox/problems?state=resolved" /switchyard/signalbox/sends "/switchyard/signalbox/sends?result=failed&period=7d" /switchyard/signalbox/health /switchyard/signalbox/blocked "/switchyard/signalbox/sends?channel=mail" "/switchyard/signalbox/sends?channel=file"; do
     check "$path"
 done
 for problem in $(psql "SELECT id FROM signalbox_problem ORDER BY last_seen DESC LIMIT 2"); do check "/switchyard/signalbox/problems/$problem"; done
@@ -65,7 +65,7 @@ for send in $(psql "SELECT id FROM signalbox_send ORDER BY sent_at DESC LIMIT 2"
 # Tollbooth: the APIs, the screens of each API, then the screens that belong to no API.
 check /switchyard/tollbooth
 check /switchyard/tollbooth/apis
-for group in catalog partner; do
+for group in shop wholesale; do
     for screen in map endpoints requests changes configuration; do
         check "/switchyard/tollbooth/apis/$group/$screen"
     done
@@ -76,18 +76,18 @@ for screen in consumers health configuration; do
     check "/switchyard/tollbooth/$screen"
 done
 # The suite's partner pages: the list, each partner, the edit form.
-for path in partners partners/carrier partners/supplier partners/paybox partners/carrier/edit partners/new; do
+for path in partners partners/parcelway partners/northdock partners/verdant partners/paynest partners/loopline partners/parcelway/edit partners/new; do
     check "/switchyard/$path"
 done
 # Tollbooth inbound: the sources, each source, the log, and the last reception of each source.
-for path in inbound inbound/receptions 'inbound/receptions?state=replay' inbound/sources/payments inbound/sources/carrier_acks inbound/sources/stock_feed inbound/sources/price_lists; do
+for path in inbound inbound/receptions 'inbound/receptions?state=replay' inbound/sources/payments inbound/sources/carrier_acks inbound/sources/warehouse_stock inbound/sources/green_offers; do
     check "/switchyard/tollbooth/$path"
 done
 for reception in $(psql "SELECT DISTINCT ON (source) id FROM tollbooth_inbound_reception ORDER BY source, received_at DESC"); do
     check "/switchyard/tollbooth/inbound/receptions/$reception"
 done
-for path in apis/catalog/endpoints/list_products apis/catalog/endpoints/create_order apis/partner/endpoints/update_stock \
-    consumers/webshop00001 consumers/fluxxsync001 consumers/mobileapp001 apis/catalog/models/ProductView; do
+for path in apis/shop/endpoints/list_products apis/shop/endpoints/create_order apis/wholesale/endpoints/update_stock \
+    consumers/webshop00001 consumers/wholesync001 consumers/cafeportal01 consumers/mobileapp001 apis/shop/models/ProductView; do
     check "/switchyard/tollbooth/$path"
 done
 
@@ -99,15 +99,15 @@ redirect() {
 }
 # The old home redirects to the new one, which sends on to the first group's map.
 redirect /_tollbooth /switchyard/tollbooth
-redirect /_tollbooth/endpoints/catalog /switchyard/tollbooth/apis/catalog/endpoints
-redirect /_tollbooth/status/partner /switchyard/tollbooth/health
-redirect '/_tollbooth/requests/catalog?status=4xx' '/switchyard/tollbooth/apis/catalog/requests?status=4xx'
+redirect /_tollbooth/endpoints/shop /switchyard/tollbooth/apis/shop/endpoints
+redirect /_tollbooth/status/wholesale /switchyard/tollbooth/health
+redirect '/_tollbooth/requests/shop?status=4xx' '/switchyard/tollbooth/apis/shop/requests?status=4xx'
 # Tollbooth 0.32 put every screen under the API of a selector.
-redirect /switchyard/tollbooth/catalog/endpoints/list_products /switchyard/tollbooth/apis/catalog/endpoints/list_products
-redirect /switchyard/tollbooth/partner/consumers/fluxxsync001 /switchyard/tollbooth/consumers/fluxxsync001
-redirect '/switchyard/tollbooth/catalog/inbound/receptions?state=replay' '/switchyard/tollbooth/inbound/receptions?state=replay'
+redirect /switchyard/tollbooth/shop/endpoints/list_products /switchyard/tollbooth/apis/shop/endpoints/list_products
+redirect /switchyard/tollbooth/wholesale/consumers/wholesync001 /switchyard/tollbooth/consumers/wholesync001
+redirect '/switchyard/tollbooth/shop/inbound/receptions?state=replay' '/switchyard/tollbooth/inbound/receptions?state=replay'
 redirect /fluxx/workflow /switchyard/fluxx/workflows
-redirect /fluxx/workflow/catalog_sync /switchyard/fluxx/workflows/catalog_sync
+redirect /fluxx/workflow/wholesale_stock_sync /switchyard/fluxx/workflows/wholesale_stock_sync
 redirect '/fluxx/runs?status=failed&page=2' '/switchyard/fluxx/runs?page=2&status=failed'  # the query string is kept, normalised
 
 expect() {
@@ -118,7 +118,7 @@ expect() {
 WHO=admin
 
 # The suite's own pages (switchyard-kit).
-for path in /switchyard /switchyard/health "/switchyard/health?show=problems" "/switchyard/search?q=catalog" "/switchyard/search?q=catalog&format=json" \
+for path in /switchyard /switchyard/health "/switchyard/health?show=problems" "/switchyard/search?q=wholesale" "/switchyard/search?q=wholesale&format=json" \
     /switchyard/users /switchyard/users/new "/switchyard/users?q=viewer" /switchyard/account; do
     check "$path"
 done
@@ -178,7 +178,7 @@ expect 200 /switchyard/me/notifications
 expect 200 /switchyard
 expect 200 /switchyard/health
 # A Tollbooth viewer reads every screen, without the key and plan actions.
-expect 200 /switchyard/tollbooth/apis/catalog/map
+expect 200 /switchyard/tollbooth/apis/shop/map
 expect 200 /switchyard/tollbooth/consumers/webshop00001
 expect 200 /switchyard/tollbooth/configuration
 expect 403 /switchyard/tollbooth/consumers/keys/new

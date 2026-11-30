@@ -21,7 +21,7 @@ x-app: &app
     MESSENGER_TRANSPORT_INBOUND_DSN: redis://redis:6379/tollbooth_inbound/tollbooth/inbound
     PAYMENTS_WEBHOOK_SECRET: whsec_demo_payments
     CARRIER_SFTP_PASSWORD: carrier-pass
-    SUPPLIER_IMAP_DSN: imap://prices:secret@mail:3143
+    GREEN_IMAP_DSN: imap://green:secret@mail:3143
   depends_on: &app-depends
     init:
       condition: service_completed_successfully
@@ -48,7 +48,7 @@ services:
     <<: *app
     command: php -S 0.0.0.0:8000 -t public public/index.php
     ports:
-      - "8090:8000"
+      - "${DEMO_PORT:-8090}:8000"
     environment:
       <<: *app-env
       PHP_CLI_SERVER_WORKERS: 4
@@ -74,7 +74,7 @@ services:
     restart: unless-stopped
     cpus: 0.5
 
-  # Keeps the demo data moving (Contacts export fails one run in two, restocks). Headway starts the runs.
+  # Makes the mailing platform refuse the newsletter export one run in two. Headway starts the runs.
   launcher:
     <<: *app
     command: php bin/console demo:launch
@@ -112,21 +112,21 @@ services:
     restart: unless-stopped
     cpus: 0.25
 
-  # Plays the partners: a payment provider's webhooks, the carrier's acknowledgement files on its SFTP
-  # server, a supplier's stock feed in its bucket, the supplier's price lists by mail.
+  # Plays Ember Roastery's partners: Paynest's payment webhooks, Parcelway's acknowledgement files on its SFTP
+  # server, Northdock's stock counts in its bucket, Verdant Imports' green coffee offers by mail.
   partners:
     <<: *app
     command: php bin/console demo:partners
     restart: unless-stopped
     cpus: 0.25
 
-  # The carrier's SFTP server: Signalbox drops orders in /outbox, the carrier answers in /inbox.
+  # Parcelway's SFTP server: Signalbox drops shipment files in /outbox, the carrier answers in /inbox.
   sftp:
     image: atmoz/sftp:alpine
-    command: carrier:carrier-pass:1001:100:outbox,inbox
+    command: ember:carrier-pass:1001:100:outbox,inbox
     cpus: 0.25
 
-  # The supplier's bucket (S3 API, SeaweedFS: MinIO no longer ships free images).
+  # Northdock's bucket (S3 API, SeaweedFS: MinIO no longer ships free images).
   s3:
     image: chrislusf/seaweedfs:latest
     command: server -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=64 -volume.max=4
@@ -134,11 +134,11 @@ services:
       - s3:/data
     cpus: 0.5
 
-  # The shared mailbox prices@us.test (IMAP 3143, SMTP 3025 for the fake supplier).
+  # The roastery's shared mailbox green@ember.test (IMAP 3143, SMTP 3025 for the fake importer).
   mail:
     image: greenmail/standalone:2.1.3
     environment:
-      GREENMAIL_OPTS: -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0 -Dgreenmail.users=prices:secret@us.test
+      GREENMAIL_OPTS: -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0 -Dgreenmail.users=green:secret@ember.test
       JAVA_OPTS: -Xmx128m
     cpus: 0.25
 

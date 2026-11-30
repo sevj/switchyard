@@ -10,23 +10,23 @@
 {%- set apps = [
     {id: 'fluxx', kind: 'workflows', lead: "Orchestre les synchros entre systèmes, étape par étape, et montre ce qui tourne, ce qui a échoué et pourquoi.",
      points: ['Étapes asynchrones via Symfony Messenger, avec reprises et verrous', 'Exécutions en direct : étape en cours, progression, dernière activité', "Relance d'une exécution entière ou à partir d'une étape", "Runtime : workers, verrous, file d'attente, messages en vol"],
-     demo: "CatalogSync, Snowball et FailingPages, qui échoue une fois sur deux exprès", links: [],
+     demo: "La synchro du stock vers le portail des cafés, l'import des lots de café vert, et l'export newsletter refusé une fois sur deux exprès", links: [],
      related_label: 'relié à', related: ['headway lance', 'tollbooth corrèle', 'flagman alerte'], package: 'sevj/fluxx'},
     {id: 'tollbooth', kind: 'API entrantes', lead: "Construit l'API de l'appli à partir de simples classes PHP, et garde la barrière : qui appelle, combien, avec quelles erreurs.",
      points: ['Un attribut par endpoint : routage, entrée validée, erreurs au format RFC 9457', 'Documentation OpenAPI générée et publiée', "Clés d'API, consommateurs, quotas et limites de débit", "Suivi des appels, carte de l'API et santé"],
-     demo: "Une API catalogue et une API partenaire, avec du trafic en continu", links: [{label: 'doc publique', url: '/_tollbooth/docs/catalog'}],
+     demo: "L'API de la boutique et celle du portail des cafés, avec du trafic en continu ; les paiements, accusés du transporteur, stocks de l'entrepôt et offres de café vert qui arrivent", links: [{label: 'doc publique', url: '/_tollbooth/docs/shop'}],
      related_label: 'relié à', related: ['fluxx : requête → exécution', 'flagman alerte'], package: 'sevj/tollbooth'},
     {id: 'headway', kind: 'horaire', lead: "Tient l'horaire de l'appli : les tâches récurrentes tournent sur Symfony Scheduler, plus besoin de crontab.",
      points: ['Chaque exécution enregistrée, avec sa durée et son résultat', 'Alerte quand une tâche échoue, est ratée ou dure trop longtemps', 'Lancer une tâche à la main, la mettre en pause', 'Déclencheur natif des workflows Fluxx'],
-     demo: "Les tâches qui lancent les workflows, et la maintenance des autres applis", links: [],
+     demo: "L'horaire du torréfacteur : chaque tâche porte le nom de ce qu'elle lance", links: [],
      related_label: 'relié à', related: ['lance fluxx', 'flagman alerte'], package: 'sevj/headway'},
     {id: 'flagman', kind: 'alertes', lead: "Transforme ce que les autres applis détectent en alertes envoyées aux bonnes personnes, sans spam.",
      points: ['Des règles : ce qui devient une alerte, sa gravité, qui est prévenu', "Une alerte regroupe toutes les occurrences d'un même problème", "Acquitter, mettre en silence ; l'alerte se résout seule quand le problème disparaît", 'Envoi par Symfony Notifier et Mailer'],
-     demo: "Les alertes nées des échecs de FailingPages (aucun mail ne part)", links: [],
+     demo: "Les alertes nées des workflows en échec et des paiements non traités (aucun mail ne part)", links: [],
      related_label: 'écoute', related: ['fluxx', 'tollbooth', 'headway', 'santé'], package: 'sevj/flagman'},
     {id: 'signalbox', kind: 'appels sortants', lead: "Une couche sous les clients HTTP de l'appli, pour que chaque partenaire ait les mêmes garanties sans les réécrire.",
      points: ["Jetons renouvelés avant d'expirer, par un seul worker à la fois", 'Erreurs du partenaire remontées lisiblement, pas « 400 Bad Request »', 'Historique des appels par partenaire et par exécution Fluxx'],
-     demo: 'Pas encore', design: 'docs/design/signalbox.md', links: [],
+     demo: 'Les appels au CRM Loopline, la synchro vers le portail des cafés, les fichiers d’expédition chez Parcelway et leurs accusés', design: 'docs/design/signalbox.md', links: [],
      related_label: 'symétrique de', related: ['tollbooth'], package: 'sevj/signalbox'},
 ] -%}
 <!doctype html>
@@ -78,7 +78,7 @@
 <body>
 <header class="sy-bar">
 <span class="sy-bar-brand">{{ suite_mark|raw }}SWITCHYARD</span>
-<span class="sy-mu">démo de la suite</span>
+<span class="sy-mu">démo de la suite · Ember Roastery, torréfacteur en ligne</span>
 <span style="margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap">
 <a class="sy-btn sm" href="#apps" style="text-decoration: none">Les applis</a>
 <a class="sy-btn sm" href="#demo" style="text-decoration: none">Lancer la démo</a>
