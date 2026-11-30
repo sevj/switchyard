@@ -2276,12 +2276,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "09746d184063e590dfa9c4f509f92105c07a4996"
+                "reference": "bad4f9b421836da8d5ad6c740a3e9839cce7357b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/09746d184063e590dfa9c4f509f92105c07a4996",
-                "reference": "09746d184063e590dfa9c4f509f92105c07a4996",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/bad4f9b421836da8d5ad6c740a3e9839cce7357b",
+                "reference": "bad4f9b421836da8d5ad6c740a3e9839cce7357b",
                 "shasum": ""
             },
             "require": {
@@ -2370,7 +2370,7 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-30T13:46:13+00:00"
+            "time": "2026-11-30T13:50:29+00:00"
         },
         {
             "name": "sevj/headway",
