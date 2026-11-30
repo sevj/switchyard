@@ -113,6 +113,8 @@ final class DemoKernel extends Kernel
             'property_info' => ['enabled' => true],
             'router' => ['utf8' => true, 'default_uri' => 'http://localhost:8090'],
             'lock' => 'redis://redis:6379',
+            // Signalbox's quota counters: in Redis, shared by the web server and every worker.
+            'cache' => ['pools' => ['cache.quotas' => ['adapter' => 'cache.adapter.redis', 'provider' => 'redis://redis:6379']]],
             'mailer' => ['dsn' => '%env(MAILER_DSN)%'],
             'http_client' => [
             ],
@@ -246,6 +248,7 @@ final class DemoKernel extends Kernel
         $container->extension('signalbox', [
             // The demo's cache.app lives on a volume every container mounts: shared.
             'token_cache_shared' => true,
+            'rate_limit' => ['cache_pool' => 'cache.quotas'],
             // Shipment files dropped at Parcelway (demo:shipments, every 5 minutes through Headway).
             'files' => [
                 'parcelway' => ['storage' => 'demo.carrier_storage', 'keep' => true, 'expires_at' => '2027-01-15', 'answer_within' => '15 minutes'],
@@ -256,6 +259,8 @@ final class DemoKernel extends Kernel
                     'timeout' => 2,
                     // The endpoints it calls: each call and its problems are grouped under one of them.
                     'paths' => ['POST /contacts', 'GET /contacts/{id}', 'POST /oauth/token'],
+                    // Its quota: a call over it is held, and the Fluxx step that makes it waits.
+                    'limits' => ['60/minute'],
                     'auth' => [
                         'type' => 'client_credentials',
                         'token_url' => 'http://web:8000/fake/crm/oauth/token',
