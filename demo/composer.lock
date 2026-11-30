@@ -2378,12 +2378,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/headway.git",
-                "reference": "c71ff5db7469bd4274950a57ff42858f25dbca85"
+                "reference": "952b6a0312dcb143ce13920136768e5e51cad10b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/headway/zipball/c71ff5db7469bd4274950a57ff42858f25dbca85",
-                "reference": "c71ff5db7469bd4274950a57ff42858f25dbca85",
+                "url": "https://api.github.com/repos/sevj/headway/zipball/952b6a0312dcb143ce13920136768e5e51cad10b",
+                "reference": "952b6a0312dcb143ce13920136768e5e51cad10b",
                 "shasum": ""
             },
             "require": {
@@ -2467,7 +2467,7 @@
                 "scheduler",
                 "symfony"
             ],
-            "time": "2026-11-30T13:20:51+00:00"
+            "time": "2026-11-30T13:27:36+00:00"
         },
         {
             "name": "sevj/signalbox",
@@ -2475,12 +2475,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/signalbox.git",
-                "reference": "cadb8b307e2f1d4d0558a303e30cb1d1e534f1f3"
+                "reference": "8c5c49f1bae8494e03937aa279af40a1026bc2ad"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/signalbox/zipball/cadb8b307e2f1d4d0558a303e30cb1d1e534f1f3",
-                "reference": "cadb8b307e2f1d4d0558a303e30cb1d1e534f1f3",
+                "url": "https://api.github.com/repos/sevj/signalbox/zipball/8c5c49f1bae8494e03937aa279af40a1026bc2ad",
+                "reference": "8c5c49f1bae8494e03937aa279af40a1026bc2ad",
                 "shasum": ""
             },
             "require": {
@@ -2567,7 +2567,7 @@
                 "partners",
                 "symfony"
             ],
-            "time": "2026-11-29T15:07:24+00:00"
+            "time": "2026-11-30T13:29:23+00:00"
         },
         {
             "name": "sevj/switchyard-contracts",
