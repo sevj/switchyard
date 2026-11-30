@@ -271,7 +271,7 @@ final class DemoKernel extends Kernel
                     'log' => ['bodies' => 'failures'],
                 ],
                 // Mailcrest, the mailing platform (a fake the demo serves under /fake/mailcrest), called by the
-                // newsletter_export workflow: page 3 is refused one run in two.
+                // newsletter_export workflow: page 3 is refused one run in eight.
                 'mailcrest' => [
                     'base_uri' => 'http://web:8000/fake/mailcrest/',
                     'timeout' => 5,

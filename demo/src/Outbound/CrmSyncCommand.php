@@ -30,6 +30,10 @@ final readonly class CrmSyncCommand
         'ines.moreau@example.org',
         'sam.rivera@example.com',
         'yuki.tan@example.net',
+    ];
+
+    /** Now and then (one sign-up in 40), a mistyped address that Loopline refuses. */
+    private const array MISTYPED = [
         'priya.nair@example',
         'marco..bianchi@example.com',
     ];
@@ -49,7 +53,7 @@ final readonly class CrmSyncCommand
                     $data = $this->looplineClient->request('GET', 'contacts/'.random_int(1000, 9999))->toArray();
                     $io->writeln(\sprintf('%2d  GET   ok  %s (%s)', $i, $data['Email'] ?? '?', $data['LoyaltyTier'] ?? '?'));
                 } else {
-                    $email = self::CUSTOMERS[array_rand(self::CUSTOMERS)];
+                    $email = 1 === random_int(1, 40) ? self::MISTYPED[array_rand(self::MISTYPED)] : self::CUSTOMERS[array_rand(self::CUSTOMERS)];
                     $data = $this->looplineClient->request('POST', 'contacts', ['json' => ['Email' => $email, 'Source' => 'ember-shop']])->toArray();
                     $io->writeln(\sprintf('%2d  POST  ok  %s → %s', $i, $email, $data['id'] ?? '?'));
                 }

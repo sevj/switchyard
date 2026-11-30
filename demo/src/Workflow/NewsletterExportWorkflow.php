@@ -18,7 +18,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 /**
  * Sends the newsletter subscribers to Mailcrest, the mailing platform, through Signalbox's "mailcrest" client,
  * 6 pages of 500. While the demo's failure flag is on, Mailcrest refuses page 3 for an invalid address; the
- * launcher turns the flag on every other run, so the back office always has a failed batch to relaunch, and
+ * launcher turns the flag on one run in eight, so the back office often has a failed batch to relaunch, and
  * Signalbox shows the refused call.
  */
 final readonly class NewsletterExportWorkflow implements WorkflowInterface
@@ -41,6 +41,6 @@ final readonly class NewsletterExportWorkflow implements WorkflowInterface
                 })),
                 new S('send_page', 'Send to Mailcrest', WorkflowStepType::Write, new PartnerCallStep('send_page', 'mailcrest', $mailcrest, static fn (HttpClientInterface $mailcrest, WorkflowContext $context, WorkflowStepInput $input): WorkflowStepResult => SendSubscribersStep::send($mailcrest, $input)), ['read_page'], concurrency: 1),
             ]),
-        ], description: 'Sends the newsletter subscribers to Mailcrest, page by page; one run in two is refused on page 3, to relaunch from the back office.', category: 'Marketing');
+        ], description: 'Sends the newsletter subscribers to Mailcrest, page by page; one run in eight is refused on page 3, to relaunch from the back office.', category: 'Marketing');
     }
 }

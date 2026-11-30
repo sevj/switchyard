@@ -74,16 +74,16 @@ final readonly class TrafficCommand
         return match (true) {
             $roll <= 16 => [['web-shop', 'GET', '/shop/products?page='.random_int(1, 2), null]],
             // Now and then a link to a coffee the shop no longer sells.
-            $roll <= 30 => [['web-shop', 'GET', '/shop/products/'.(random_int(1, 20) > 1 ? $sku : 'ER-KONA-250'), null]],
-            $roll <= 44 => [['web-shop', 'POST', '/shop/orders', match (random_int(1, 12)) {
+            $roll <= 30 => [['web-shop', 'GET', '/shop/products/'.(random_int(1, 100) > 1 ? $sku : 'ER-KONA-250'), null]],
+            $roll <= 44 => [['web-shop', 'POST', '/shop/orders', match (random_int(1, 80)) {
                 1 => ['sku' => $sku, 'quantity' => 0],
                 2 => ['sku' => 'kona-250', 'quantity' => 1],
                 default => ['sku' => $sku, 'quantity' => random_int(1, 4)],
             }]],
-            $roll <= 50 => [['web-shop', 'GET', '/shop/orders/'.(random_int(1, 6) > 1 ? ($this->store->recentOrderId() ?? 'ord_0000000000') : 'ord_0000000000'), null]],
+            $roll <= 50 => [['web-shop', 'GET', '/shop/orders/'.(random_int(1, 50) > 1 ? ($this->store->recentOrderId() ?? 'ord_0000000000') : 'ord_0000000000'), null]],
             $roll <= 64 => [['mobile-app', 'GET', '/shop/products?category='.Catalog::CATEGORIES[random_int(0, 3)], null]],
-            // A burst: more calls in a few seconds than the free plan allows, so some get a 429.
-            $roll <= 68 => array_fill(0, 8, ['mobile-app', 'GET', '/shop/products/'.$sku, null]),
+            // Rarely, a burst: more calls in a few seconds than the free plan allows, so some get a 429.
+            $roll <= 68 => 1 === random_int(1, 5) ? array_fill(0, 8, ['mobile-app', 'GET', '/shop/products/'.$sku, null]) : [['mobile-app', 'GET', '/shop/products/'.$sku, null]],
             $roll <= 80 => [['cafe-portal-wholesale', 'GET', '/wholesale/stock', null]],
             $roll <= 86 => [['cafe-portal-shop', 'GET', '/shop/products/'.$sku, null]],
             $roll <= 94 => [['roastery-erp-shop', 'GET', '/shop/reports/sales', null]],

@@ -11,8 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The cafés' wholesale portal, a fake partner the demo serves under /fake/wholesale-portal: Fluxx's
- * wholesale_stock_sync workflow publishes the shop's stock to it through Signalbox. One call in 25 is
- * refused as if the portal were busy, so the sync shows refusals and deviations.
+ * wholesale_stock_sync workflow publishes the shop's stock to it through Signalbox. One call in 400 is
+ * refused as if the portal were busy: now and then a run shows a refusal and a deviation.
  */
 final readonly class FakeWholesalePortal
 {
@@ -28,7 +28,7 @@ final readonly class FakeWholesalePortal
             return new JsonResponse(['error' => 'unauthorized', 'message' => 'Unknown API key'], 401);
         }
 
-        if (0 === random_int(0, 24)) {
+        if (0 === random_int(0, 399)) {
             return new JsonResponse(['error' => 'busy', 'message' => 'The wholesale portal is busy, retry later.'], 503, ['Retry-After' => '5']);
         }
 

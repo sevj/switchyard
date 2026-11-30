@@ -33,7 +33,7 @@ final readonly class FakeCrm
             return new JsonResponse(['error' => 'invalid_client', 'error_description' => 'Client authentication failed'], 401);
         }
 
-        if (random_int(1, 100) <= 10) {
+        if (random_int(1, 100) <= 2) {
             return $this->htmlError(503, 'Service Temporarily Unavailable');
         }
 
@@ -62,11 +62,11 @@ final readonly class FakeCrm
             return new JsonResponse([['message' => 'Email: invalid email address: '.(\is_string($email) ? $email : '?'), 'errorCode' => 'INVALID_EMAIL_ADDRESS', 'fields' => ['Email']]], 400);
         }
 
-        $roll = random_int(1, 100);
-        if ($roll <= 5) {
+        $roll = random_int(1, 200);
+        if ($roll <= 1) {
             return $this->htmlError(500, 'Internal Server Error');
         }
-        if ($roll <= 8) {
+        if ($roll <= 4) {
             sleep(3);
         }
 
@@ -82,7 +82,7 @@ final readonly class FakeCrm
             return new JsonResponse(['error' => 'invalid_token', 'error_description' => 'Session expired or invalid'], 401);
         }
 
-        if (random_int(1, 100) <= 5) {
+        if (random_int(1, 100) <= 1) {
             $this->cache->deleteItem(self::TOKEN);
 
             return new JsonResponse(['error' => 'invalid_token', 'error_description' => 'Session expired or invalid'], 401);

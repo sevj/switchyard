@@ -74,7 +74,7 @@ services:
     restart: unless-stopped
     cpus: 0.5
 
-  # Makes the mailing platform refuse the newsletter export one run in two. Headway starts the runs.
+  # Makes the mailing platform refuse the newsletter export one run in eight. Headway starts the runs.
   launcher:
     <<: *app
     command: php bin/console demo:launch

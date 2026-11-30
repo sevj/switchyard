@@ -87,7 +87,7 @@ final class PartnersCommand
     private function payment(): string
     {
         $roll = random_int(1, 100);
-        if ($roll <= 10 && null !== $this->lastEvent) {
+        if ($roll <= 3 && null !== $this->lastEvent) {
             $body = $this->lastEvent;
             $kind = 'delivered again';
         } else {
@@ -96,13 +96,13 @@ final class PartnersCommand
                 return '';
             }
             $order = $orders[array_rand($orders)];
-            if ($roll <= 18) {
+            if ($roll <= 5) {
                 // The payment page ran ahead of the shop: the order is not saved yet.
                 $order = ['id' => 'ord_'.bin2hex(random_bytes(5)), 'total_cents' => $order['total_cents']];
             }
             $body = json_encode([
                 'id' => 'evt_'.bin2hex(random_bytes(6)),
-                'type' => random_int(1, 8) > 1 ? 'payment.succeeded' : 'payment.failed',
+                'type' => random_int(1, 20) > 1 ? 'payment.succeeded' : 'payment.failed',
                 'data' => ['order' => $order['id'], 'amount' => $order['total_cents'], 'currency' => 'EUR'],
             ], \JSON_THROW_ON_ERROR);
             $this->lastEvent = $body;
@@ -121,7 +121,7 @@ final class PartnersCommand
 
     /**
      * Parcelway answers each shipment file the shop dropped with an ack file: one line per order,
-     * accepted or refused. One file in twenty comes back garbled.
+     * accepted or, rarely, refused. One file in a hundred comes back garbled.
      */
     private function carrierAcks(): string
     {
@@ -139,9 +139,9 @@ final class PartnersCommand
             $lines = ['order_id;status;reason'];
             foreach (\array_slice(explode("\n", trim($this->carrier->read($item->path()))), 1) as $order) {
                 $reasons = ['address incomplete', 'postcode not served', 'parcel over 30 kg'];
-                $lines[] = explode(';', $order)[0].';'.(random_int(1, 20) > 1 ? 'accepted;' : 'refused;'.$reasons[array_rand($reasons)]);
+                $lines[] = explode(';', $order)[0].';'.(random_int(1, 60) > 1 ? 'accepted;' : 'refused;'.$reasons[array_rand($reasons)]);
             }
-            $content = random_int(1, 20) > 1 ? implode("\n", $lines)."\n" : "garbled\x00export\n";
+            $content = random_int(1, 100) > 1 ? implode("\n", $lines)."\n" : "garbled\x00export\n";
             $this->carrier->write($ack.'.part', $content);
             $this->carrier->move($ack.'.part', $ack);
             $acked[] = $name;
@@ -152,7 +152,7 @@ final class PartnersCommand
 
     /**
      * Northdock counts the shelves and drops the count in its bucket. A product running low gets a fresh
-     * roast; sometimes a discontinued bag is still on a shelf, and one file in eight is cut short.
+     * roast; now and then a discontinued bag is still on a shelf, and one file in forty is cut short.
      */
     private function stockCount(): string
     {
@@ -160,12 +160,12 @@ final class PartnersCommand
         foreach ($this->store->shopStock() as $sku => $stock) {
             $items[] = ['sku' => $sku, 'quantity' => $stock < 12 ? $stock + random_int(30, 60) : $stock];
         }
-        if (1 === random_int(1, 4)) {
+        if (1 === random_int(1, 12)) {
             $items[] = ['sku' => 'ER-KONA-250', 'quantity' => random_int(1, 6)];
         }
 
         $json = json_encode(['warehouse' => 'Northdock Lyon', 'counted_at' => date('c'), 'items' => $items], \JSON_THROW_ON_ERROR);
-        if (1 === random_int(1, 8)) {
+        if (1 === random_int(1, 40)) {
             $json = substr($json, 0, (int) (\strlen($json) / 2));
         }
         $name = 'stock/stock-'.date('Ymd-His').'.json';
@@ -175,12 +175,12 @@ final class PartnersCommand
     }
 
     /**
-     * Verdant Imports mails its green coffee offers as a CSV. One in eight comes with commas instead of
+     * Verdant Imports mails its green coffee offers as a CSV. One in thirty comes with commas instead of
      * semicolons (rejected by the import), and the mailbox also gets spam, which the source filters out.
      */
     private function greenOffer(): string
     {
-        $separator = 1 === random_int(1, 8) ? ',' : ';';
+        $separator = 1 === random_int(1, 30) ? ',' : ';';
         $csv = implode($separator, ['lot', 'origin', 'price_per_kg'])."\n";
         $origins = Catalog::origins();
         for ($i = 0, $n = random_int(3, 10); $i < $n; ++$i) {

@@ -20,7 +20,7 @@ and wholesale to cafés. Everything the demo shows is part of that one business:
 | **Northdock Logistics** (warehouse) | Drops a stock count in its bucket; it becomes the shop's stock | Tollbooth inbound → Fluxx |
 | **Verdant Imports** (green coffee) | Mails its offers; exports its lots on request | Tollbooth inbound → Fluxx |
 | **Loopline** (CRM) | Gets the new customers, knows their loyalty tier | Signalbox |
-| The mailing platform | Gets the newsletter subscribers, refuses a bad address one run in two | Fluxx |
+| The mailing platform | Gets the newsletter subscribers, refuses a bad address one run in eight | Fluxx |
 
 The range: 16 coffees (single origins, blends, decaf) in 250 g and 1 kg bags, and 4 brewing tools, by SKU
 (`ER-GUJI-250`, `ER-HOUS-1K`, `ER-DRIP-01`…), in `src/Catalog.php`.
@@ -60,7 +60,7 @@ docker compose down -v                             # stop and delete everything 
 | `inbound-worker` | Tollbooth inbound: handles what the partners sent, after they got their answer |
 | `traffic` | `demo:traffic`: about one API call per second from the shop, the app, the cafés' portal and the ERP |
 | `partners` | `demo:partners`: plays Paynest, Parcelway, Northdock and Verdant Imports |
-| `launcher` | `demo:launch`: makes the mailing platform refuse the newsletter export one run in two |
+| `launcher` | `demo:launch`: makes the mailing platform refuse the newsletter export one run in eight |
 | `sftp`, `s3`, `mail` | Parcelway's SFTP server, Northdock's bucket, the roastery's mailbox `green@ember.test` |
 | `postgres`, `redis` | PostgreSQL 17 (database `switchyard`) and Redis 7 (transports, locks) |
 
@@ -75,7 +75,7 @@ configuration" with the id `config:<name>`. Each job is named after what it runs
 | Job | Every | Runs | Shows |
 | --- | --- | --- | --- |
 | `wholesale_stock_sync` | 2 min | Fluxx workflow | The cross-product flow: Fluxx reads the shop's stock and publishes it to the cafés' wholesale portal (a fake partner under `/fake/wholesale-portal`), through the Signalbox client `wholesale_portal` and its quota of 100 calls per 5 minutes. The portal refuses one call in 25 (503), which shows in the run report's anomalies, and a check step compares both sides, so runs often end `completed_with_warnings` |
-| `newsletter_export` | 4 min | Fluxx workflow | A loop of 6 pages of subscribers; every other run the mailing platform refuses page 3 (business error): a failed run and a failed batch to relaunch from the back office |
+| `newsletter_export` | 4 min | Fluxx workflow | A loop of 6 pages of subscribers; one run in eight the mailing platform refuses page 3 (business error): a failed run and a failed batch to relaunch from the back office |
 | `green_lots_import` | 7 min | Fluxx workflow | Asks Verdant Imports for its lots and polls until the export is ready, then a loop whose batches discover more lots (3 in flight, an idle driver, the lot and its producer written in parallel and joined, an ordered link step) |
 | `green_offers_import` | 10 min | Fluxx workflow | Reads in a batch the offers Tollbooth received by mail (source `green_offers`, `pull: true`); an offer with the wrong separator is rejected on its own |
 | `crm_sync` | 2 min | `demo:crm-sync` | Sends new customers to Loopline through Signalbox: one-minute OAuth2 tokens, tokens revoked early, refused addresses, HTML error pages, slow answers |

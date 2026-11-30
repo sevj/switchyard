@@ -68,7 +68,7 @@ final readonly class GreenLotsImportWorkflow implements WorkflowInterface
                     $lot = $input->mergedRecords()[0]['lot'];
 
                     $report = StepReport::objects('Lots')->created(1);
-                    if (0 === $lot % 3) {
+                    if (0 === $lot % 10) {
                         $report = $report->anomaly('No cupping score yet', [$origin($lot) => 1]);
                     }
 
