@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d477411edb1cd5c2422c9ac5ac5f7ad5",
+    "content-hash": "29874ea11e48b47b54f091a6c5945383",
     "packages": [
         {
             "name": "async-aws/core",
@@ -2172,16 +2172,16 @@
         },
         {
             "name": "sevj/flagman",
-            "version": "v1.1.0",
+            "version": "dev-feature/caused-by",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/flagman.git",
-                "reference": "915579f70c13a4b44129ff3834fa559c63b15240"
+                "reference": "f1fcfb74b1c04c60512fc46025694e4b17d5741a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/flagman/zipball/915579f70c13a4b44129ff3834fa559c63b15240",
-                "reference": "915579f70c13a4b44129ff3834fa559c63b15240",
+                "url": "https://api.github.com/repos/sevj/flagman/zipball/f1fcfb74b1c04c60512fc46025694e4b17d5741a",
+                "reference": "f1fcfb74b1c04c60512fc46025694e4b17d5741a",
                 "shasum": ""
             },
             "require": {
@@ -2268,20 +2268,20 @@
                 "notifications",
                 "symfony"
             ],
-            "time": "2026-11-30T21:06:37+00:00"
+            "time": "2026-11-30T22:53:05+00:00"
         },
         {
             "name": "sevj/fluxx",
-            "version": "v2.0.1",
+            "version": "dev-feature/caused-by",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "ea95c4ec9b2ac8f7681c6b5d634da30246e84703"
+                "reference": "721520e22cddacffcc2bff09ca81a9cfaf460e46"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/ea95c4ec9b2ac8f7681c6b5d634da30246e84703",
-                "reference": "ea95c4ec9b2ac8f7681c6b5d634da30246e84703",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/721520e22cddacffcc2bff09ca81a9cfaf460e46",
+                "reference": "721520e22cddacffcc2bff09ca81a9cfaf460e46",
                 "shasum": ""
             },
             "require": {
@@ -2290,7 +2290,7 @@
                 "doctrine/persistence": "^4.0",
                 "ext-redis": "*",
                 "php": "^8.4",
-                "sevj/switchyard-kit": "^1.4",
+                "sevj/switchyard-kit": "dev-feature/caused-by as 1.5.0",
                 "sevj/switchyard-ui": "^1.4",
                 "symfony/config": "^7.4 || ^8.0",
                 "symfony/console": "^7.4 || ^8.0",
@@ -2370,20 +2370,20 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-30T21:56:51+00:00"
+            "time": "2026-11-30T22:52:35+00:00"
         },
         {
             "name": "sevj/headway",
-            "version": "v1.0.0",
+            "version": "dev-feature/caused-by",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/headway.git",
-                "reference": "9ad3386c84213ae464da6b497c04cc9294c03d2d"
+                "reference": "0eaa6504bfd9f8b0bc40bed6e043cd79cdffa98e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/headway/zipball/9ad3386c84213ae464da6b497c04cc9294c03d2d",
-                "reference": "9ad3386c84213ae464da6b497c04cc9294c03d2d",
+                "url": "https://api.github.com/repos/sevj/headway/zipball/0eaa6504bfd9f8b0bc40bed6e043cd79cdffa98e",
+                "reference": "0eaa6504bfd9f8b0bc40bed6e043cd79cdffa98e",
                 "shasum": ""
             },
             "require": {
@@ -2391,7 +2391,7 @@
                 "dragonmantank/cron-expression": "^3.4",
                 "php": "^8.4",
                 "sevj/switchyard-contracts": "^1.5",
-                "sevj/switchyard-kit": "^1.4",
+                "sevj/switchyard-kit": "dev-feature/caused-by as 1.5.0",
                 "sevj/switchyard-ui": "^1.4",
                 "symfony/clock": "^7.4 || ^8.0",
                 "symfony/config": "^7.4 || ^8.0",
@@ -2467,20 +2467,20 @@
                 "scheduler",
                 "symfony"
             ],
-            "time": "2026-11-30T20:35:33+00:00"
+            "time": "2026-11-30T22:56:07+00:00"
         },
         {
             "name": "sevj/signalbox",
-            "version": "v1.0.0",
+            "version": "dev-feature/caused-by",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/signalbox.git",
-                "reference": "84e5a382ea9c3ea404ee402ead1bd494b7126941"
+                "reference": "b8d09ad555ff740221c2f5b85e98f3dde8544607"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/signalbox/zipball/84e5a382ea9c3ea404ee402ead1bd494b7126941",
-                "reference": "84e5a382ea9c3ea404ee402ead1bd494b7126941",
+                "url": "https://api.github.com/repos/sevj/signalbox/zipball/b8d09ad555ff740221c2f5b85e98f3dde8544607",
+                "reference": "b8d09ad555ff740221c2f5b85e98f3dde8544607",
                 "shasum": ""
             },
             "require": {
@@ -2568,7 +2568,7 @@
                 "partners",
                 "symfony"
             ],
-            "time": "2026-11-30T20:37:52+00:00"
+            "time": "2026-11-30T23:00:50+00:00"
         },
         {
             "name": "sevj/switchyard-contracts",
@@ -2640,16 +2640,16 @@
         },
         {
             "name": "sevj/switchyard-kit",
-            "version": "v1.4.0",
+            "version": "dev-feature/caused-by",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "e18f576498712d660a5efebf0b915d207495545f"
+                "reference": "a69d526c4b6e43432f70534ab69fdd9b027d701b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/e18f576498712d660a5efebf0b915d207495545f",
-                "reference": "e18f576498712d660a5efebf0b915d207495545f",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/a69d526c4b6e43432f70534ab69fdd9b027d701b",
+                "reference": "a69d526c4b6e43432f70534ab69fdd9b027d701b",
                 "shasum": ""
             },
             "require": {
@@ -2730,7 +2730,7 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-11-30T20:33:07+00:00"
+            "time": "2026-11-30T22:49:25+00:00"
         },
         {
             "name": "sevj/switchyard-ui",
@@ -2808,23 +2808,23 @@
         },
         {
             "name": "sevj/tollbooth",
-            "version": "v1.1.1",
+            "version": "dev-feature/caused-by",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "5a12075e52c8600aa7f82bb5c526c02aa8b45675"
+                "reference": "a0caf2b98005866a9578d6181510fae30ed20f0e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/5a12075e52c8600aa7f82bb5c526c02aa8b45675",
-                "reference": "5a12075e52c8600aa7f82bb5c526c02aa8b45675",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/a0caf2b98005866a9578d6181510fae30ed20f0e",
+                "reference": "a0caf2b98005866a9578d6181510fae30ed20f0e",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.4",
                 "phpdocumentor/type-resolver": "^1.9 || ^2.0",
                 "phpstan/phpdoc-parser": "^2.0",
-                "sevj/switchyard-kit": "^1.4",
+                "sevj/switchyard-kit": "dev-feature/caused-by as 1.5.0",
                 "sevj/switchyard-ui": "^1.4",
                 "symfony/config": "^7.4 || ^8.0",
                 "symfony/console": "^7.4 || ^8.0",
@@ -2923,7 +2923,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-30T22:09:31+00:00"
+            "time": "2026-11-30T22:55:01+00:00"
         },
         {
             "name": "symfony/cache",
@@ -8048,9 +8048,53 @@
         }
     ],
     "packages-dev": [],
-    "aliases": [],
+    "aliases": [
+        {
+            "package": "sevj/flagman",
+            "version": "dev-feature/caused-by",
+            "alias": "1.2.0",
+            "alias_normalized": "1.2.0.0"
+        },
+        {
+            "package": "sevj/fluxx",
+            "version": "dev-feature/caused-by",
+            "alias": "2.1.0",
+            "alias_normalized": "2.1.0.0"
+        },
+        {
+            "package": "sevj/headway",
+            "version": "dev-feature/caused-by",
+            "alias": "1.1.0",
+            "alias_normalized": "1.1.0.0"
+        },
+        {
+            "package": "sevj/signalbox",
+            "version": "dev-feature/caused-by",
+            "alias": "1.1.0",
+            "alias_normalized": "1.1.0.0"
+        },
+        {
+            "package": "sevj/switchyard-kit",
+            "version": "dev-feature/caused-by",
+            "alias": "1.5.0",
+            "alias_normalized": "1.5.0.0"
+        },
+        {
+            "package": "sevj/tollbooth",
+            "version": "dev-feature/caused-by",
+            "alias": "1.2.0",
+            "alias_normalized": "1.2.0.0"
+        }
+    ],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "sevj/flagman": 20,
+        "sevj/fluxx": 20,
+        "sevj/headway": 20,
+        "sevj/signalbox": 20,
+        "sevj/switchyard-kit": 20,
+        "sevj/tollbooth": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
