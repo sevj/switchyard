@@ -22,7 +22,7 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 | Tollbooth | 1.0 | ^1.4 | ^1.4 | ^1.5: links, inbound deferred outcomes |
 | Headway | 1.0 | ^1.4 | ^1.4 | ^1.5 (required) |
 | Signalbox | 1.0 | ^1.4 | ^1.4 | ^1.5 (required) |
-| Flagman | 1.0 | ^1.4 | ^1.4 | ^1.5 (required) |
+| Flagman | 1.0, 1.1 | ^1.4 | ^1.4 | ^1.5 (required) |
 | Tollbooth | 0.29 | ^1.0 | ^1.0 | ^1.0: links with Fluxx runs |
 | Tollbooth | 0.27, 0.28 | ^0.3 | ^0.1.8 | ^0.2 (0.28) |
 | Headway | 0.5 | ^1.0 | ^1.0 | ^0.1 to ^1.0 (required) |
