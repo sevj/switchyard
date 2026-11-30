@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ee9c20bd0e101b9e0c24c1d7e4a0459b",
+    "content-hash": "d97ce3c0b0406ffaed61abd9cfd83632",
     "packages": [
         {
             "name": "async-aws/core",
@@ -2276,12 +2276,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/fluxx.git",
-                "reference": "0ec4abb8aeff4cf02306d3243adf8f8c9dbf5dc4"
+                "reference": "22be25e6b08016e166d56678a58d7ede19ee2e0a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/fluxx/zipball/0ec4abb8aeff4cf02306d3243adf8f8c9dbf5dc4",
-                "reference": "0ec4abb8aeff4cf02306d3243adf8f8c9dbf5dc4",
+                "url": "https://api.github.com/repos/sevj/fluxx/zipball/22be25e6b08016e166d56678a58d7ede19ee2e0a",
+                "reference": "22be25e6b08016e166d56678a58d7ede19ee2e0a",
                 "shasum": ""
             },
             "require": {
@@ -2370,7 +2370,7 @@
                 "MIT"
             ],
             "description": "Fluxx synchronization workflow bundle for Symfony.",
-            "time": "2026-11-30T18:07:43+00:00"
+            "time": "2026-11-30T18:35:53+00:00"
         },
         {
             "name": "sevj/headway",
@@ -2640,16 +2640,16 @@
         },
         {
             "name": "sevj/switchyard-kit",
-            "version": "dev-feature/ajustements",
+            "version": "dev-feature/overview",
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "bc29a876989411e02c43e3e64bcf9c29eac4f200"
+                "reference": "28bf268cd84df68f73fbb76780cee1a7a68349f6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/bc29a876989411e02c43e3e64bcf9c29eac4f200",
-                "reference": "bc29a876989411e02c43e3e64bcf9c29eac4f200",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/28bf268cd84df68f73fbb76780cee1a7a68349f6",
+                "reference": "28bf268cd84df68f73fbb76780cee1a7a68349f6",
                 "shasum": ""
             },
             "require": {
@@ -2676,14 +2676,16 @@
                 "phpunit/phpunit": "^12.4 || ^13.4",
                 "sevj/switchyard-contracts": "dev-feature/links as 1.4.0",
                 "symfony/browser-kit": "^7.4 || ^8.0",
+                "symfony/http-client": "^7.4 || ^8.0",
                 "symfony/security-bundle": "^7.4 || ^8.0",
                 "symfony/security-core": "^7.4 || ^8.0",
                 "symfony/security-http": "^7.4 || ^8.0",
                 "symfony/yaml": "^7.4 || ^8.0"
             },
             "suggest": {
-                "doctrine/dbal": "For the suite's user management (switchyard.security.enabled)",
+                "doctrine/dbal": "For the suite's user management (switchyard.security.enabled), and for what each product takes in the database on the general page",
                 "sevj/switchyard-contracts": "For the suite's partner page: each product adds its section about a partner",
+                "symfony/http-client": "For the general page to say when a newer version of a package is published (switchyard.updates)",
                 "symfony/security-bundle": "To show the logged-in user in the suite bar, list only the products they can open, and for the suite's user management"
             },
             "type": "symfony-bundle",
@@ -2726,7 +2728,7 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-11-30T16:04:55+00:00"
+            "time": "2026-11-30T18:36:09+00:00"
         },
         {
             "name": "sevj/switchyard-ui",
@@ -2808,12 +2810,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "b0151f237b5a16fe4511088ec2b0d8adf29c8c0a"
+                "reference": "ec5b732b250d10edea4c6b90937ebf813a9edf45"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/b0151f237b5a16fe4511088ec2b0d8adf29c8c0a",
-                "reference": "b0151f237b5a16fe4511088ec2b0d8adf29c8c0a",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/ec5b732b250d10edea4c6b90937ebf813a9edf45",
+                "reference": "ec5b732b250d10edea4c6b90937ebf813a9edf45",
                 "shasum": ""
             },
             "require": {
@@ -2917,7 +2919,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-30T15:18:24+00:00"
+            "time": "2026-11-30T18:35:55+00:00"
         },
         {
             "name": "symfony/cache",
@@ -8075,7 +8077,7 @@
         },
         {
             "package": "sevj/switchyard-kit",
-            "version": "dev-feature/ajustements",
+            "version": "dev-feature/overview",
             "alias": "1.3.99",
             "alias_normalized": "1.3.99.0"
         },
