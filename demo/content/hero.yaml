@@ -1,0 +1,231 @@
+# The /hero page: what the suite is, what each product does, how they connect. In English and French.
+#
+# Everything the page says is here; templates/hero.html.twig only lays it out.
+# - Versions and product marks are not here: they come from the installed packages, so they follow releases.
+# - "plan" draws the yard plan. A station is a box (x, y, w, h in a 980 × 420 drawing); a link joins two
+#   stations with one of the kinds of switchyard-contracts' LinkKind. "arc" bends a link under the row,
+#   "soft" draws it dotted, "label: false" hides its label.
+# - "en" and "fr" hold the words, with the same keys. A new language is a new block with the same keys,
+#   plus its code in HeroController::LANGUAGES.
+
+updated: "2026-11-30"
+repo: https://github.com/sevj/switchyard
+requirements: [PHP 8.4, Symfony 7.4 / 8, Doctrine, MIT]
+
+# In the kit's order.
+products:
+  - { id: tollbooth, package: sevj/tollbooth }
+  - { id: fluxx, package: sevj/fluxx }
+  - { id: signalbox, package: sevj/signalbox }
+  - { id: headway, package: sevj/headway }
+  - { id: flagman, package: sevj/flagman }
+
+foundation:
+  - { id: kit, package: sevj/switchyard-kit }
+  - { id: ui, package: sevj/switchyard-ui }
+  - { id: contracts, package: sevj/switchyard-contracts }
+
+plan:
+  width: 980
+  height: 420
+  stations:
+    - { id: partners-in, x: 20, y: 175, w: 120, h: 64, partner: true }
+    - { id: tollbooth, x: 205, y: 170, w: 150, h: 74 }
+    - { id: fluxx, x: 415, y: 170, w: 150, h: 74 }
+    - { id: signalbox, x: 625, y: 170, w: 150, h: 74 }
+    - { id: partners-out, x: 840, y: 175, w: 120, h: 64, partner: true }
+    - { id: headway, x: 415, y: 24, w: 150, h: 64 }
+    - { id: flagman, x: 415, y: 334, w: 150, h: 64 }
+  links:
+    - { from: partners-in, to: tollbooth, kind: delivers }
+    - { from: tollbooth, to: fluxx, kind: starts }
+    - { from: fluxx, to: signalbox, kind: calls }
+    - { from: signalbox, to: partners-out, kind: sends }
+    - { from: headway, to: fluxx, kind: schedules }
+    - { from: tollbooth, to: signalbox, kind: answers, arc: 72 }
+    - { from: flagman, to: tollbooth, kind: watches, soft: true }
+    - { from: flagman, to: signalbox, kind: watches, soft: true, label: false }
+
+# The kinds listed under the plan, in this order.
+kinds: [delivers, starts, reads, calls, sends, answers, schedules, watches]
+
+en:
+  title: Switchyard
+  nav: { plan: How it connects, products: Products, together: Step by step, start: Get started, backoffice: Open the back office }
+  hero:
+    eyebrow: Symfony bundles · operations layer
+    title: Everything that runs behind your application's screens.
+    lede: >-
+      What comes in, what gets processed, what goes out, on what schedule, and who is told when it breaks.
+      Five Symfony bundles, each installable on its own. Together they share one back office and draw a live
+      map of every exchange.
+  plan:
+    eyebrow: The yard plan
+    title: Every exchange is a track the code declares
+    lede: >-
+      Each product knows its half of an exchange. Declared links join the halves, so the suite can draw them,
+      watch them and say whether they flow. Traffic that nobody declared is reported as an anomaly.
+    caption: >-
+      Simplified view. In an application, /switchyard/yard draws the links it really has, down to each API,
+      source, workflow and partner.
+  stations: { partners-in: Partners, partners-out: Partners }
+  roles: { tollbooth: in, fluxx: process, signalbox: out, headway: timetable, flagman: alerts }
+  kinds:
+    delivers: { label: delivers, text: "A partner calls a Tollbooth API, or drops a webhook, a file or a mail into a source." }
+    starts: { label: starts, text: "A source starts a Fluxx workflow for each reception." }
+    reads: { label: reads, text: "Or a workflow takes a source's receptions in batches, when it runs." }
+    calls: { label: calls, text: "A workflow step calls a partner through a Signalbox client. When the partner's quota is used up, the step waits instead of failing." }
+    sends: { label: sends, text: "Signalbox sends to the partner, renews its tokens and records every send." }
+    answers: { label: answers, text: "When the partner answers later through Tollbooth, the answer goes back to the send it belongs to." }
+    schedules: { label: schedules, text: "A Headway job launches a workflow or a command on the application's timetable." }
+    watches: { label: watches, text: "A Flagman rule watches a signal from any product: failed runs, API errors, missed jobs, critical health checks." }
+  products:
+    eyebrow: Five products
+    title: One job each
+    lede: Every product is a Symfony bundle with its own back office. None of them needs another to work.
+    items:
+      tollbooth:
+        name: Tollbooth
+        tag: Everything that comes in.
+        text: HTTP APIs written as plain PHP classes, and the webhooks, files and mail partners send.
+        points: ["One attribute per endpoint, typed and validated", "Webhook, file and mail sources", "One key per consumer and API, calls counted"]
+      fluxx:
+        name: Fluxx
+        tag: Everything that gets processed.
+        text: Multi-step synchronisation workflows on Symfony Messenger.
+        points: ["Retries, locks and idempotence", "Relaunch a run from any step", "Live view of active runs and workers"]
+      signalbox:
+        name: Signalbox
+        tag: Everything that goes out.
+        text: Calls to partners such as CRMs, ERPs, carriers and payment providers.
+        points: ["Tokens renewed before they expire", "Partner quotas respected", "Errors told in the partner's own words"]
+      headway:
+        name: Headway
+        tag: The timetable.
+        text: "Takes over the application's Symfony schedules without touching its code."
+        points: ["Every execution recorded", "Failed, missed or overlong runs flagged", "Run or pause a job from the back office"]
+      flagman:
+        name: Flagman
+        tag: Who gets told.
+        text: Turns what the other products detect into alerts for people.
+        points: ["Rules set severity and recipients", "One alert per problem, with its occurrences", "Acknowledge, silence, resolves by itself"]
+  together:
+    eyebrow: Step by step
+    title: Start with one, add the next
+    lede: >-
+      Each product added connects to the ones already there. The back office grows with them: from two
+      products, a suite bar, a shared search and one overview.
+    steps:
+      - { with: Tollbooth, gets: "Your API and the partners' webhooks and files, with consumers, keys and errors in one back office." }
+      - { with: + Fluxx, gets: "Each reception starts a workflow, or a workflow takes them in batches. You see which source feeds which workflow." }
+      - { with: + Signalbox, gets: "Workflows send their results to partners, and late answers come back to the right send." }
+      - { with: + Headway, gets: "Imports, exports and clean-ups run on a timetable you can read, run and pause." }
+      - { with: + Flagman, gets: "Someone is told when any of it breaks, once per problem, until it is fixed." }
+  base:
+    eyebrow: Under the products
+    title: Three shared packages
+    items:
+      kit: { name: Kit, text: "The shared back office: one layout, one login with roles per product, the suite bar and Ctrl K search, the /switchyard overview and the yard plan." }
+      ui: { name: UI, text: "The shared look: stylesheet, icons, components, light and dark themes, palettes." }
+      contracts: { name: Contracts, text: "The interfaces products use to talk to each other: links, object references, deferred answers, retry-later failures." }
+  start:
+    eyebrow: Get started
+    title: Install one product
+    install: Install
+    installText: Require the products you need, one or several. Each brings the kit and the UI.
+    demo: Try the demo
+    demoText: Ember Roastery, a coffee roaster with every product installed, live traffic and jobs on a timetable.
+    versions: Installed versions
+  foot: Switchyard is MIT licensed. This page is demo/content/hero.yaml in sevj/switchyard.
+  updated: Updated
+
+fr:
+  title: Switchyard
+  nav: { plan: Les liens, products: Produits, together: Pas à pas, start: Démarrer, backoffice: Ouvrir le back office }
+  hero:
+    eyebrow: Bundles Symfony · couche d'opérations
+    title: Tout ce qui tourne derrière les écrans de votre application.
+    lede: >-
+      Ce qui entre, ce qui est traité, ce qui sort, à quelle heure, et qui est prévenu quand ça casse.
+      Cinq bundles Symfony, chacun installable seul. Ensemble, ils partagent un seul back office et dessinent
+      en direct la carte de tous les échanges.
+  plan:
+    eyebrow: Le plan de voies
+    title: Chaque échange est une voie que le code déclare
+    lede: >-
+      Chaque produit connaît sa moitié d'un échange. Les liens déclarés relient les deux moitiés : la suite peut
+      les dessiner, les surveiller et dire s'ils circulent. Un trafic que personne n'a déclaré est signalé comme
+      une anomalie.
+    caption: >-
+      Vue simplifiée. Dans une application, /switchyard/yard dessine les liens qu'elle a vraiment, jusqu'à
+      chaque API, source, workflow et partenaire.
+  stations: { partners-in: Partenaires, partners-out: Partenaires }
+  roles: { tollbooth: entrée, fluxx: traitement, signalbox: sortie, headway: horaires, flagman: alertes }
+  kinds:
+    delivers: { label: livre, text: "Un partenaire appelle une API Tollbooth, ou dépose un webhook, un fichier ou un mail dans une source." }
+    starts: { label: lance, text: "Une source lance un workflow Fluxx à chaque réception." }
+    reads: { label: lit, text: "Ou un workflow prend les réceptions d'une source en lot, quand il tourne." }
+    calls: { label: appelle, text: "Une étape de workflow appelle un partenaire par un client Signalbox. Quand le quota du partenaire est épuisé, l'étape attend au lieu d'échouer." }
+    sends: { label: envoie, text: "Signalbox envoie au partenaire, renouvelle ses jetons et garde la trace de chaque envoi." }
+    answers: { label: répond, text: "Quand le partenaire répond plus tard via Tollbooth, la réponse est rattachée à l'envoi qu'elle concerne." }
+    schedules: { label: cadence, text: "Un job Headway lance un workflow ou une commande selon les horaires de l'application." }
+    watches: { label: surveille, text: "Une règle Flagman surveille un signal de n'importe quel produit : runs en échec, erreurs d'API, jobs manqués, contrôles de santé critiques." }
+  products:
+    eyebrow: Cinq produits
+    title: Un métier chacun
+    lede: Chaque produit est un bundle Symfony avec son propre back office. Aucun n'a besoin d'un autre pour fonctionner.
+    items:
+      tollbooth:
+        name: Tollbooth
+        tag: Tout ce qui entre.
+        text: Des API HTTP écrites en simples classes PHP, et les webhooks, fichiers et mails envoyés par les partenaires.
+        points: ["Un attribut par endpoint, typé et validé", "Sources webhook, fichier et mail", "Une clé par consommateur et par API, appels comptés"]
+      fluxx:
+        name: Fluxx
+        tag: Tout ce qui est traité.
+        text: Des workflows de synchronisation en plusieurs étapes, sur Symfony Messenger.
+        points: ["Relances, verrous et idempotence", "Relancer un run depuis n'importe quelle étape", "Vue en direct des runs actifs et des workers"]
+      signalbox:
+        name: Signalbox
+        tag: Tout ce qui sort.
+        text: "Les appels aux partenaires : CRM, ERP, transporteurs, prestataires de paiement."
+        points: ["Jetons renouvelés avant expiration", "Quotas des partenaires respectés", "Erreurs dites dans les mots du partenaire"]
+      headway:
+        name: Headway
+        tag: Les horaires.
+        text: "Reprend les plannings Symfony de l'application sans toucher à son code."
+        points: ["Chaque exécution enregistrée", "Échecs, oublis et durées anormales signalés", "Lancer ou suspendre un job depuis le back office"]
+      flagman:
+        name: Flagman
+        tag: Qui est prévenu.
+        text: Transforme ce que détectent les autres produits en alertes pour des personnes.
+        points: ["Des règles fixent gravité et destinataires", "Une alerte par problème, avec ses occurrences", "Acquitter, mettre en silence, résolution automatique"]
+  together:
+    eyebrow: Pas à pas
+    title: Commencer par un, ajouter le suivant
+    lede: >-
+      Chaque produit ajouté se branche sur ceux déjà en place. Le back office grandit avec eux : dès deux
+      produits, une barre de suite, une recherche commune et une vue d'ensemble.
+    steps:
+      - { with: Tollbooth, gets: "Votre API et les webhooks et fichiers des partenaires, avec consommateurs, clés et erreurs dans un back office." }
+      - { with: + Fluxx, gets: "Chaque réception lance un workflow, ou un workflow les prend en lot. On voit quelle source alimente quel workflow." }
+      - { with: + Signalbox, gets: "Les workflows envoient leurs résultats aux partenaires, et les réponses tardives reviennent au bon envoi." }
+      - { with: + Headway, gets: "Imports, exports et nettoyages tournent selon des horaires qu'on peut lire, lancer et suspendre." }
+      - { with: + Flagman, gets: "Quelqu'un est prévenu quand quelque chose casse, une fois par problème, jusqu'à ce qu'il soit réglé." }
+  base:
+    eyebrow: Sous les produits
+    title: Trois paquets communs
+    items:
+      kit: { name: Kit, text: "Le back office commun : une mise en page, une connexion avec des rôles par produit, la barre de suite et la recherche Ctrl K, la vue d'ensemble /switchyard et le plan de voies." }
+      ui: { name: UI, text: "L'apparence commune : feuille de style, icônes, composants, thèmes clair et sombre, palettes." }
+      contracts: { name: Contrats, text: "Les interfaces par lesquelles les produits se parlent : liens, références d'objets, réponses différées, échecs « réessayer plus tard »." }
+  start:
+    eyebrow: Démarrer
+    title: Installer un produit
+    install: Installer
+    installText: "Ajoutez les produits dont vous avez besoin, un ou plusieurs. Chacun amène le kit et l'UI."
+    demo: Essayer la démo
+    demoText: Ember Roastery, un torréfacteur avec tous les produits installés, du trafic en direct et des jobs à heure fixe.
+    versions: Versions installées
+  foot: Switchyard est sous licence MIT. Cette page est demo/content/hero.yaml dans sevj/switchyard.
+  updated: Mis à jour le

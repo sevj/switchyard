@@ -47,6 +47,7 @@ final class DemoKernel extends Kernel
     private const array SERVICES = [
         Store::class,
         Controller\HomeController::class,
+        Controller\HeroController::class,
         Command\SetupCommand::class,
         Command\LaunchCommand::class,
         Command\TrafficCommand::class,
@@ -443,6 +444,8 @@ final class DemoKernel extends Kernel
         $routes->import('@FlagmanBundle/config/routes.php');
         $routes->import('@SignalboxBundle/config/routes.php');
         $routes->add('demo_home', '/')->controller(Controller\HomeController::class);
+        $routes->add('demo_hero', '/hero/{lang}')->controller(Controller\HeroController::class)
+            ->defaults(['lang' => null])->requirements(['lang' => implode('|', Controller\HeroController::LANGUAGES)]);
         $routes->add('fake_crm_token', '/fake/crm/oauth/token')->controller([Outbound\FakeCrm::class, 'token'])->methods(['POST']);
         $routes->add('fake_crm_contact', '/fake/crm/contacts/{id}')->controller([Outbound\FakeCrm::class, 'contact'])->methods(['GET']);
         $routes->add('fake_crm_contacts', '/fake/crm/contacts')->controller([Outbound\FakeCrm::class, 'createContact'])->methods(['POST']);
