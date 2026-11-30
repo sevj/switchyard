@@ -2176,12 +2176,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/flagman.git",
-                "reference": "67a3d6797941e88e2ede5cd439d51ce62bfc8c45"
+                "reference": "2e5f82cb93b66b9b38729e646c7de5ad5cfb9434"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/flagman/zipball/67a3d6797941e88e2ede5cd439d51ce62bfc8c45",
-                "reference": "67a3d6797941e88e2ede5cd439d51ce62bfc8c45",
+                "url": "https://api.github.com/repos/sevj/flagman/zipball/2e5f82cb93b66b9b38729e646c7de5ad5cfb9434",
+                "reference": "2e5f82cb93b66b9b38729e646c7de5ad5cfb9434",
                 "shasum": ""
             },
             "require": {
@@ -2268,7 +2268,7 @@
                 "notifications",
                 "symfony"
             ],
-            "time": "2026-11-29T15:28:08+00:00"
+            "time": "2026-11-30T13:22:01+00:00"
         },
         {
             "name": "sevj/fluxx",
