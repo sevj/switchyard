@@ -2378,12 +2378,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/headway.git",
-                "reference": "e51afcb5d5b4a3b6952374404f7f8d9a207ee1f7"
+                "reference": "355eaa3e3bcf40a4979396bdce7f27d2e3debd9a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/headway/zipball/e51afcb5d5b4a3b6952374404f7f8d9a207ee1f7",
-                "reference": "e51afcb5d5b4a3b6952374404f7f8d9a207ee1f7",
+                "url": "https://api.github.com/repos/sevj/headway/zipball/355eaa3e3bcf40a4979396bdce7f27d2e3debd9a",
+                "reference": "355eaa3e3bcf40a4979396bdce7f27d2e3debd9a",
                 "shasum": ""
             },
             "require": {
@@ -2467,7 +2467,7 @@
                 "scheduler",
                 "symfony"
             ],
-            "time": "2026-11-30T13:42:49+00:00"
+            "time": "2026-11-30T13:53:25+00:00"
         },
         {
             "name": "sevj/signalbox",
