@@ -19,7 +19,7 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 | Product | Version | switchyard-kit | switchyard-ui | switchyard-contracts (optional) |
 | --- | --- | --- | --- | --- |
 | Fluxx | 2.0 | ^1.4 | ^1.4 | ^1.5: Headway schedules and is told when a run ends, links, alerts, Signalbox quotas |
-| Tollbooth | 1.0 | ^1.4 | ^1.4 | ^1.5: links, inbound deferred outcomes |
+| Tollbooth | 1.0, 1.1 | ^1.4 | ^1.4 | ^1.5: links, inbound deferred outcomes |
 | Headway | 1.0 | ^1.4 | ^1.4 | ^1.5 (required) |
 | Signalbox | 1.0 | ^1.4 | ^1.4 | ^1.5 (required) |
 | Flagman | 1.0, 1.1 | ^1.4 | ^1.4 | ^1.5 (required) |
