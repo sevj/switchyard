@@ -2475,12 +2475,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/signalbox.git",
-                "reference": "c76eceaed0f5d8172aa4bca2dc0006a326102219"
+                "reference": "e6407a67a3cf4a8368f183e006fadfe3e9699b70"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/signalbox/zipball/c76eceaed0f5d8172aa4bca2dc0006a326102219",
-                "reference": "c76eceaed0f5d8172aa4bca2dc0006a326102219",
+                "url": "https://api.github.com/repos/sevj/signalbox/zipball/e6407a67a3cf4a8368f183e006fadfe3e9699b70",
+                "reference": "e6407a67a3cf4a8368f183e006fadfe3e9699b70",
                 "shasum": ""
             },
             "require": {
@@ -2568,7 +2568,7 @@
                 "partners",
                 "symfony"
             ],
-            "time": "2026-11-30T18:49:23+00:00"
+            "time": "2026-11-30T19:08:56+00:00"
         },
         {
             "name": "sevj/switchyard-contracts",
@@ -2810,12 +2810,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "c4cf0bdc68574dac5accb784d8487cd26075b43b"
+                "reference": "ab5bdbce9209dc142647140a1789380d85f587ad"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/c4cf0bdc68574dac5accb784d8487cd26075b43b",
-                "reference": "c4cf0bdc68574dac5accb784d8487cd26075b43b",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/ab5bdbce9209dc142647140a1789380d85f587ad",
+                "reference": "ab5bdbce9209dc142647140a1789380d85f587ad",
                 "shasum": ""
             },
             "require": {
@@ -2919,7 +2919,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-30T18:50:38+00:00"
+            "time": "2026-11-30T19:08:52+00:00"
         },
         {
             "name": "symfony/cache",
