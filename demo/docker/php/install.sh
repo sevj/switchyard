@@ -18,10 +18,11 @@ if [ ! -f vendor/autoload.php ] || [ composer.json -nt vendor/autoload.php ] || 
 fi
 
 php bin/console cache:clear --no-warmup -q
-php bin/console tollbooth:api-key:setup -q
-php bin/console tollbooth:plan:setup -q
-php bin/console headway:setup -q
+# Every product's tables at once, converted to the suite's column types when they come from an older version.
+php bin/console switchyard:setup -q
 php bin/console demo:setup
+# The coding agent skills of the installed packages, in .claude/skills.
+php bin/console switchyard:skills:install -q
 
 # Ember Roastery's timetable is declared in DemoKernel (headway.schedule). A demo installed before that
 # created the same jobs from the console: remove them, or each would run twice.
