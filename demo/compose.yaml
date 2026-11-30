@@ -129,7 +129,7 @@ services:
   # Northdock's bucket (S3 API, SeaweedFS: MinIO no longer ships free images).
   s3:
     image: chrislusf/seaweedfs:latest
-    command: server -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=64 -volume.max=4
+    command: server -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=64 -volume.max=16
     volumes:
       - s3:/data
     cpus: 0.5
