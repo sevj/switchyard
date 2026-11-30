@@ -57,7 +57,7 @@ Moving an existing JSON API onto Tollbooth without breaking its clients is a gui
 ## Keys, scopes and plans
 
 - A key opens one API (one group). `bin/console tollbooth:api-key:generate <consumer> --api=<group>` prints a key and the configuration to paste under `tollbooth.auth.api_keys`; with `auth.doctrine_keys` on, add `--store` to save it in the database instead (it is then managed from the screens too). Keys are stored hashed and shown once: hand it to the client right away.
-- Plans (`tollbooth.rate_limit.plans`): named limits (`'100/10 seconds'`, `'5000/day'`), a `default_plan`, an `anonymous_plan`; a key names its plan. Every response of a limited endpoint carries `RateLimit-Policy` and `RateLimit`; a 429 adds `Retry-After`. With several servers, `rate_limit.cache_pool` must be shared (Redis).
+- Plans (`tollbooth.rate_limit.plans`): named limits (`'100/10 seconds'`, `'5000/day'`), a `default_plan`, an `anonymous_plan`; a key names its plan. Every response of a limited endpoint carries `RateLimit-Policy` and `RateLimit`; a 429 adds `Retry-After`. With several servers, set `rate_limit.redis` (counters on Redis, no lock), or share `rate_limit.cache_pool` and the lock store.
 
 ## Receiving what partners send (inbound)
 
