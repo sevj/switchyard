@@ -194,8 +194,8 @@ if [ -n "$buttons" ]; then FAILED=$((FAILED + 1)); fi
 echo "key and plan buttons for the viewer: ${buttons:-none} (expected none)"
 # The launcher's links only, not the user menu's.
 links=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard/fluxx/workflows" | grep -o '<a href="[^"]*" role="menuitem"' | grep -Ev '/switchyard/(account|logout|me/[a-z_-]+)"' | sed 's/<a href="\([^"]*\)".*/\1/' | tr '\n' ' ')
-if [ "$links" != "/switchyard/fluxx /switchyard/tollbooth /switchyard/headway/ /switchyard/flagman/ " ]; then FAILED=$((FAILED + 1)); fi
-echo "launcher for the viewer: $links(expected /switchyard/fluxx /switchyard/tollbooth /switchyard/headway/ /switchyard/flagman/)"
+if [ "$links" != "/switchyard/tollbooth /switchyard/fluxx /switchyard/headway/ /switchyard/flagman/ " ]; then FAILED=$((FAILED + 1)); fi
+echo "launcher for the viewer: $links(expected /switchyard/tollbooth /switchyard/fluxx /switchyard/headway/ /switchyard/flagman/)"
 
 rm -f "$JAR"
 echo "$FAILED page(s) did not answer as expected."
