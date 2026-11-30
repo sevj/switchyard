@@ -2644,12 +2644,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "28bf268cd84df68f73fbb76780cee1a7a68349f6"
+                "reference": "5e80926d4d8aeaa682df7fd97338d6ddbae4f832"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/28bf268cd84df68f73fbb76780cee1a7a68349f6",
-                "reference": "28bf268cd84df68f73fbb76780cee1a7a68349f6",
+                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/5e80926d4d8aeaa682df7fd97338d6ddbae4f832",
+                "reference": "5e80926d4d8aeaa682df7fd97338d6ddbae4f832",
                 "shasum": ""
             },
             "require": {
@@ -2728,7 +2728,7 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-11-30T18:36:09+00:00"
+            "time": "2026-11-30T18:38:44+00:00"
         },
         {
             "name": "sevj/switchyard-ui",
