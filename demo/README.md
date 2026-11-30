@@ -53,7 +53,7 @@ docker compose down -v                             # stop and delete everything 
 
 | Service | Role |
 | --- | --- |
-| `init` | Installs the dependencies when `composer.json` or `composer.lock` changed, prepares the database (`demo:setup`, then each product's setup), declares the Headway jobs and the Flagman rules, then exits. Every other service waits for it |
+| `init` | Installs the dependencies when `composer.json` or `composer.lock` changed, prepares the database (`demo:setup`, then each product's setup), declares the Flagman rules, then exits. Every other service waits for it |
 | `web` | PHP's built-in server on port 8090 (4 workers) |
 | `worker1`, `worker2` | Fluxx's Messenger workers, each with its own consumer name in the Redis stream |
 | `headway-scheduler`, `headway-jobs` | Headway: sends each job's runs when due, then runs them |
@@ -69,7 +69,8 @@ rest.
 
 ## The timetable (Headway)
 
-Each job is named after what it runs.
+Declared in `DemoKernel` (`headway.schedule`), like a host would: the jobs show under "Declared in the code or the
+configuration" with the id `config:<name>`. Each job is named after what it runs.
 
 | Job | Every | Runs | Shows |
 | --- | --- | --- | --- |

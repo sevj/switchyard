@@ -23,17 +23,11 @@ php bin/console tollbooth:plan:setup -q
 php bin/console headway:setup -q
 php bin/console demo:setup
 
-# Headway runs Ember Roastery's timetable, as a host would schedule it ("create or change": safe to rerun).
-# Each job is named after what it runs.
-php bin/console headway:schedule wholesale_stock_sync fluxx.workflow.wholesale_stock_sync "2 minutes" -q
-php bin/console headway:schedule newsletter_export fluxx.workflow.newsletter_export "4 minutes" -q
-php bin/console headway:schedule green_lots_import fluxx.workflow.green_lots_import "7 minutes" -q
-# Fluxx reads the green coffee offers Tollbooth received by mail (source "pull: true") in batches.
-php bin/console headway:schedule green_offers_import fluxx.workflow.green_offers_import "10 minutes" -q
-# Signalbox: the new customers go to Loopline, the CRM, every 2 minutes.
-php bin/console headway:schedule crm_sync app.command.demo:crm-sync "2 minutes" -q
-# Signalbox: the last orders go to Parcelway as a shipment file every 5 minutes.
-php bin/console headway:schedule shipments app.command.demo:shipments "5 minutes" -q
+# Ember Roastery's timetable is declared in DemoKernel (headway.schedule). A demo installed before that
+# created the same jobs from the console: remove them, or each would run twice.
+for job in wholesale_stock_sync newsletter_export green_lots_import green_offers_import crm_sync shipments; do
+    php bin/console headway:unschedule "$job" -q 2>/dev/null || true
+done
 
 # One key stored in the database, so the dashboard's rotate and revoke actions have something to act on.
 if php bin/console dbal:run-sql "SELECT 1 FROM tollbooth_api_key WHERE name = 'reporting-tool'" | grep -q 'empty result set'; then

@@ -45,7 +45,7 @@ done
 for path in /switchyard/headway/ /switchyard/headway/jobs /switchyard/headway/today /switchyard/headway/executions /switchyard/headway/health /switchyard/headway/jobs/new; do
     check "$path"
 done
-for job in $(docker compose exec -T web php bin/console headway:list 2>/dev/null | grep -o "screen:[a-z0-9_]*"); do
+for job in $(docker compose exec -T web php bin/console headway:list 2>/dev/null | grep -oE "(config|screen):[a-z0-9_]*"); do
     check "/switchyard/headway/jobs/$job"
 done
 # Flagman: its screens and My notifications.

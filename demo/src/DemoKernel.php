@@ -212,8 +212,22 @@ final class DemoKernel extends Kernel
             'partner_storage' => ['enabled' => true],
         ]);
 
-        // Headway runs the products' maintenance tasks and the jobs on Fluxx's workflows: no crontab.
-        $container->extension('headway', ['connection' => 'default']);
+        // Headway runs the products' maintenance tasks and Ember Roastery's timetable: no crontab. The
+        // timetable is declared here, like a host would: each job is named after what it runs.
+        $container->extension('headway', [
+            'connection' => 'default',
+            'schedule' => [
+                'wholesale_stock_sync' => ['target' => 'fluxx.workflow.wholesale_stock_sync', 'schedule' => '2 minutes'],
+                'newsletter_export' => ['target' => 'fluxx.workflow.newsletter_export', 'schedule' => '4 minutes'],
+                'green_lots_import' => ['target' => 'fluxx.workflow.green_lots_import', 'schedule' => '7 minutes'],
+                // Fluxx reads the green coffee offers Tollbooth received by mail (source "pull: true") in batches.
+                'green_offers_import' => ['target' => 'fluxx.workflow.green_offers_import', 'schedule' => '10 minutes'],
+                // Signalbox: the new customers go to Loopline, the CRM.
+                'crm_sync' => ['target' => 'app.command.demo:crm-sync', 'schedule' => '2 minutes'],
+                // Signalbox: the last orders go to Parcelway as a shipment file.
+                'shipments' => ['target' => 'app.command.demo:shipments', 'schedule' => '5 minutes'],
+            ],
+        ]);
 
         // Flagman turns the products' signals into alerts; the demo sends no mail (MAILER_DSN is null).
         $container->extension('flagman', ['sender' => 'alerts@ember.test']);
