@@ -205,6 +205,22 @@ yard=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard")
 for needle in 'class="yd-map"' 'Roastery ERP' 'Mailcrest'; do
     if ! printf '%s' "$yard" | grep -q "$needle"; then FAILED=$((FAILED + 1)); echo "missing on the yard plan: $needle"; fi
 done
+# Each linked object's page shows its tracks; a linked step of a workflow carries a chip to what it reaches.
+tracks() {
+    page=$(curl -s -c "$JAR" -b "$JAR" "$BASE$1")
+    for needle in 'id="sy-links-title"' "$2"; do
+        if ! printf '%s' "$page" | grep -q "$needle"; then FAILED=$((FAILED + 1)); echo "missing on $1: $needle"; fi
+    done
+}
+steps=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard/fluxx/workflows/green_offers_import/tab/steps")
+if ! printf '%s' "$steps" | grep -q 'fx-node-links'; then FAILED=$((FAILED + 1)); echo "missing on the steps of green_offers_import: the chip of the reading step"; fi
+tracks /switchyard/fluxx/workflows/green_offers_import 'green_offers'
+tracks /switchyard/tollbooth/inbound/sources/warehouse_stock 'warehouse_stock_import'
+tracks /switchyard/tollbooth/inbound/sources/payments 'Paynest'
+tracks /switchyard/tollbooth/apis/wholesale/map 'wholesale_portal'
+tracks /switchyard/signalbox/partners/loopline 'crm_sync'
+tracks /switchyard/headway/jobs/config:green_offers_import 'green_offers_import'
+tracks /switchyard/flagman/rules/3 'payments'
 if docker compose exec -T web php bin/console switchyard:links:check --strict > /dev/null 2>&1; then
     echo "switchyard:links:check --strict: ok"
 else
