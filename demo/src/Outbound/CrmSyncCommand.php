@@ -6,6 +6,7 @@ namespace Switchyard\Demo\Outbound;
 
 use Headway\Attribute\AsSchedulableCommand;
 use Signalbox\Error\PartnerCallFailed;
+use Switchyard\Contracts\Link\Attribute\Link;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
@@ -18,6 +19,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  * or the failure in the partner's words. Some sign-up forms let a mistyped address through, which
  * Loopline refuses.
  */
+#[Link(to: 'signalbox:client:loopline')]
 #[AsCommand('demo:crm-sync', 'Send the new customers to Loopline, the CRM, through its Signalbox client')]
 #[AsSchedulableCommand('Sync customers to the CRM', ['calls' => ['label' => 'Calls', 'type' => 'integer', 'default' => 12]], 'Sends the new customers to Loopline and reads loyalty tiers, through Signalbox; some addresses are refused.')]
 final readonly class CrmSyncCommand

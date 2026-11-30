@@ -225,30 +225,57 @@ The kit also ships a PHPUnit trait for hosts, `AssertsLinks`, so the same checks
 - **Partners**: more than 6 on one side fold into "+ 9 partners". The partner's page shows its own map: the
   same tracks, filtered on that partner.
 
-## 7. The demo after the Ember Roastery data (agent D, feature/demo-coffee)
+## 7. The demo after the Ember Roastery data (agent D, feature/links)
 
-The links the demo will have, all declared:
+The links the demo has, all declared (`switchyard:links:check --strict` passes; the anomaly shows in the kit's
+tests and with `--strict`, not in the demo, which shows the good practice):
 
 | From | Kind | To | Declared by |
 |---|---|---|---|
-| paynest | delivers | tollbooth:source:payments | Tollbooth (source `partner`) |
-| parcelway | delivers | tollbooth:source:carrier_acks | Tollbooth |
-| northdock | delivers | tollbooth:source:warehouse_stock | Tollbooth |
-| verdant | delivers | tollbooth:source:green_offers | Tollbooth |
-| tollbooth:source:warehouse_stock | starts | fluxx:workflow:warehouse_stock_import | Tollbooth (`workflow:`) |
+| partner:paynest | delivers | tollbooth:source:payments | Tollbooth (source `partner`) |
+| partner:parcelway | delivers | tollbooth:source:carrier_acks | Tollbooth |
+| partner:northdock | delivers | tollbooth:source:warehouse_stock | Tollbooth |
+| partner:verdant | delivers | tollbooth:source:green_offers | Tollbooth |
+| tollbooth:source:warehouse_stock | starts | fluxx:workflow:warehouse_stock_import | Tollbooth (`workflow`) |
 | fluxx:workflow:green_offers_import | reads | tollbooth:source:green_offers | Fluxx (pull step) |
-| tollbooth:source:carrier_acks | answers | signalbox:channel:parcelway | Tollbooth (`outcomes:`) |
-| signalbox:channel:parcelway | sends | parcelway | Signalbox |
-| signalbox:client:loopline | sends | loopline | Signalbox |
-| signalbox:client:wholesale_portal | sends | tollbooth:api:wholesale | Signalbox (the demo calls its own API) |
-| fluxx:workflow:wholesale_stock_sync | calls | signalbox:client:wholesale_portal | to declare: `#[Link]` or the new step |
-| fluxx:workflow:newsletter_export | calls | signalbox:client:loopline | to declare |
-| headway:job:* | schedules | fluxx:workflow:* and the commands | Headway |
-| flagman:rule:* | watches | tollbooth, fluxx | Flagman |
-| web-shop, mobile-app, cafe-portal… | delivers | tollbooth:api:shop | Tollbooth (consumer `partner:`, to add) |
+| tollbooth:source:carrier_acks | answers | signalbox:channel:parcelway | Tollbooth (`outcomes`) |
+| signalbox:channel:parcelway | sends | partner:parcelway | Signalbox |
+| signalbox:client:loopline | sends | partner:loopline | Signalbox |
+| signalbox:client:wholesale_portal | sends | tollbooth:api:wholesale | Signalbox (client `target`: the demo calls its own API) |
+| fluxx:workflow:wholesale_stock_sync | calls | signalbox:client:wholesale_portal | Fluxx (`PartnerCallStep`) |
+| fluxx:workflow:newsletter_export | calls | partner:mailcrest | host (`#[Link]` on `SendSubscribersStep`) |
+| headway:job:config:crm_sync | calls | signalbox:client:loopline | host (`#[Link]` on `CrmSyncCommand`, from the job that runs it) |
+| headway:job:config:shipments | calls | signalbox:channel:parcelway | host (`#[Link]` on `ShipmentsCommand`) |
+| tollbooth:api:wholesale | starts | fluxx:workflow:wholesale_stock_sync | host (`#[Link]` with `from` on the endpoint `RequestStockSync`) |
+| headway:job:config:* | schedules | fluxx:workflow:* | Headway (`headway.schedule`) |
+| headway:job:task:<product>.* | schedules | product:<product> | Headway (the products' maintenance) |
+| flagman:rule:* | watches | product:switchyard, product:fluxx, tollbooth:source:payments | Flagman (a filter on one source gives the object) |
+| system:web_shop, system:mobile_app, system:roastery_erp | delivers | tollbooth:api:shop (and wholesale for the ERP) | Tollbooth (consumer `system`) |
+| partner:cafes | delivers | tollbooth:api:shop, tollbooth:api:wholesale | Tollbooth (consumer `partner`) |
 
-Two links in the demo are not declared today. They are exactly the case this note is about, and the demo
-shows them as undeclared until they are.
+The newsletter goes to Mailcrest, the mailing platform, not to the CRM: the CRM is fed by the `demo:crm-sync`
+command that Headway runs. The shop, the app and the ERP are the roastery's own systems (`switchyard.systems`),
+the cafés a partner.
+
+### What the implementation added to this note
+
+- **`LinkEndType::Product`** (`product:fluxx`): an end that is a whole product, for a rule that watches a
+  product's signals or a source whose outcomes answer Signalbox mails. When a precise object is known, the object
+  is used. `product:switchyard` is the suite itself (the health rule).
+- **`Attribute\Link`** lives in its own namespace (the value object is also `Link`); `kind` defaults to `calls`,
+  and an optional `from` starts the link from a given end (a controller, an endpoint).
+- **System keys** follow the partner key rules.
+- **Convention**: a Signalbox file channel carries the key of its partner, so a Tollbooth source with file
+  outcomes answers `signalbox:channel:<partner>`.
+- **Tollbooth consumers**: `partner` or `system`, and `apis` (the groups it calls, all by default).
+- **Signalbox clients**: `target`, an end the calls go to when it is not a partner (`tollbooth:api:wholesale`).
+- **Kit**: `LinkOriginProviderInterface` (the product that runs a class gives the start of its `#[Link]`: Fluxx
+  the workflows using a step, Tollbooth the sources a handler serves, Headway the jobs running a command) and
+  `LinkCauseResolverInterface` (traffic recorded with a run as its cause counts for its workflow or job).
+- **Resolving ends** (`tollbooth:source`, `signalbox:client`…) does not check who is looking, so
+  `switchyard:links:check` works from the console; the page the link leads to still checks access.
+- Fluxx reads the step definitions when the links are asked for, not when the container is built: a workflow's
+  definition needs its services. Nothing is run.
 
 ## 8. Order of work
 

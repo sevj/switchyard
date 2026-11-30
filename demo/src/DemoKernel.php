@@ -53,6 +53,8 @@ final class DemoKernel extends Kernel
         Workflow\WholesaleStockSyncWorkflow::class,
         Workflow\GreenLotsImportWorkflow::class,
         Workflow\NewsletterExportWorkflow::class,
+        // A service, so the kit reads its #[Link] when the container is built.
+        Workflow\SendSubscribersStep::class,
         Workflow\WarehouseStockImportWorkflow::class,
         Workflow\GreenOffersImportWorkflow::class,
         Api\Shop\ListProducts::class,
@@ -207,6 +209,14 @@ final class DemoKernel extends Kernel
                 ],
                 'paynest' => ['name' => 'Paynest', 'links' => ['dashboard' => 'https://dashboard.paynest.example'], 'notes' => 'The payment provider of the shop.'],
                 'loopline' => ['name' => 'Loopline CRM', 'links' => ['API docs' => 'https://developer.loopline.example'], 'notes' => 'The CRM: customers and their loyalty tier.'],
+                'mailcrest' => ['name' => 'Mailcrest', 'links' => ['dashboard' => 'https://app.mailcrest.example'], 'notes' => 'The mailing platform: the newsletter subscribers go there.'],
+                'cafes' => ['name' => 'Partner cafés', 'notes' => 'The cafés that buy wholesale, through their ordering portal.'],
+            ],
+            // The roastery's own systems, drawn as stations on the yard plan: they call the API like partners do.
+            'systems' => [
+                'web_shop' => ['name' => 'Online shop', 'kind' => 'service'],
+                'mobile_app' => ['name' => 'Phone app', 'kind' => 'service'],
+                'roastery_erp' => ['name' => 'Roastery ERP', 'kind' => 'service'],
             ],
             // What is edited from the screens is kept here, on top of the configuration.
             'partner_storage' => ['enabled' => true],
@@ -258,6 +268,8 @@ final class DemoKernel extends Kernel
                 // wholesale_stock_sync workflow: its calls name the Fluxx step that made them.
                 'wholesale_portal' => [
                     'base_uri' => 'http://web:8000/api/wholesale/',
+                    // Not a partner: the demo's own API, served by Tollbooth.
+                    'target' => 'tollbooth:api:wholesale',
                     'timeout' => 5,
                     'auth' => ['type' => 'api_key', 'name' => 'X-Api-Key', 'value' => DemoKeys::key('wholesale-sync')],
                 ],

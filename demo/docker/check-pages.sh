@@ -42,21 +42,21 @@ for workflow in $(psql "SELECT DISTINCT workflow_name FROM fluxx_workflow_run OR
 done
 
 # Headway: its screens, and one page per job.
-for path in /switchyard/headway/ /switchyard/headway/jobs /switchyard/headway/today /switchyard/headway/executions /switchyard/headway/health /switchyard/headway/jobs/new; do
+for path in /switchyard/headway/ /switchyard/headway/jobs /switchyard/headway/today /switchyard/headway/executions /switchyard/headway/jobs/new; do
     check "$path"
 done
 for job in $(docker compose exec -T web php bin/console headway:list 2>/dev/null | grep -oE "(config|screen):[a-z0-9_]*"); do
     check "/switchyard/headway/jobs/$job"
 done
 # Flagman: its screens and My notifications.
-for path in /switchyard/flagman/ /switchyard/flagman/alerts /switchyard/flagman/rules /switchyard/flagman/rules/new /switchyard/flagman/silences /switchyard/flagman/channels /switchyard/flagman/health /switchyard/me/notifications; do
+for path in /switchyard/flagman/ /switchyard/flagman/alerts /switchyard/flagman/rules /switchyard/flagman/rules/new /switchyard/flagman/silences /switchyard/flagman/channels /switchyard/me/notifications; do
     check "$path"
 done
 # Flagman: each rule with its two tabs, and the last alerts.
 for rule in $(psql "SELECT id FROM flagman_rule ORDER BY id LIMIT 4"); do check "/switchyard/flagman/rules/$rule"; check "/switchyard/flagman/rules/$rule/alerts"; done
 for alert in $(psql "SELECT id FROM flagman_alert ORDER BY id DESC LIMIT 2"); do check "/switchyard/flagman/alerts/$alert"; done
 # Signalbox: its screens, one problem and one send.
-for path in /switchyard/signalbox/ /switchyard/signalbox/partners /switchyard/signalbox/partners/loopline /switchyard/signalbox/problems "/switchyard/signalbox/problems?state=resolved" /switchyard/signalbox/sends "/switchyard/signalbox/sends?result=failed&period=7d" /switchyard/signalbox/health /switchyard/signalbox/blocked "/switchyard/signalbox/sends?channel=mail" "/switchyard/signalbox/sends?channel=file"; do
+for path in /switchyard/signalbox/ /switchyard/signalbox/partners /switchyard/signalbox/partners/loopline /switchyard/signalbox/problems "/switchyard/signalbox/problems?state=resolved" /switchyard/signalbox/sends "/switchyard/signalbox/sends?result=failed&period=7d" /switchyard/signalbox/blocked "/switchyard/signalbox/sends?channel=mail" "/switchyard/signalbox/sends?channel=file"; do
     check "$path"
 done
 for problem in $(psql "SELECT id FROM signalbox_problem ORDER BY last_seen DESC LIMIT 2"); do check "/switchyard/signalbox/problems/$problem"; done
@@ -72,11 +72,11 @@ for group in shop wholesale; do
     check "/switchyard/tollbooth/consumers?api=$group"
     check "/_tollbooth/docs/$group"
 done
-for screen in consumers health configuration; do
+for screen in consumers configuration; do
     check "/switchyard/tollbooth/$screen"
 done
 # The suite's partner pages: the list, each partner, the edit form.
-for path in partners partners/parcelway partners/northdock partners/verdant partners/paynest partners/loopline partners/parcelway/edit partners/new; do
+for path in partners partners/parcelway partners/northdock partners/verdant partners/paynest partners/loopline partners/mailcrest partners/cafes partners/parcelway/edit partners/new; do
     check "/switchyard/$path"
 done
 # Tollbooth inbound: the sources, each source, the log, and the last reception of each source.
@@ -119,7 +119,7 @@ expect() {
 WHO=admin
 
 # The suite's own pages (switchyard-kit).
-for path in /switchyard /switchyard/health "/switchyard/health?show=problems" "/switchyard/search?q=wholesale" "/switchyard/search?q=wholesale&format=json" \
+for path in /switchyard /switchyard/yard "/switchyard/yard?open=tollbooth" "/switchyard/yard?open=tollbooth,fluxx" "/switchyard/search?q=wholesale" "/switchyard/search?q=wholesale&format=json" \
     /switchyard/users /switchyard/users/new "/switchyard/users?q=viewer" /switchyard/account; do
     check "$path"
 done
@@ -138,7 +138,7 @@ if [ "$health" != 200 ] && [ "$health" != 503 ]; then FAILED=$((FAILED + 1)); fi
 echo "$health /switchyard/health.json (token, expected 200 or 503)"
 
 # Fluxx's admin screens: a suite admin gets them (FLUXX_ADMIN).
-for path in /switchyard/fluxx/runtime /switchyard/fluxx/runtime/snapshot /switchyard/fluxx/health \
+for path in /switchyard/fluxx/runtime /switchyard/fluxx/runtime/snapshot \
     "/switchyard/fluxx/configuration?tab=runtime" "/switchyard/fluxx/configuration?tab=daily_recap"; do
     check "$path"
 done
@@ -177,7 +177,7 @@ expect 200 /switchyard/flagman/
 expect 200 /switchyard/flagman/rules
 expect 200 /switchyard/me/notifications
 expect 200 /switchyard
-expect 200 /switchyard/health
+expect 301 /switchyard/health
 # A Tollbooth viewer reads every screen, without the key and plan actions.
 expect 200 /switchyard/tollbooth/apis/shop/map
 expect 200 /switchyard/tollbooth/consumers/webshop00001
@@ -197,6 +197,47 @@ echo "key and plan buttons for the viewer: ${buttons:-none} (expected none)"
 links=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard/fluxx/workflows" | grep -o '<a href="[^"]*" role="menuitem"' | grep -Ev '/switchyard/(account|logout|me/[a-z_-]+)"' | sed 's/<a href="\([^"]*\)".*/\1/' | tr '\n' ' ')
 if [ "$links" != "/switchyard/tollbooth /switchyard/fluxx /switchyard/headway/ /switchyard/flagman/ " ]; then FAILED=$((FAILED + 1)); fi
 echo "launcher for the viewer: $links(expected /switchyard/tollbooth /switchyard/fluxx /switchyard/headway/ /switchyard/flagman/)"
+
+# The yard plan: the overview draws it, and every link of the demo is declared (switchyard:links:check --strict
+# fails on traffic of the last hour that no code declares).
+login admin@demo.test
+yard=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard/yard")
+for needle in 'class="yd-map"' 'Roastery ERP' 'Mailcrest'; do
+    if ! printf '%s' "$yard" | grep -q "$needle"; then FAILED=$((FAILED + 1)); echo "missing on the yard plan: $needle"; fi
+done
+# The general page: the sentence, a block per product (the former health pages), the line for monitoring
+# tools; the old health page redirects there.
+general=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard")
+for needle in 'class="gp-hello"' 'id="produits"' 'id="tollbooth"' 'id="fluxx"' 'id="signalbox"' 'id="headway"' 'id="flagman"' '/switchyard/health.json'; do
+    if ! printf '%s' "$general" | grep -q "$needle"; then FAILED=$((FAILED + 1)); echo "missing on the general page: $needle"; fi
+done
+redirect /switchyard/health '/switchyard#produits'
+# Each product's former health page sends on to its block of the general page.
+for product in tollbooth fluxx signalbox headway flagman; do
+    redirect "/switchyard/$product/health" "/switchyard#$product"
+done
+# Each linked object's page shows its tracks; a linked step of a workflow carries a chip to what it reaches.
+tracks() {
+    page=$(curl -s -c "$JAR" -b "$JAR" "$BASE$1")
+    for needle in 'id="sy-links-title"' "$2"; do
+        if ! printf '%s' "$page" | grep -q "$needle"; then FAILED=$((FAILED + 1)); echo "missing on $1: $needle"; fi
+    done
+}
+steps=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard/fluxx/workflows/green_offers_import/tab/steps")
+if ! printf '%s' "$steps" | grep -q 'fx-node-links'; then FAILED=$((FAILED + 1)); echo "missing on the steps of green_offers_import: the chip of the reading step"; fi
+tracks /switchyard/fluxx/workflows/green_offers_import 'green_offers'
+tracks /switchyard/tollbooth/inbound/sources/warehouse_stock 'warehouse_stock_import'
+tracks /switchyard/tollbooth/inbound/sources/payments 'Paynest'
+tracks /switchyard/tollbooth/apis/wholesale/map 'wholesale_portal'
+tracks /switchyard/signalbox/partners/loopline 'crm_sync'
+tracks /switchyard/headway/jobs/config:green_offers_import 'green_offers_import'
+tracks /switchyard/flagman/rules/3 'payments'
+if docker compose exec -T web php bin/console switchyard:links:check --strict > /dev/null 2>&1; then
+    echo "switchyard:links:check --strict: ok"
+else
+    FAILED=$((FAILED + 1))
+    docker compose exec -T web php bin/console switchyard:links:check --strict | tail -15
+fi
 
 rm -f "$JAR"
 echo "$FAILED page(s) did not answer as expected."
