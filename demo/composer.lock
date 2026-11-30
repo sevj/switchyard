@@ -2176,12 +2176,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/flagman.git",
-                "reference": "66db132fe4c541ca4441e4f5907a38d73751b18d"
+                "reference": "8f0df2d9946c10bee60b2cf967c4e323bad88d92"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/flagman/zipball/66db132fe4c541ca4441e4f5907a38d73751b18d",
-                "reference": "66db132fe4c541ca4441e4f5907a38d73751b18d",
+                "url": "https://api.github.com/repos/sevj/flagman/zipball/8f0df2d9946c10bee60b2cf967c4e323bad88d92",
+                "reference": "8f0df2d9946c10bee60b2cf967c4e323bad88d92",
                 "shasum": ""
             },
             "require": {
@@ -2268,7 +2268,7 @@
                 "notifications",
                 "symfony"
             ],
-            "time": "2026-11-30T13:46:15+00:00"
+            "time": "2026-11-30T14:17:26+00:00"
         },
         {
             "name": "sevj/fluxx",
@@ -2807,12 +2807,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:sevj/tollbooth.git",
-                "reference": "6a4562291ddef18f0fc7b3bd566907a6367569ed"
+                "reference": "481e9c623335632a91409cfc39b3e46befcf9939"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/6a4562291ddef18f0fc7b3bd566907a6367569ed",
-                "reference": "6a4562291ddef18f0fc7b3bd566907a6367569ed",
+                "url": "https://api.github.com/repos/sevj/tollbooth/zipball/481e9c623335632a91409cfc39b3e46befcf9939",
+                "reference": "481e9c623335632a91409cfc39b3e46befcf9939",
                 "shasum": ""
             },
             "require": {
@@ -2916,7 +2916,7 @@
                 "rest",
                 "symfony"
             ],
-            "time": "2026-11-30T13:10:13+00:00"
+            "time": "2026-11-30T14:16:48+00:00"
         },
         {
             "name": "symfony/cache",

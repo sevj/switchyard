@@ -87,7 +87,8 @@ for reception in $(psql "SELECT DISTINCT ON (source) id FROM tollbooth_inbound_r
     check "/switchyard/tollbooth/inbound/receptions/$reception"
 done
 for path in apis/shop/endpoints/list_products apis/shop/endpoints/create_order apis/wholesale/endpoints/update_stock \
-    consumers/webshop00001 consumers/wholesync001 consumers/cafeportal01 consumers/mobileapp001 apis/shop/models/ProductView; do
+    consumers/webshop00001 consumers/wholesync001 consumers/cafeportal01 consumers/cafeportal02 consumers/roasteryerp2 consumers/mobileapp001 \
+    "consumers?api=shop" "consumers?api=wholesale" consumers/keys/new apis/shop/models/ProductView; do
     check "/switchyard/tollbooth/$path"
 done
 

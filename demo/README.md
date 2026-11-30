@@ -105,25 +105,32 @@ Two groups under `/api`, authenticated with `X-Api-Key`:
 
 | Group | Endpoints | Consumers |
 | --- | --- | --- |
-| `shop` (`/api/shop`) | `GET /products`, `GET /products/{sku}`, `POST /orders`, `GET /orders/{id}`, `GET /reports/sales` (slow, own limit of 20/minute) | `web-shop` (plan pro), `mobile-app` (plan free: its bursts get 429s), `cafe-portal` (pro), `roastery-erp` (partner) |
-| `wholesale` (`/api/wholesale`) | `GET /stock`, `PUT /stock/{sku}`, `POST /stock-syncs` (starts Fluxx's wholesale_stock_sync: the run's "Started by" opens the call, and the call lists the run under "Started") | `cafe-portal`, `wholesale-sync` (Fluxx), `roastery-erp` |
+| `shop` (`/api/shop`) | `GET /products`, `GET /products/{sku}`, `POST /orders`, `GET /orders/{id}`, `GET /reports/sales` (slow, own limit of 20/minute) | `web-shop` (plan pro), `mobile-app` (plan free: its bursts get 429s), `cafe-portal-shop` (pro), `roastery-erp-shop` (partner), `reporting-tool` (pro) |
+| `wholesale` (`/api/wholesale`) | `GET /stock`, `PUT /stock/{sku}`, `POST /stock-syncs` (starts Fluxx's wholesale_stock_sync: the run's "Started by" opens the call, and the call lists the run under "Started") | `cafe-portal-wholesale` (pro), `wholesale-sync` (Fluxx), `roastery-erp-wholesale` (partner) |
 
-A sixth key, `reporting-tool`, is stored in the database by `install.sh`, so the rotate and revoke
-actions have something to act on. The others are derived from the consumer names (`src/DemoKeys.php`):
+A key opens one API: on the other one it is refused with a 403 ("This key gives access to the API shop,
+not to wholesale."). The cafés' portal and the roastery's ERP call both APIs, so each has two keys.
 
-| Consumer | Key |
-| --- | --- |
-| web-shop | `tb_live_webshop00001_webshopEmber2026webshopEmber2026` |
-| mobile-app | `tb_live_mobileapp001_mobileappEmber2026mobileappEmber` |
-| cafe-portal | `tb_live_cafeportal01_cafeportalEmber2026cafeportalEmb` |
-| roastery-erp | `tb_live_roasteryerp1_roasteryerpEmber2026roasteryerpE` (expires on 2027-01-15) |
-| wholesale-sync | `tb_live_wholesync001_wholesalesyncEmber2026wholesales` |
+An eighth key, `reporting-tool` (shop), is stored in the database by `install.sh`, so the rotate and
+revoke actions have something to act on. The others are derived from the consumer names
+(`src/DemoKeys.php`):
+
+| Consumer | API | Key |
+| --- | --- | --- |
+| web-shop | shop | `tb_live_webshop00001_webshopEmber2026webshopEmber2026` |
+| mobile-app | shop | `tb_live_mobileapp001_mobileappEmber2026mobileappEmber` |
+| cafe-portal-shop | shop | `tb_live_cafeportal02_cafeportalshopEmber2026cafeporta` |
+| cafe-portal-wholesale | wholesale | `tb_live_cafeportal01_cafeportalwholesaleEmber2026cafe` |
+| roastery-erp-shop | shop | `tb_live_roasteryerp1_roasteryerpshopEmber2026roastery` (expires on 2027-01-15) |
+| roastery-erp-wholesale | wholesale | `tb_live_roasteryerp2_roasteryerpwholesaleEmber2026roa` (expires on 2027-01-15) |
+| wholesale-sync | wholesale | `tb_live_wholesync001_wholesalesyncEmber2026wholesales` |
 
 ```
 curl -H "X-Api-Key: tb_live_webshop00001_webshopEmber2026webshopEmber2026" http://localhost:8090/api/shop/products/ER-GUJI-250
 curl -H "X-Api-Key: tb_live_webshop00001_webshopEmber2026webshopEmber2026" -H "Content-Type: application/json" \
      -d '{"sku": "ER-HOUS-1K", "quantity": 2}' http://localhost:8090/api/shop/orders
-curl -X POST -H "X-Api-Key: tb_live_roasteryerp1_roasteryerpEmber2026roasteryerpE" http://localhost:8090/api/wholesale/stock-syncs
+curl -X POST -H "X-Api-Key: tb_live_roasteryerp2_roasteryerpwholesaleEmber2026roa" http://localhost:8090/api/wholesale/stock-syncs
+curl -H "X-Api-Key: tb_live_webshop00001_webshopEmber2026webshopEmber2026" http://localhost:8090/api/wholesale/stock   # 403: that key opens shop only
 ```
 
 ## Commands

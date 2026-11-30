@@ -68,7 +68,7 @@ final readonly class TrafficCommand
         // About every ten minutes at one call per second, the ERP asks for a wholesale sync after a roast:
         // an API call that starts a Fluxx run, linked both ways (Tollbooth → Fluxx).
         if (1 === random_int(1, 600)) {
-            return [['roastery-erp', 'POST', '/wholesale/stock-syncs', null]];
+            return [['roastery-erp-wholesale', 'POST', '/wholesale/stock-syncs', null]];
         }
 
         return match (true) {
@@ -84,9 +84,9 @@ final readonly class TrafficCommand
             $roll <= 64 => [['mobile-app', 'GET', '/shop/products?category='.Catalog::CATEGORIES[random_int(0, 3)], null]],
             // A burst: more calls in a few seconds than the free plan allows, so some get a 429.
             $roll <= 68 => array_fill(0, 8, ['mobile-app', 'GET', '/shop/products/'.$sku, null]),
-            $roll <= 80 => [['cafe-portal', 'GET', '/wholesale/stock', null]],
-            $roll <= 86 => [['cafe-portal', 'GET', '/shop/products/'.$sku, null]],
-            $roll <= 94 => [['roastery-erp', 'GET', '/shop/reports/sales', null]],
+            $roll <= 80 => [['cafe-portal-wholesale', 'GET', '/wholesale/stock', null]],
+            $roll <= 86 => [['cafe-portal-shop', 'GET', '/shop/products/'.$sku, null]],
+            $roll <= 94 => [['roastery-erp-shop', 'GET', '/shop/reports/sales', null]],
             default => [[null, 'GET', '/shop/products', null]],
         };
     }

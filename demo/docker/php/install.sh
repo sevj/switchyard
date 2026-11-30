@@ -31,7 +31,7 @@ done
 
 # One key stored in the database, so the dashboard's rotate and revoke actions have something to act on.
 if php bin/console dbal:run-sql "SELECT 1 FROM tollbooth_api_key WHERE name = 'reporting-tool'" | grep -q 'empty result set'; then
-    php bin/console tollbooth:api-key:generate reporting-tool --plan=pro --store -q
+    php bin/console tollbooth:api-key:generate reporting-tool --api=shop --plan=pro --store -q
 fi
 
 # Flagman: its tables, then three rules to start with ("--if-missing": safe to rerun). Headway runs its
