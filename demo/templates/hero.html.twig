@@ -95,6 +95,18 @@
 <a href="#plan">{{ t.nav.plan }}</a><a href="#products">{{ t.nav.products }}</a><a href="#together">{{ t.nav.together }}</a><a href="#start">{{ t.nav.start }}</a>
 </nav>
 <span style="margin-left: auto; display: flex; gap: 8px; align-items: center">
+{#- The same appearance choices as the back office's user menu: switchyard-ui's script handles the buttons and keeps the choice in this browser. -#}
+<details class="sy-user" data-menu>
+<summary class="sy-bar-user"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" style="fill: none; stroke: var(--sy-text); stroke-width: 1.5"></circle><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" style="fill: var(--sy-accent)"></path></svg><span class="sy-bar-name">{{ 'shell.palette.label'|trans({}, 'switchyard', lang) }}</span></summary>
+<div class="sy-menu" role="menu" aria-label="{{ 'shell.palette.label'|trans({}, 'switchyard', lang) }}">
+<div class="lbl">{{ 'shell.theme.label'|trans({}, 'switchyard', lang) }}</div>
+<div class="sy-theme" role="group" aria-label="{{ 'shell.theme.label'|trans({}, 'switchyard', lang) }}">{% for choice in ['auto', 'light', 'dark'] %}<button type="button" data-theme-choice="{{ choice }}" aria-pressed="{{ choice == 'auto' ? 'true' : 'false' }}">{{ ('shell.theme.' ~ choice)|trans({}, 'switchyard', lang) }}</button>{% endfor %}</div>
+<div class="lbl">{{ 'shell.palette.label'|trans({}, 'switchyard', lang) }}</div>
+<div class="sy-swatches" role="group" aria-label="{{ 'shell.palette.label'|trans({}, 'switchyard', lang) }}">{% for palette in ['amber', 'cobalt', 'raspberry', 'teal', 'iris', 'slate'] %}<button type="button" data-palette-choice="{{ palette }}" aria-pressed="{{ palette == 'amber' ? 'true' : 'false' }}" title="{{ ('shell.palette.' ~ palette)|trans({}, 'switchyard', lang) }}"><span class="swatch {{ palette }}" aria-hidden="true"></span>{{ ('shell.palette.' ~ palette)|trans({}, 'switchyard', lang) }}</button>{% endfor %}</div>
+<div class="lbl">{{ 'shell.contrast.label'|trans({}, 'switchyard', lang) }}</div>
+<div class="sy-theme" role="group" aria-label="{{ 'shell.contrast.label'|trans({}, 'switchyard', lang) }}">{% for level in ['low', 'normal', 'high'] %}<button type="button" data-contrast-choice="{{ level }}" aria-pressed="{{ level == 'normal' ? 'true' : 'false' }}">{{ ('shell.contrast.' ~ level)|trans({}, 'switchyard', lang) }}</button>{% endfor %}</div>
+</div>
+</details>
 <span class="hx-lang">{% for other in languages %}<a href="{{ path('demo_hero', {lang: other}) }}" hreflang="{{ other }}"{% if other == lang %} aria-current="page"{% endif %}>{{ other|upper }}</a>{% endfor %}</span>
 <a class="sy-btn sm pri" href="{{ path('switchyard_home') }}" style="text-decoration: none">{{ t.nav.backoffice }}</a>
 </span>
