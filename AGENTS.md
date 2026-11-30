@@ -45,5 +45,5 @@ PHP is not installed on the host: everything runs in Docker, capped at 2 CPUs. `
 ## Every package shares
 
 - PHP 8.4 or later, Symfony 7.4 and 8.x. `declare(strict_types=1)`, `final` classes, `readonly` wherever possible, php-cs-fixer `@Symfony`, PHPStan at level max, deptrac for module boundaries, `composer qa` for all of them.
-- Semantic Versioning, `CHANGELOG.md` in Keep a Changelog 1.1.0 with *Upgrade notes* for the host, a tag `vX.Y.Z` per release. The packages are not on Packagist: hosts declare each repository (`vcs`, `"no-api": true`).
+- Semantic Versioning, `CHANGELOG.md` in Keep a Changelog 1.1.0 with *Upgrade notes* for the host, a tag `vX.Y.Z` per release. The packages are not on Packagist: hosts declare each repository (`vcs`, `"no-api": true`). A branch that needs an unreleased version of another package declares that package's branch in its `composer.json` (`dev-<branch> as <version>`), so `composer install` works from a fresh clone.
 - Everything in English in code; every visible string in English and French.
