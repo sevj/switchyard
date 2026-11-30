@@ -119,7 +119,7 @@ expect() {
 WHO=admin
 
 # The suite's own pages (switchyard-kit).
-for path in /switchyard "/switchyard?open=tollbooth" "/switchyard?open=tollbooth,fluxx" /switchyard/health "/switchyard/health?show=problems" "/switchyard/search?q=wholesale" "/switchyard/search?q=wholesale&format=json" \
+for path in /switchyard /switchyard/yard "/switchyard/yard?open=tollbooth" "/switchyard/yard?open=tollbooth,fluxx" "/switchyard/search?q=wholesale" "/switchyard/search?q=wholesale&format=json" \
     /switchyard/users /switchyard/users/new "/switchyard/users?q=viewer" /switchyard/account; do
     check "$path"
 done
@@ -177,7 +177,7 @@ expect 200 /switchyard/flagman/
 expect 200 /switchyard/flagman/rules
 expect 200 /switchyard/me/notifications
 expect 200 /switchyard
-expect 200 /switchyard/health
+expect 301 /switchyard/health
 # A Tollbooth viewer reads every screen, without the key and plan actions.
 expect 200 /switchyard/tollbooth/apis/shop/map
 expect 200 /switchyard/tollbooth/consumers/webshop00001
@@ -201,10 +201,17 @@ echo "launcher for the viewer: $links(expected /switchyard/tollbooth /switchyard
 # The yard plan: the overview draws it, and every link of the demo is declared (switchyard:links:check --strict
 # fails on traffic of the last hour that no code declares).
 login admin@demo.test
-yard=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard")
+yard=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard/yard")
 for needle in 'class="yd-map"' 'Roastery ERP' 'Mailcrest'; do
     if ! printf '%s' "$yard" | grep -q "$needle"; then FAILED=$((FAILED + 1)); echo "missing on the yard plan: $needle"; fi
 done
+# The general page: the sentence, a block per product (the former health pages), the line for monitoring
+# tools; the old health page redirects there.
+general=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard")
+for needle in 'class="gp-hello"' 'id="produits"' 'id="tollbooth"' 'id="fluxx"' 'id="signalbox"' 'id="headway"' 'id="flagman"' '/switchyard/health.json'; do
+    if ! printf '%s' "$general" | grep -q "$needle"; then FAILED=$((FAILED + 1)); echo "missing on the general page: $needle"; fi
+done
+redirect /switchyard/health '/switchyard#produits'
 # Each linked object's page shows its tracks; a linked step of a workflow carries a chip to what it reaches.
 tracks() {
     page=$(curl -s -c "$JAR" -b "$JAR" "$BASE$1")
