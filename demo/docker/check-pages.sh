@@ -76,7 +76,7 @@ for screen in consumers health configuration; do
     check "/switchyard/tollbooth/$screen"
 done
 # The suite's partner pages: the list, each partner, the edit form.
-for path in partners partners/parcelway partners/northdock partners/verdant partners/paynest partners/loopline partners/parcelway/edit partners/new; do
+for path in partners partners/parcelway partners/northdock partners/verdant partners/paynest partners/loopline partners/mailcrest partners/cafes partners/parcelway/edit partners/new; do
     check "/switchyard/$path"
 done
 # Tollbooth inbound: the sources, each source, the log, and the last reception of each source.
@@ -119,7 +119,7 @@ expect() {
 WHO=admin
 
 # The suite's own pages (switchyard-kit).
-for path in /switchyard /switchyard/health "/switchyard/health?show=problems" "/switchyard/search?q=wholesale" "/switchyard/search?q=wholesale&format=json" \
+for path in /switchyard "/switchyard?open=tollbooth" "/switchyard?open=tollbooth,fluxx" /switchyard/health "/switchyard/health?show=problems" "/switchyard/search?q=wholesale" "/switchyard/search?q=wholesale&format=json" \
     /switchyard/users /switchyard/users/new "/switchyard/users?q=viewer" /switchyard/account; do
     check "$path"
 done
@@ -197,6 +197,20 @@ echo "key and plan buttons for the viewer: ${buttons:-none} (expected none)"
 links=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard/fluxx/workflows" | grep -o '<a href="[^"]*" role="menuitem"' | grep -Ev '/switchyard/(account|logout|me/[a-z_-]+)"' | sed 's/<a href="\([^"]*\)".*/\1/' | tr '\n' ' ')
 if [ "$links" != "/switchyard/tollbooth /switchyard/fluxx /switchyard/headway/ /switchyard/flagman/ " ]; then FAILED=$((FAILED + 1)); fi
 echo "launcher for the viewer: $links(expected /switchyard/tollbooth /switchyard/fluxx /switchyard/headway/ /switchyard/flagman/)"
+
+# The yard plan: the overview draws it, and every link of the demo is declared (switchyard:links:check --strict
+# fails on traffic of the last hour that no code declares).
+login admin@demo.test
+yard=$(curl -s -c "$JAR" -b "$JAR" "$BASE/switchyard")
+for needle in 'class="yd-map"' 'Roastery ERP' 'Mailcrest'; do
+    if ! printf '%s' "$yard" | grep -q "$needle"; then FAILED=$((FAILED + 1)); echo "missing on the yard plan: $needle"; fi
+done
+if docker compose exec -T web php bin/console switchyard:links:check --strict > /dev/null 2>&1; then
+    echo "switchyard:links:check --strict: ok"
+else
+    FAILED=$((FAILED + 1))
+    docker compose exec -T web php bin/console switchyard:links:check --strict | tail -15
+fi
 
 rm -f "$JAR"
 echo "$FAILED page(s) did not answer as expected."

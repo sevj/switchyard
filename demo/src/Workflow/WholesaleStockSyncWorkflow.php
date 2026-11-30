@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Switchyard\Demo\Workflow;
 
 use Fluxx\Entity\Enum\WorkflowStepType;
+use Fluxx\Switchyard\Link\PartnerCallStep;
 use Fluxx\Workflow\Check\CheckOutcome;
+use Fluxx\Workflow\Context\WorkflowContext;
 use Fluxx\Workflow\Check\CheckReport;
 use Fluxx\Workflow\Check\CheckResult;
 use Fluxx\Workflow\Report\StepReport;
@@ -45,7 +47,8 @@ final readonly class WholesaleStockSyncWorkflow implements WorkflowInterface
 
                 return new WorkflowStepResult(records: $records, processedCount: \count($records), report: StepReport::objects('Products')->read(\count($records)));
             })),
-            new S('publish_stock', 'Publish to the wholesale portal', WorkflowStepType::Write, new Step('publish_stock', static function (WorkflowStepInput $input) use ($api): WorkflowStepResult {
+            // A "call a partner" step: it declares that this workflow calls the Signalbox client wholesale_portal.
+            new S('publish_stock', 'Publish to the wholesale portal', WorkflowStepType::Write, new PartnerCallStep('publish_stock', 'wholesale_portal', $api, static function (HttpClientInterface $api, WorkflowContext $context, WorkflowStepInput $input): WorkflowStepResult {
                 $records = $input->mergedRecords();
                 $responses = [];
                 foreach ($records as $record) {

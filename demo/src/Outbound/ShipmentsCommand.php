@@ -6,6 +6,7 @@ namespace Switchyard\Demo\Outbound;
 
 use Headway\Attribute\AsSchedulableCommand;
 use League\Flysystem\FilesystemOperator;
+use Switchyard\Contracts\Link\Attribute\Link;
 use Switchyard\Demo\Store;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -16,6 +17,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * temporary name, then renamed, so the carrier never picks up a half-written file. The storage is
  * wrapped by Signalbox, which logs both.
  */
+#[Link(to: 'signalbox:channel:parcelway')]
 #[AsCommand('demo:shipments', 'Drop the last orders at Parcelway as a shipment file, through Signalbox')]
 #[AsSchedulableCommand('Ship the orders', [], 'Writes the orders of the last 5 minutes to Parcelway\'s outbox, then renames the file.')]
 final readonly class ShipmentsCommand
