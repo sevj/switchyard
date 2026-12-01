@@ -393,6 +393,8 @@ The value of the suite (1.4, point 4) depends on following an object from one pr
   what caused it. Fluxx already records a `trigger` string on each run (`manual`, `cli`, `ui`…); it
   gains an optional cause reference, shown on the run page as "started by" with its link, and the
   cause's page lists what it started.
+- **Caused work** (contracts): what a unit of work (a run, an API call, a job execution) caused, as facts and
+  as a section of its page, and the suite's activity page built on them: [caused-work.md](caused-work.md).
 - **Schedulable targets** (contracts): Headway lists what can be scheduled through providers.
   Fluxx exposes each workflow as a target; Headway starts it with the trigger `headway` (not
   `scheduler`, a name Symfony already uses) and the job execution as cause. Fluxx's runs then link

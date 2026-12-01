@@ -256,6 +256,7 @@ of hundreds of log lines.
   around step execution).
 - The step run page in Fluxx then lists its outbound calls and open problems; the call and problem
   pages link back to the run.
+- Sends are also grouped by their **unit of work** (the run a step belongs to): [caused-work.md](caused-work.md).
 - Each request carries a request id header (`X-Request-Id` by default, configurable or off), so a
   call can be found in the partner's own logs.
 
