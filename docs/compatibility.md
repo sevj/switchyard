@@ -7,10 +7,13 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 
 | Package | Version | Needs | Promise |
 | --- | --- | --- | --- |
+| switchyard-ui | 1.7 | — | stable; `sy_section()`, `sy_tone()` and `data-refresh-keep` are new |
 | switchyard-ui | 1.6 | — | stable; `.sy-notice.waiting` is new |
 | switchyard-ui | 1.4 | — | stable: the README's *Versioning* section |
+| switchyard-kit | 1.6 | switchyard-ui ^1.7; switchyard-contracts ^1.6 for the suite's links, partners, what an object started and caused | stable; the activity page, `PagedActivityProviderInterface`, `sy_object()` and `\|sy_products` are new |
 | switchyard-kit | 1.5 | switchyard-ui ^1.4; switchyard-contracts ^1.5 for the suite's links, partners and what an object started | stable; `sy_caused()` and `CausedListProviderInterface` are new |
 | switchyard-kit | 1.4 | switchyard-ui ^1.4; switchyard-contracts ^1.5 for the suite's links and partners | stable; `switchyard:setup`, the general page and the yard plan's badges are new |
+| switchyard-contracts | 1.6 | — | stable, except what is marked `@experimental` (as 1.5, and `CausedFact`, `ObjectSection` and its parts) |
 | switchyard-contracts | 1.5 | — | stable, except what is marked `@experimental` (`Link`, `TargetFinished`, `RetryLaterFailure`, the `Signal` namespace) |
 | switchyard-ui | 1.0 | — | stable: the README's *Versioning* section |
 | switchyard-kit | 1.0 | switchyard-ui ^1.0 | stable: the README's *Versioning* section, [UPGRADE-1.0](https://github.com/sevj/switchyard-kit/blob/main/UPGRADE-1.0.md) from 0.x |
@@ -20,6 +23,7 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 
 | Product | Version | switchyard-kit | switchyard-ui | switchyard-contracts (optional) |
 | --- | --- | --- | --- | --- |
+| Fluxx | 2.3 | ^1.6 | ^1.7 | ^1.6 (older ones conflict): as 2.2, a run's unit of work, state, sections and activity; run `switchyard:setup` for two new indexes |
 | Fluxx | 2.2 | ^1.5 | ^1.4 | ^1.5: as 2.1, and a lock conflict is a `RetryLaterFailure` |
 | Fluxx | 2.1 | ^1.5 | ^1.4 | ^1.5: as 2.0, and what a run and its steps started |
 | Fluxx | 2.0 | ^1.4 | ^1.4 | ^1.5: Headway schedules and is told when a run ends, links, alerts, Signalbox quotas |
