@@ -27,7 +27,7 @@
         "sevj/headway": "^1.0",
         "sevj/signalbox": "^1.0",
         "sevj/switchyard-contracts": "^1.5",
-        "sevj/switchyard-kit": "^1.4",
+        "sevj/switchyard-kit": "dev-feature/easter-eggs as 1.6.0",
         "sevj/switchyard-ui": "^1.4",
         "sevj/tollbooth": "^1.0",
         "symfony/console": "^7.4 || ^8.0",
