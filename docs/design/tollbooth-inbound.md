@@ -219,6 +219,11 @@ reception, listed in its history.
 
 ### 8.3 Storage and retention
 
+Where the raw contents go is chosen per source since Tollbooth 1.5 (decided 2026-12-01, asked by the Sipperec
+connector, whose webhooks lost their contents with each rebuilt container): `contents: filesystem` (the default
+below) or `contents: database`, a table next to the receptions for small payloads such as webhooks. A content's path
+carries a `database:` prefix when it is in the database, so a source can switch without losing what it kept.
+
 Raw contents live in the inbound storage (a Flysystem storage, a local folder by default);
 receptions in Doctrine tables `tollbooth_inbound_reception`, `tollbooth_inbound_attempt`,
 `tollbooth_inbound_source_state`. Contents are pruned after `retention.content`, metadata after
