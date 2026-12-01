@@ -27,6 +27,7 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 | Fluxx | 2.2 | ^1.5 | ^1.4 | ^1.5: as 2.1, and a lock conflict is a `RetryLaterFailure` |
 | Fluxx | 2.1 | ^1.5 | ^1.4 | ^1.5: as 2.0, and what a run and its steps started |
 | Fluxx | 2.0 | ^1.4 | ^1.4 | ^1.5: Headway schedules and is told when a run ends, links, alerts, Signalbox quotas |
+| Tollbooth | 1.6 | ^1.6 | ^1.7 | ^1.6: as 1.5, what a call or a reception started shown with each product's mark |
 | Tollbooth | 1.5 | ^1.5 | ^1.6 | ^1.5: as 1.4, contents kept in the database per source; run `switchyard:setup` for the new table |
 | Tollbooth | 1.4 | ^1.5 | ^1.6 | ^1.5: as 1.3, the inbound pages follow the receptions live |
 | Tollbooth | 1.3 | ^1.5 | ^1.6 | ^1.5: as 1.2, receptions held on a `RetryLaterFailure`; run `switchyard:setup` for three new columns |
@@ -34,6 +35,7 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 | Tollbooth | 1.0, 1.1 | ^1.4 | ^1.4 | ^1.5: links, inbound deferred outcomes |
 | Headway | 1.1 | ^1.5 | ^1.4 | ^1.5 (required) |
 | Headway | 1.0 | ^1.4 | ^1.4 | ^1.5 (required) |
+| Signalbox | 1.3 | ^1.6 | ^1.7 | ^1.6 (required): sends grouped by unit of work, partner calls on other products' pages; run `switchyard:setup` for the `work` column |
 | Signalbox | 1.1 | ^1.5 | ^1.4 | ^1.5 (required) |
 | Signalbox | 1.0 | ^1.4 | ^1.4 | ^1.5 (required) |
 | Flagman | 1.2 | ^1.4 | ^1.4 | ^1.5 (required); run `switchyard:setup` for two new indexes |
