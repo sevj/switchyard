@@ -1,6 +1,6 @@
 # Caused work — what a run, an API call or a job caused, read in one place
 
-Status: draft, the user's decisions of 2026-12-01 in section 9, not yet built. Mockup:
+Status: decided, 2026-12-01 (section 9), not yet built. Mockup:
 https://claude.ai/artifact/XVdv15XuukoJCq9uUr8kGE (Signalbox sends, variant B; Fluxx run page; suite activity).
 
 Read with [suite.md](suite.md) 2.8 and 3.5, [signalbox.md](signalbox.md) 7 to 9, and [links.md](links.md).
@@ -135,6 +135,13 @@ final readonly class ObjectSection
 The section is data, never HTML: the page that shows it draws it with switchyard-ui, so every section looks the
 same in every product, as the partner page already does with `PartnerSection`.
 
+### 3.4 The state of a referenced object
+
+`ResolvedReference` gains an optional `?ReferenceState $state`, last in the constructor: a short translated label
+and a tone (`running`, `ok`, `warning`, `bad`), like a run's status badge. A resolver that gives none is shown as
+today. Fluxx's resolver gives the run's status, so Signalbox writes `efficy_sync #412 · running` with the running
+tone, and the label follows the run as the page refreshes.
+
 ## 4. Signalbox (1.3)
 
 ### 4.1 Recording the unit of work
@@ -156,8 +163,8 @@ caused them, written small with its product's mark.
   today's list, whose cause column then names the unit of work before the step.
 - **Grouped by cause**, one row per unit of work over the period and filters, the latest call first:
   - the number of calls and the partners with their share (`1 166 calls · hubspot 952 · efficy 214`);
-  - "caused by", the product's mark (`sy_product()`) and the reference's label from its resolver
-    (`efficy_sync #412`), plus the run's state when the resolver gives one;
+  - "caused by", the product's mark (`sy_product()`), the reference's label from its resolver
+    (`efficy_sync #412`) and its state with its tone (`running`, section 3.4);
   - the outcome as one bar: answered, held by the quota, failed, with the three counts;
   - failure rate, p95, time of the last call and the span (`10:02 → 15:04`).
   - Sends without a cause form one last group, "No cause recorded".
@@ -226,7 +233,7 @@ What each product puts in the feed:
 | Fluxx | a run started, finished, failed, cancelled; a running run is one line updated in place | the run | its cause (job, API call) |
 | Headway | an execution started a target, missed, failed | the execution | — |
 | Signalbox | a problem opened, resolved | the problem | the unit of work of its first send |
-| Flagman | an alert fired, resolved | the alert | the signal's object, when it names one |
+| Flagman | an alert fired, resolved | the alert | — (decision 6) |
 | Tollbooth | the calls of one endpoint and client per day, one line updated in place | the endpoint | — |
 
 ## 7. Order of delivery
@@ -234,10 +241,12 @@ What each product puts in the feed:
 Each step is released before the next one needs it.
 
 1. **switchyard-contracts 1.6**: `CurrentWorkProviderInterface`, `CausedFact`, `CausedTone`,
-   `CausedFactsProviderInterface`, `ObjectSectionProviderInterface` and its value objects.
+   `CausedFactsProviderInterface`, `ObjectSectionProviderInterface` and its value objects, the optional state of
+   `ResolvedReference`.
 2. **switchyard-ui 1.7**: `data-refresh-keep` on `details`; the drawing of an `ObjectSection` (cards, series with
    highlighted points, table) as a Twig macro, used by Fluxx and any other page.
-3. **Fluxx 2.3**: the unit of work of a step; the run page tabs from object sections.
+3. **Fluxx 2.3**: the unit of work of a step and its cause provider's priority above Tollbooth's (decision 4);
+   the run's state in its resolver; the run page tabs from object sections.
 4. **Signalbox 1.3**: the `work` column; Sends grouped by cause and by endpoint; the facts and section providers.
 5. **switchyard-kit 1.6**: the Activity page, the paged provider, subjects, folding and chips.
 6. **Headway, Flagman, Tollbooth**: subjects and causes on their activity entries (minor versions).
@@ -247,14 +256,7 @@ Steps 3 to 5 can be built in parallel once 1 and 2 are out.
 
 ## 8. Open questions
 
-- **Who wins when causes nest.** A workflow run synchronously while Tollbooth serves an API call has two current
-  causes. `CurrentCause` keeps the first provider's answer, in tag order. The step is the more precise one: should
-  Fluxx's provider have a higher priority than Tollbooth's, so the call is grouped under the run and the run links
-  to the API call?
-- **Run state on the Sends row.** `ResolvedReference` has a URL and a label only. Showing "running" or "failed"
-  next to `efficy_sync #412` needs an optional tone on it (contracts), or is left out.
-- **Flagman's alerts folded into a run.** A signal names its object only for some alert types. Until it does, an
-  alert stays on its own line.
+None at the moment: the three of the first draft are decided (section 9, decisions 4 to 6).
 
 ## 9. Decisions
 
@@ -263,3 +265,10 @@ Steps 3 to 5 can be built in parallel once 1 and 2 are out.
 2. (2026-12-01) Fluxx's run page shows Signalbox's figures in a **Partner calls** tab: kept as drawn.
 3. (2026-12-01) The suite gets an **Activity** page where a unit of work is one line with what it caused as
    chips: kept as drawn.
+4. (2026-12-01) **Nested causes: the step wins.** When a workflow runs while Tollbooth serves an API call, both
+   products give a cause. Fluxx's cause provider is registered with a higher priority than Tollbooth's, so the
+   sends are grouped under the run; the run already links to the API call that started it ("started by").
+5. (2026-12-01) **The run's state shows on the Sends row** ("running", "failed"): `ResolvedReference` gains an
+   optional state, section 3.4.
+6. (2026-12-01) **Flagman's alerts are not folded into a run for now.** An alert stays on its own line of the
+   activity page; folding it waits until signals name their object.
