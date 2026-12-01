@@ -7,6 +7,7 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 
 | Package | Version | Needs | Promise |
 | --- | --- | --- | --- |
+| switchyard-ui | 1.6 | — | stable; `.sy-notice.waiting` is new |
 | switchyard-ui | 1.4 | — | stable: the README's *Versioning* section |
 | switchyard-kit | 1.5 | switchyard-ui ^1.4; switchyard-contracts ^1.5 for the suite's links, partners and what an object started | stable; `sy_caused()` and `CausedListProviderInterface` are new |
 | switchyard-kit | 1.4 | switchyard-ui ^1.4; switchyard-contracts ^1.5 for the suite's links and partners | stable; `switchyard:setup`, the general page and the yard plan's badges are new |
@@ -19,8 +20,10 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 
 | Product | Version | switchyard-kit | switchyard-ui | switchyard-contracts (optional) |
 | --- | --- | --- | --- | --- |
+| Fluxx | 2.2 | ^1.5 | ^1.4 | ^1.5: as 2.1, and a lock conflict is a `RetryLaterFailure` |
 | Fluxx | 2.1 | ^1.5 | ^1.4 | ^1.5: as 2.0, and what a run and its steps started |
 | Fluxx | 2.0 | ^1.4 | ^1.4 | ^1.5: Headway schedules and is told when a run ends, links, alerts, Signalbox quotas |
+| Tollbooth | 1.3 | ^1.5 | ^1.6 | ^1.5: as 1.2, receptions held on a `RetryLaterFailure`; run `switchyard:setup` for three new columns |
 | Tollbooth | 1.2 | ^1.5 | ^1.4 | ^1.5: as 1.1, what a call started read through the kit |
 | Tollbooth | 1.0, 1.1 | ^1.4 | ^1.4 | ^1.5: links, inbound deferred outcomes |
 | Headway | 1.1 | ^1.5 | ^1.4 | ^1.5 (required) |

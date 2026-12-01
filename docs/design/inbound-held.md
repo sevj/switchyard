@@ -1,6 +1,6 @@
 # Held receptions and configurable deduplication — design
 
-Status: decided, 2026-12-01 (with the user: the state is `held`, `max_hold` is one hour by default, a lock conflict
+Status: built, 2026-12-01 (Fluxx 2.2.0, Tollbooth 1.3.0, switchyard-ui 1.6.0); decided (with the user: the state is `held`, `max_hold` is one hour by default, a lock conflict
 tries again after 30 seconds), not yet built. Tollbooth holds a reception whose handling is refused for now (a Fluxx
 run already running on the same object), instead of failing it, and lets each source choose how it deduplicates.
 Fluxx's lock conflict says when to try again.
