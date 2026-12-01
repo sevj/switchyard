@@ -33,11 +33,13 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 | Tollbooth | 1.3 | ^1.5 | ^1.6 | ^1.5: as 1.2, receptions held on a `RetryLaterFailure`; run `switchyard:setup` for three new columns |
 | Tollbooth | 1.2 | ^1.5 | ^1.4 | ^1.5: as 1.1, what a call started read through the kit |
 | Tollbooth | 1.0, 1.1 | ^1.4 | ^1.4 | ^1.5: links, inbound deferred outcomes |
+| Headway | 1.2 | ^1.6 | ^1.7 | ^1.6 (required): executions as activity subjects, other products shown with their marks |
 | Headway | 1.1 | ^1.5 | ^1.4 | ^1.5 (required) |
 | Headway | 1.0 | ^1.4 | ^1.4 | ^1.5 (required) |
 | Signalbox | 1.3 | ^1.6 | ^1.7 | ^1.6 (required): sends grouped by unit of work, partner calls on other products' pages; run `switchyard:setup` for the `work` column |
 | Signalbox | 1.1 | ^1.5 | ^1.4 | ^1.5 (required) |
 | Signalbox | 1.0 | ^1.4 | ^1.4 | ^1.5 (required) |
+| Flagman | 1.3 | ^1.6 | ^1.7 | ^1.6 (required): alerts on the suite's activity, products named with their marks |
 | Flagman | 1.2 | ^1.4 | ^1.4 | ^1.5 (required); run `switchyard:setup` for two new indexes |
 | Flagman | 1.0, 1.1 | ^1.4 | ^1.4 | ^1.5 (required) |
 | Tollbooth | 0.29 | ^1.0 | ^1.0 | ^1.0: links with Fluxx runs |
