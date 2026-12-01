@@ -77,8 +77,8 @@ final readonly class CausedFact
 {
     public function __construct(
         public string $text,
-        public CausedTone $tone = CausedTone::Neutral, // neutral, ok, warning, bad
-        public ?string $url = null,                    // the product's page that lists them
+        public Tone $tone = Tone::Neutral, // Reference\Tone, section 3.4
+        public ?string $url = null,        // the product's page that lists them
     ) {}
 }
 
@@ -115,19 +115,23 @@ interface ObjectSectionProviderInterface
 final readonly class ObjectSection
 {
     /**
-     * @param string                $title  already translated: "Partner calls"
-     * @param int|null              $count  shown next to the title in the tab: 1 166
-     * @param list<SectionCard>     $cards  one per partner: title, subtitle, facts, a series with highlighted points
-     * @param SectionTable|null     $table  columns and rows of text or links, already translated and formatted
-     * @param string|null           $url    the product's own page with everything: the sends of the run
+     * @param string            $title    already translated: "Partner calls"
+     * @param int|null          $count    shown next to the title in the tab: 1 166
+     * @param list<SectionCard> $cards    one per partner: title, subtitle, SectionFacts, a SectionSeries whose
+     *                                    points have a highlighted part (the held calls)
+     * @param SectionTable|null $table    SectionColumns (label, numeric) and SectionRows of SectionCells (text,
+     *                                    url, tone); each row has one cell per column, checked when built
+     * @param string|null       $url      the product's own page with everything: the sends of the run
+     * @param string|null       $urlLabel "All 1 166 sends in Signalbox"
      */
     public function __construct(
         public string $title,
-        public CausedTone $tone = CausedTone::Neutral,
+        public Tone $tone = Tone::Neutral,
         public ?int $count = null,
         public array $cards = [],
         public ?SectionTable $table = null,
         public ?string $url = null,
+        public ?string $urlLabel = null,
     ) {}
 }
 ```
@@ -138,7 +142,9 @@ same in every product, as the partner page already does with `PartnerSection`.
 ### 3.4 The state of a referenced object
 
 `ResolvedReference` gains an optional `?ReferenceState $state`, last in the constructor: a short translated label
-and a tone (`running`, `ok`, `warning`, `bad`), like a run's status badge. A resolver that gives none is shown as
+and a `Reference\Tone` (`neutral`, `ok`, `running`, `warning`, `bad`), like a run's status badge. The same enum
+colours the caused facts and the object sections: it lives in `Reference`, which depends on nothing, so
+`Correlation` can use it. A resolver that gives none is shown as
 today. Fluxx's resolver gives the run's status, so Signalbox writes `efficy_sync #412 · running` with the running
 tone, and the label follows the run as the page refreshes.
 
@@ -240,7 +246,7 @@ What each product puts in the feed:
 
 Each step is released before the next one needs it.
 
-1. **switchyard-contracts 1.6**: `CurrentWorkProviderInterface`, `CausedFact`, `CausedTone`,
+1. **switchyard-contracts 1.6**: `CurrentWorkProviderInterface`, `CausedFact`, `Reference\Tone`,
    `CausedFactsProviderInterface`, `ObjectSectionProviderInterface` and its value objects, the optional state of
    `ResolvedReference`.
 2. **switchyard-ui 1.7**: `data-refresh-keep` on `details`; the drawing of an `ObjectSection` (cards, series with
