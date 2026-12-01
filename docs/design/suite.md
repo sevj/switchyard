@@ -402,6 +402,9 @@ The value of the suite (1.4, point 4) depends on following an object from one pr
     host crons ([headway.md](headway.md) 4.2);
   - `CategorizedFailure`: lets Fluxx classify a partner error as business or technical
     ([signalbox.md](signalbox.md) 6.3);
+  - `RetryLaterFailure` (a `CategorizedFailure`): "not now, at that time". Signalbox's held calls and Fluxx's
+    lock conflict raise it; Fluxx's steps and Tollbooth's receptions wait on it instead of failing
+    ([quotas.md](quotas.md), [inbound-held.md](inbound-held.md));
   - `SignalEvent`, `SignalStateProviderInterface`, `AlertTypeProviderInterface`: the signals products
     emit for Flagman, with no dependency on it ([flagman.md](flagman.md) 4);
   - `DeferredOutcome`: a partner's later answer to a send, published by Tollbooth and attached to
