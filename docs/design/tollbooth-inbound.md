@@ -81,7 +81,8 @@ from the partner into our own SFTP server.
 | `handled` | the handler succeeded |
 | `failed` | the handler threw; can be replayed |
 | `quarantined` | the handler declared the content unreadable (`UnreadableReception`); waits for a person |
-| `duplicate` | same external id or fingerprint as an earlier reception; kept for the record, not handled |
+| `held` | its handling was refused for now (`RetryLaterFailure`: a run already running on the same object); handled again at `held_until`, failed after the source's `max_hold` ([inbound-held.md](inbound-held.md)) |
+| `duplicate` | same external id or fingerprint as an earlier reception (the source's `deduplicate` rule, [inbound-held.md](inbound-held.md)); kept for the record, not handled |
 | `rejected` | refused at the gate: bad signature, unknown sender, too large; never handled |
 
 ## 5. Configuration
@@ -104,6 +105,8 @@ tollbooth:
           scheme: stripe                # built-in schemes: plain, stripe-like timestamped
           tolerance: 300
         event_id: id                    # JSON path used for deduplication
+        deduplicate: { by: either, within: ~ }   # either | external_id | content | none (inbound-held.md)
+        max_hold: 1 hour                # a held reception fails after this (inbound-held.md)
         expect: { at_least_one_every: 6 hours }
         handler: App\Billing\StripeEventHandler
 
@@ -201,7 +204,8 @@ Two ways, one per source:
 
 - **A host handler**: a service implementing `InboundHandlerInterface::handle(Reception $reception)`.
   `Reception` gives the metadata and a stream on the raw content. Throwing `UnreadableReception`
-  quarantines it; any other exception marks it `failed` and Messenger's retry applies.
+  quarantines it; a `RetryLaterFailure` (switchyard-contracts) holds it until the time it gives
+  ([inbound-held.md](inbound-held.md)); any other exception marks it `failed` and Messenger's retry applies.
 - **A Fluxx workflow**: started with the trigger `tollbooth` and the reception as its cause
   (`tollbooth:reception:<id>`). The workflow reads the content through the reference. Fluxx's run
   links back to the reception, and the reception shows the run.
