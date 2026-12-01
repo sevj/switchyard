@@ -61,7 +61,7 @@ Moving an existing JSON API onto Tollbooth without breaking its clients is a gui
 
 ## Receiving what partners send (inbound)
 
-Partners' webhooks, files and mails become **receptions**: verified at the gate, kept (to replay them), then handed to a handler or a Fluxx workflow. Turn it on with `tollbooth.inbound.enabled: true`, one source per partner channel. It needs `doctrine/dbal` (receptions are stored), `league/flysystem` (contents are kept, and files are read through a storage) and, to handle receptions in a worker, `symfony/messenger`. Full reference: `docs/inbound.md`.
+Partners' webhooks, files and mails become **receptions**: verified at the gate, kept (to replay them), then handed to a handler or a Fluxx workflow. Turn it on with `tollbooth.inbound.enabled: true`, one source per partner channel. It needs `doctrine/dbal` (receptions are stored), `league/flysystem` (contents are kept as files, and files are read through a storage; not needed when every source keeps its contents in the database and none reads files) and, to handle receptions in a worker, `symfony/messenger`. Full reference: `docs/inbound.md`.
 
 A webhook, declared on its handler (its route is the `path`, outside the API groups):
 
@@ -109,6 +109,9 @@ tollbooth:
 - Polling runs through Headway when installed, otherwise cron `tollbooth:inbound:poll` at the sources' rhythm.
 - Replay a failed or quarantined reception once the handler is fixed: `tollbooth:inbound:replay <id>`, or from its page.
 - `outcomes` on a source turns acknowledgements into answers attached to what Signalbox sent (`switchyard` skill, wiring).
+- **Where contents are kept**, per source: `contents: filesystem` (default: `inbound.storage`, a local folder when empty, lost when a container is rebuilt) or `contents: database` (table `tollbooth_inbound_content`, for small payloads such as webhooks: backed up and shared with the receptions). Choose `database` for webhook-only sources when no shared storage exists; keep `filesystem` with a shared storage (S3) for files and attachments.
+- **Duplicates**, per source: `deduplicate: { by: either | external_id | content | none, within: '10 minutes' }`. The default (`either`, the whole retention) drops a reception with the same event id or the same content as an earlier one: use `by: none` when identical messages are separate events (a "this record changed" notification sent at each change), `within` to absorb a sender's immediate retries only.
+- **Held receptions**: a handler (or the workflow a source starts) that throws switchyard-contracts' `RetryLaterFailure`, such as Fluxx's lock conflict when a run already goes on the same object, holds the reception instead of failing it. `tollbooth:inbound:resume` (Headway, every minute) hands it back once its time has come; past the source's `max_hold` (`1 hour` by default) it fails. Let such exceptions through rather than catching them.
 
 ## Check it works
 
