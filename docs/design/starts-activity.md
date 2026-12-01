@@ -1,6 +1,12 @@
 # Activity of the links that start a workflow — design note
 
-Status: problem stated 2026-12-01, not decided, not built. To design with whoever works on switchyard-kit 1.6.
+Status: decided and built, 2026-12-01: switchyard-kit 1.7, Fluxx 2.4, Tollbooth 1.7.
+
+**Decision (the user, 2026-12-01): the widest across products.** The registry adds up what one product reports for a
+link and takes the widest of the products' counts across them (the latest times of both). Fluxx reports `starts`
+from its runs' causes, except the runs Headway scheduled (counted by Headway on its `schedules` link) and the runs
+another run started; Tollbooth resolves `tollbooth:reception:<id>` to its source and `tollbooth:call:<id>` to its
+API.
 
 ## The problem
 
