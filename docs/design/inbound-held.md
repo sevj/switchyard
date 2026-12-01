@@ -62,6 +62,11 @@ Effects:
 
 Version: Fluxx 2.2.0 (new configuration key, a public class implementing a new interface). No schema change.
 
+As built (Fluxx 2.2.0, after review): the conflict does not wait when the lock belongs to the run whose step starts
+the new run or to one of its ancestors (followed through `fluxx:step:` causes; the synchronous engine now records its
+current step too), since that run waits for the step and would never release its lock. A step waits for another
+run's lock at most `lock_conflict_max_wait_seconds` (1800 by default), then the conflict is an error again.
+
 ## 2. Tollbooth: held receptions
 
 When handling a reception throws a `RetryLaterFailure` (the throwable or one of its previous), from the host handler
@@ -71,10 +76,10 @@ or from starting the source's workflow:
   `held_since` (the first time it was held, kept across holds);
 - the attempt is recorded in its history with the state `held` and the reason; it is **not** a failure: Messenger's
   retry strategy is not used (the exception is not rethrown), and no failure signal is emitted;
-- it is handled again at `held_until`:
-  - under Messenger, `HandleReception` is dispatched again with a `DelayStamp`;
-  - and in every case, a recurring task `tollbooth:inbound:resume` (Headway product task, every minute) hands the
-    due held receptions to their handling: it covers sources handled synchronously, and messages lost in a crash;
+- it is handled again once `held_until` has passed, by a recurring task `tollbooth:inbound:resume` (Headway product
+  task, every minute) that hands the due held receptions to their handling. Not a delayed Messenger message: where
+  `HandleReception` is routed synchronously, it would be handled at once and loop on the same refusal. A held
+  reception therefore goes on up to a minute after its time;
 - a source bounds the wait: `max_hold` (`1 hour` by default). A reception due again after `held_since + max_hold` is
   not held any more but **`failed`**, with the reason (`held for more than 1 hour: run … is running on …`); the failure
   signal goes out (an alerting product can warn), and the reception can be replayed as any failed one.
@@ -83,8 +88,8 @@ Held receptions on the same object are not ordered among themselves: each tries 
 lock lets one through at a time. That is enough for "handle every notification once the previous run is done"; strict
 ordering is not a goal.
 
-Screens: the state `held` in the receptions list and on a reception's page, with the tone *waiting*, the reason and
-"tries again at 14:32 (held since 14:20)". The page shows a held reception's history like any other.
+Screens: the state `held` in the receptions list and on a reception's page, with the tone *waiting* (the notice
+`.sy-notice.waiting`, switchyard-ui 1.6), the reason and "tries again at 14:32 (held since 14:20)". The page shows a held reception's history like any other.
 
 Health: a finding when a source has receptions held for more than half its `max_hold` (warning), so a stuck run shows
 before the receptions fail.
