@@ -1,6 +1,7 @@
 # Held receptions and configurable deduplication — design
 
-Status: proposed, 2026-12-01, not yet built. Tollbooth holds a reception whose handling is refused for now (a Fluxx
+Status: decided, 2026-12-01 (with the user: the state is `held`, `max_hold` is one hour by default, a lock conflict
+tries again after 30 seconds), not yet built. Tollbooth holds a reception whose handling is refused for now (a Fluxx
 run already running on the same object), instead of failing it, and lets each source choose how it deduplicates.
 Fluxx's lock conflict says when to try again.
 
@@ -149,6 +150,5 @@ For reference, not part of the products: the Sipperec connector replaces its `/a
 
 ## Open questions
 
-- `max_hold` default: one hour, or the source's expectation window when it has one?
 - Should `tollbooth:inbound:resume` also wake held receptions as soon as the run they wait for ends (Fluxx dispatches
   `TargetFinished`)? Not in this version: the reason carries the run id as text only, and a 30-second retry is enough.
