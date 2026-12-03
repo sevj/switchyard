@@ -32,10 +32,10 @@ partner's own rules have to fit in its templates. If canned answers are enough f
 3. Seed, reset, snapshot, compare, restore.
 4. Screens: Data, Compare, Calls, Faults. The same actions from the command line.
 5. A PHPUnit helper running the same definitions in the test's process.
-6. Two definitions to validate the engine: HubSpot (what one project calls) and Loopline (the demo's `FakeCrm`).
+6. Loopline (the demo's `FakeCrm`), then the demo's other two fakes, to validate the engine.
 
 **Later**: webhooks sent after a change, to exercise Tollbooth; recording a real API to prepare a definition;
-importing paths from OpenAPI; data that becomes searchable late.
+importing paths from OpenAPI; data that becomes searchable late; partial success of batches.
 
 **Non-goals**
 
@@ -447,14 +447,12 @@ written from (documentation, recorded answers) and when.
 ## 12. Building it
 
 1. **Mockup** validated (Data, Compare): done, 2026-12-03.
-2. **Spike**: server, storage and Loopline, in the demo, in place of `FakeCrm`. Checks the two addresses, calls in
-   parallel on SQLite, and `lost-answer`.
-3. **HubSpot**, limited to what one real project calls.
-4. Snapshot, diff, restore, the screens, the PHPUnit helper.
-5. The demo's other two fakes.
+2. **Spike**: server, storage, faults and Loopline: done, 2026-12-03 (section 14).
+3. Seeds, snapshot, diff, restore, the screens, the PHPUnit helper.
+4. **The demo**: Testtrack in place of `FakeCrm`, then of the other two fakes.
 
-**When to stop**: after step 3, if a definition needs more than about 300 lines for a project's usual calls, the
-engine does too little or the idea does not hold. The demo keeps its fakes and the project uses Mockoon.
+**When to stop**: if a definition needs more than about 300 lines for a project's usual calls, the engine does too little
+or the idea does not hold.
 
 ## 13. Decisions
 
@@ -463,11 +461,8 @@ engine does too little or the idea does not hold. The demo keeps its fakes and t
 2. (2026-12-03) It runs in its own process (section 4), not as a bundle inside the application it is testing.
 3. (2026-12-03) The Data and Compare screens are built as drawn in the mockup.
 
-4. (2026-12-03, proposed) The first real project is `connector-altta`. Its HubSpot portal is production only, and it
-   already has a hand-written stub with the same ideas (`.docker/hubspot-stub/`, about 290 lines: kept state, ids from
-   1001, reset, failures on demand). The definition must do what that stub does: search with its operators and sorts,
-   batch create, update and read, associations, events, and a batch partly refused (207). So batches are in the V1, and
-   the example of section 5.1 is an illustration, not the scope.
+4. (2026-12-03) The package is finished and integrated in the demo first. No client project is part of this work; the
+   HubSpot definition of section 5.1 is an illustration.
 
 Still open: whether snapshots stay in `var/` only, with named seeds in Git for what a team shares (proposed).
 
