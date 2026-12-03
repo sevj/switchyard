@@ -11,7 +11,8 @@
         { "type": "vcs", "url": "git@github.com:sevj/headway.git", "no-api": true },
         { "type": "vcs", "url": "git@github.com:sevj/switchyard-contracts.git", "no-api": true },
         { "type": "vcs", "url": "git@github.com:sevj/flagman.git", "no-api": true },
-        { "type": "vcs", "url": "git@github.com:sevj/signalbox.git", "no-api": true }
+        { "type": "vcs", "url": "git@github.com:sevj/signalbox.git", "no-api": true },
+        { "type": "path", "url": "/packages/testtrack", "options": { "versions": { "sevj/testtrack": "0.1.0" } } }
     ],
     "require": {
         "php": "^8.4",
@@ -29,6 +30,7 @@
         "sevj/switchyard-contracts": "^1.6",
         "sevj/switchyard-kit": "^1.7",
         "sevj/switchyard-ui": "^1.7",
+        "sevj/testtrack": "^0.1",
         "sevj/tollbooth": "^1.7",
         "symfony/console": "^7.4 || ^8.0",
         "symfony/framework-bundle": "^7.4 || ^8.0",

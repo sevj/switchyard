@@ -1,6 +1,6 @@
 # Testtrack — design
 
-Status: decided, 2026-12-03 (section 13); spike done (section 14), the rest not yet built. Mockup of the two main screens, validated:
+Status: decided, 2026-12-03 (section 13); built and in the demo in place of `FakeCrm`, not released (section 15). Mockup of the two main screens, validated:
 [testtrack-screens.html](testtrack-screens.html).
 
 Testtrack plays the APIs an application calls, during development and in tests. It **keeps what it is
@@ -353,7 +353,8 @@ hubspot · since "before import"          14 calls, 4 of them changed something
 + associations        contacts/1005 → companies/2003
 ```
 
-- A snapshot is a copy of the database made by SQLite (`VACUUM INTO`), consistent while calls come in.
+- A snapshot is kept in the API's own database, taken in one transaction: consistent while calls come in, and the same
+  in memory.
 - The diff compares the two **states**, then names the calls that led there from the journal. A record created
   then deleted in between is not a difference. A write that changes no field is not one either.
 - Restoring puts back records and state, id sequences included: the same script run again gets the same
@@ -481,6 +482,20 @@ Loopline (81 lines with its format). Tested over HTTP, then with Signalbox's rea
 - The class is named `Collection`: `resource` is a type name in PHP.
 - A handler gets `(Request, Database, array $parameters)`; injecting named arguments, as in section 5.1, was not needed.
 
-Not done: replacing `FakeCrm` in the demo. The demo installs its packages from GitHub, where Testtrack is not yet, and
-`demo:crm-sync` reads random ids, which `FakeCrm` always finds and Testtrack answers with a 404: it has to read
-contacts it created.
+## 15. Built (2026-12-03)
+
+Seeds, snapshots, comparison, restoration, the four screens and the PHPUnit helper (`Testing\SimulatedApi`, named
+`Testtrack::inMemory()` in section 10). Calls and Faults were built without a mockup, with the same components.
+
+In the demo, Testtrack plays Loopline (`demo/src/Simulated`), in its own service. `docker/testtrack.sh` asks for a fault
+every 4 minutes, so the demo still shows problems. A contact sent again is updated: Loopline knows it by its email.
+
+The other two fakes stay for now:
+
+- `FakeWholesalePortal` writes the stock the demo's own wholesale API reads, in the shop's database: it is part of the
+  application, not only a partner;
+- `FakeMailcrest` refuses a page when `demo:launch` says so, through the shop's database: it would become a fault.
+
+Left to do: the repository on GitHub, so that the demo no longer installs it from a clone next to this one (`path`
+repository and mount in `compose.yaml`); its CI, `CHANGELOG.md` and `AGENTS.md`; a first release; its line in the
+`AGENTS.md` of this repository.

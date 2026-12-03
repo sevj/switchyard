@@ -9,6 +9,8 @@ x-app: &app
     - .:/app
     - vendor:/app/vendor
     - cache:/cache
+    # Not on GitHub yet: installed from its clone, next to the switchyard one.
+    - ../../testtrack:/packages/testtrack:ro
   environment: &app-env
     TZ: UTC
     TMPDIR: /cache/tmp
@@ -36,6 +38,7 @@ services:
       - vendor:/app/vendor
       - cache:/cache
       - composer-cache:/tmp/composer
+      - ../../testtrack:/packages/testtrack:ro
       - ${USERPROFILE:-~}/.ssh:/ssh:ro
     depends_on:
       postgres:
@@ -141,6 +144,21 @@ services:
       GREENMAIL_OPTS: -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0 -Dgreenmail.users=green:secret@ember.test
       JAVA_OPTS: -Xmx128m
     cpus: 0.25
+
+  # Testtrack plays Loopline, the CRM, and remembers its contacts. Its screens have no login: this machine only.
+  testtrack:
+    <<: *app
+    command: sh docker/testtrack.sh
+    ports:
+      - "127.0.0.1:${DEMO_TESTTRACK_PORT:-8100}:8100"
+    environment:
+      <<: *app-env
+      TESTTRACK_DIR: /cache/testtrack
+    networks:
+      default:
+        aliases: [loopline.testtrack]
+    restart: unless-stopped
+    cpus: 0.5
 
   # One-off commands: docker compose run --rm php php bin/console …
   php:

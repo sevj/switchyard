@@ -62,7 +62,6 @@ final class DemoKernel extends Kernel
         Api\Shop\SalesReport::class,
         Api\Wholesale\RequestStockSync::class,
         Api\Wholesale\ListStock::class,
-        Outbound\FakeCrm::class,
         Outbound\FakeMailcrest::class,
         Outbound\FakeWholesalePortal::class,
         Outbound\CrmSyncCommand::class,
@@ -243,8 +242,8 @@ final class DemoKernel extends Kernel
         // Flagman turns the products' signals into alerts; the demo sends no mail (MAILER_DSN is null).
         $container->extension('flagman', ['sender' => 'alerts@ember.test']);
 
-        // Signalbox watches the shop's calls to Loopline, a fake CRM the demo serves itself under /fake/crm:
-        // one-minute OAuth2 tokens, tokens revoked early, refused contacts, HTML error pages, slow answers.
+        // Signalbox watches the shop's calls to Loopline, a CRM played by Testtrack (Simulated\LooplineApi): one-minute
+        // OAuth2 tokens, tokens revoked early, refused contacts, HTML error pages, slow and lost answers.
         $container->extension('signalbox', [
             // The demo's cache.app lives on a volume every container mounts: shared.
             'token_cache_shared' => true,
@@ -255,7 +254,7 @@ final class DemoKernel extends Kernel
             ],
             'partners' => [
                 'loopline' => [
-                    'base_uri' => 'http://web:8000/fake/crm/',
+                    'base_uri' => 'http://loopline.testtrack:8100/',
                     'timeout' => 2,
                     // The endpoints it calls: each call and its problems are grouped under one of them.
                     'paths' => ['POST /contacts', 'GET /contacts/{id}', 'POST /oauth/token'],
@@ -263,9 +262,9 @@ final class DemoKernel extends Kernel
                     'limits' => ['60/minute'],
                     'auth' => [
                         'type' => 'client_credentials',
-                        'token_url' => 'http://web:8000/fake/crm/oauth/token',
-                        'client_id' => Outbound\FakeCrm::CLIENT_ID,
-                        'client_secret' => Outbound\FakeCrm::CLIENT_SECRET,
+                        'token_url' => 'http://loopline.testtrack:8100/oauth/token',
+                        'client_id' => 'ember-shop',
+                        'client_secret' => 'ember-shop-secret',
                         'renew_before' => 10,
                     ],
                     'log' => ['bodies' => 'failures'],
@@ -443,9 +442,6 @@ final class DemoKernel extends Kernel
         $routes->import('@FlagmanBundle/config/routes.php');
         $routes->import('@SignalboxBundle/config/routes.php');
         $routes->add('demo_home', '/')->controller(Controller\HomeController::class);
-        $routes->add('fake_crm_token', '/fake/crm/oauth/token')->controller([Outbound\FakeCrm::class, 'token'])->methods(['POST']);
-        $routes->add('fake_crm_contact', '/fake/crm/contacts/{id}')->controller([Outbound\FakeCrm::class, 'contact'])->methods(['GET']);
-        $routes->add('fake_crm_contacts', '/fake/crm/contacts')->controller([Outbound\FakeCrm::class, 'createContact'])->methods(['POST']);
         $routes->add('fake_mailcrest_subscribers', '/fake/mailcrest/lists/newsletter/subscribers')->controller([Outbound\FakeMailcrest::class, 'subscribers'])->methods(['POST']);
         $routes->add('fake_wholesale_portal_stock', '/fake/wholesale-portal/stock/{sku}')->controller([Outbound\FakeWholesalePortal::class, 'stock'])->methods(['PUT']);
     }

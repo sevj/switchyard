@@ -47,14 +47,16 @@ final readonly class CrmSyncCommand
         #[Option('Number of calls')] int $calls = 12,
         #[Option('Pause between calls, in milliseconds')] int $pause = 200,
     ): int {
+        $contacts = [];
         for ($i = 1; $i <= $calls; ++$i) {
             try {
-                if (0 === $i % 3) {
-                    $data = $this->looplineClient->request('GET', 'contacts/'.random_int(1000, 9999))->toArray();
+                if (0 === $i % 3 && [] !== $contacts) {
+                    $data = $this->looplineClient->request('GET', 'contacts/'.$contacts[array_rand($contacts)])->toArray();
                     $io->writeln(\sprintf('%2d  GET   ok  %s (%s)', $i, $data['Email'] ?? '?', $data['LoyaltyTier'] ?? '?'));
                 } else {
                     $email = 1 === random_int(1, 40) ? self::MISTYPED[array_rand(self::MISTYPED)] : self::CUSTOMERS[array_rand(self::CUSTOMERS)];
-                    $data = $this->looplineClient->request('POST', 'contacts', ['json' => ['Email' => $email, 'Source' => 'ember-shop']])->toArray();
+                    $data = $this->looplineClient->request('POST', 'contacts', ['json' => ['Email' => $email, 'Source' => 'ember-shop', 'Orders' => random_int(1, 40)]])->toArray();
+                    $contacts[] = $data['id'];
                     $io->writeln(\sprintf('%2d  POST  ok  %s → %s', $i, $email, $data['id'] ?? '?'));
                 }
             } catch (PartnerCallFailed $e) {

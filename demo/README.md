@@ -41,7 +41,7 @@ every back office under http://localhost:8090/switchyard. `viewer@demo.test` / `
 every product without their admin screens and actions. The API documentation is public:
 http://localhost:8090/_tollbooth/docs/shop.
 
-To run a second copy next to the first one: `DEMO_PORT=8092 docker compose -p ember up -d`.
+To run a second copy next to the first one: `DEMO_PORT=8092 DEMO_TESTTRACK_PORT=8102 docker compose -p ember up -d`.
 
 ```
 docker compose logs -f launcher traffic partners   # what the demo is doing
@@ -55,6 +55,7 @@ docker compose down -v                             # stop and delete everything 
 | --- | --- |
 | `init` | Installs the dependencies when `composer.json` or `composer.lock` changed, prepares the database (`demo:setup`, then each product's setup), declares the Flagman rules, then exits. Every other service waits for it |
 | `web` | PHP's built-in server on port 8090 (4 workers) |
+| `testtrack` | Plays Loopline, the CRM, and remembers its contacts (`src/Simulated`, `testtrack.php`). Its screens, without login, on this machine only: http://localhost:8100/_testtrack (`DEMO_TESTTRACK_PORT` to change the port). Installed from `../../testtrack`, cloned next to the switchyard repository |
 | `worker1`, `worker2` | Fluxx's Messenger workers, each with its own consumer name in the Redis stream |
 | `headway-scheduler`, `headway-jobs` | Headway: sends each job's runs when due, then runs them |
 | `inbound-worker` | Tollbooth inbound: handles what the partners sent, after they got their answer |
@@ -78,7 +79,7 @@ configuration" with the id `config:<name>`. Each job is named after what it runs
 | `newsletter_export` | 4 min | Fluxx workflow | A loop of 6 pages of subscribers; one run in eight the mailing platform refuses page 3 (business error): a failed run and a failed batch to relaunch from the back office |
 | `green_lots_import` | 7 min | Fluxx workflow | Asks Verdant Imports for its lots and polls until the export is ready, then a loop whose batches discover more lots (3 in flight, an idle driver, the lot and its producer written in parallel and joined, an ordered link step) |
 | `green_offers_import` | 10 min | Fluxx workflow | Reads in a batch the offers Tollbooth received by mail (source `green_offers`, `pull: true`); an offer with the wrong separator is rejected on its own |
-| `crm_sync` | 2 min | `demo:crm-sync` | Sends new customers to Loopline through Signalbox: one-minute OAuth2 tokens, tokens revoked early, refused addresses, HTML error pages, slow answers |
+| `crm_sync` | 2 min | `demo:crm-sync` | Sends new customers to Loopline through Signalbox: one-minute OAuth2 tokens and refused addresses, then every 4 minutes a fault Testtrack is asked for (`docker/testtrack.sh`): a token revoked early, an HTML error page, a slow answer, a failure, a lost answer |
 | `shipments` | 5 min | `demo:shipments` | Drops the orders of the last 5 minutes at Parcelway as a shipment file, through Signalbox; Parcelway's ack file comes back through Tollbooth and its outcomes attach to the drop |
 
 One more workflow has no job: `warehouse_stock_import` is started by Tollbooth for each stock count
