@@ -28,6 +28,7 @@ use AsyncAws\S3\S3Client;
 use League\Flysystem\AsyncAwsS3\AsyncAwsS3Adapter;
 use League\Flysystem\PhpseclibV3\SftpAdapter;
 use League\Flysystem\PhpseclibV3\SftpConnectionProvider;
+use Testtrack\Bridge\TesttrackBundle;
 use Tollbooth\Inbound\Messenger\HandleReception;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
@@ -81,6 +82,10 @@ final class DemoKernel extends Kernel
         yield new HeadwayBundle();
         yield new FlagmanBundle();
         yield new SignalboxBundle();
+        // A development tool: it refuses the prod environment.
+        if ('prod' !== $this->environment) {
+            yield new TesttrackBundle();
+        }
     }
 
     public function getProjectDir(): string
@@ -166,7 +171,7 @@ final class DemoKernel extends Kernel
                 ['path' => '^/switchyard/health\.json', 'roles' => 'PUBLIC_ACCESS'],
                 ['path' => '^/switchyard/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
                 // The login page is anonymous: the products' asset routes (and switchyard-ui's) must be public.
-                ['path' => '^/switchyard/(fluxx|tollbooth|headway|flagman|signalbox)/assets', 'roles' => 'PUBLIC_ACCESS'],
+                ['path' => '^/switchyard/(fluxx|tollbooth|headway|flagman|signalbox|testtrack)/assets', 'roles' => 'PUBLIC_ACCESS'],
                 // Flagman's acknowledge link in an alert mail is signed and asks for a click.
                 ['path' => '^/switchyard/flagman/acknowledge/', 'roles' => 'PUBLIC_ACCESS'],
                 ['path' => '^/switchyard/users', 'roles' => 'ROLE_SWITCHYARD_ADMIN'],
@@ -175,6 +180,7 @@ final class DemoKernel extends Kernel
                 ['path' => '^/switchyard/headway', 'roles' => 'ROLE_HEADWAY_VIEWER'],
                 ['path' => '^/switchyard/flagman', 'roles' => 'ROLE_FLAGMAN_VIEWER'],
                 ['path' => '^/switchyard/signalbox', 'roles' => 'ROLE_SIGNALBOX_VIEWER'],
+                ['path' => '^/switchyard/testtrack', 'roles' => 'ROLE_TESTTRACK_VIEWER'],
                 ['path' => '^/switchyard', 'roles' => 'ROLE_USER'],
                 // Fluxx's old URLs, kept for their redirects to /switchyard/fluxx.
                 ['path' => '^/fluxx/login', 'roles' => 'PUBLIC_ACCESS'],
@@ -291,6 +297,10 @@ final class DemoKernel extends Kernel
                 ],
             ],
         ]);
+
+        if ('prod' !== $this->environment) {
+            $container->extension('testtrack', ['url' => 'http://testtrack:8100']);
+        }
 
         $container->extension('fluxx', [
             'runtime' => ['transport_name' => 'fluxx'],
@@ -441,6 +451,9 @@ final class DemoKernel extends Kernel
         $routes->import('@HeadwayBundle/config/routes.php');
         $routes->import('@FlagmanBundle/config/routes.php');
         $routes->import('@SignalboxBundle/config/routes.php');
+        if ('prod' !== $this->environment) {
+            $routes->import('@TesttrackBundle/routes.php');
+        }
         $routes->add('demo_home', '/')->controller(Controller\HomeController::class);
         $routes->add('fake_mailcrest_subscribers', '/fake/mailcrest/lists/newsletter/subscribers')->controller([Outbound\FakeMailcrest::class, 'subscribers'])->methods(['POST']);
         $routes->add('fake_wholesale_portal_stock', '/fake/wholesale-portal/stock/{sku}')->controller([Outbound\FakeWholesalePortal::class, 'stock'])->methods(['PUT']);

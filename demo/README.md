@@ -151,7 +151,7 @@ as expected. For a second copy: `BASE=http://localhost:8092 COMPOSE_PROJECT_NAME
 
 ## Notes
 
-- **Prod mode.** The app runs with `DEMO_ENV=prod`: debug mode is slow in Docker on Windows. After
+- **Prod-like mode.** The app runs with `DEMO_ENV=demo`, without debug, like prod but with Testtrack in the back office: debug mode is slow in Docker on Windows. After
   changing code, restart the services (`docker compose restart`); `init` clears the cache on every `up`.
   Set `DEMO_ENV=dev` and `DEMO_DEBUG=1` on a service to debug.
 - **Volumes, not bind mounts, for vendor and cache.** Only the demo's own code is bind-mounted.

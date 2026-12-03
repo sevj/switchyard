@@ -14,7 +14,7 @@ x-app: &app
   environment: &app-env
     TZ: UTC
     TMPDIR: /cache/tmp
-    DEMO_ENV: prod
+    DEMO_ENV: demo
     DATABASE_URL: postgresql://demo:demo@postgres:5432/switchyard?serverVersion=17&charset=utf8
     MESSENGER_TRANSPORT_FLUXX_DSN: redis://redis:6379/fluxx/fluxx/console
     MESSENGER_TRANSPORT_HEADWAY_DSN: redis://redis:6379/headway_jobs/headway/console

@@ -499,3 +499,18 @@ The other two fakes stay for now:
 Left to do: the repository on GitHub, so that the demo no longer installs it from a clone next to this one (`path`
 repository and mount in `compose.yaml`); its CI, `CHANGELOG.md` and `AGENTS.md`; a first release; its line in the
 `AGENTS.md` of this repository.
+
+## 16. On trial: a product of the suite, for development
+
+Not decided. On its own branches: `feature/suite-product` (testtrack) and `feature/demo-testtrack-product` (here).
+
+- An optional bundle, `Testtrack\Bridge\TesttrackBundle`, adds Testtrack to the launcher and shows its screens under
+  `/switchyard/testtrack`, in the suite's shell. The simulated APIs stay in their own process.
+- The bundle asks Testtrack for each page's content over HTTP (header `Testtrack-Embed`) and draws the shell around it:
+  one set of templates for both, and the menu's counters come with the page.
+- It refuses the `prod` environment. The demo therefore runs with `DEMO_ENV=demo`.
+- Viewers read; changing the data takes `ROLE_TESTTRACK_OPERATOR` or `ROLE_SWITCHYARD_ADMIN`.
+
+If it is kept, still to do: the screens in French; a "simulated" badge on Signalbox's partners; a link from a send to the
+call Testtrack received, by its `X-Request-Id`; what a Fluxx run changed at the partner. The last one needs thought: the
+contracts ask a section provider for no remote call, and this one would make one.
