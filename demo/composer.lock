@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f2d73d63018ce4a361eafd9977697b47",
+    "content-hash": "fb739fcf98a1c28e96fd45b18f99308e",
     "packages": [
         {
             "name": "async-aws/core",
@@ -2643,17 +2643,11 @@
         },
         {
             "name": "sevj/switchyard-kit",
-            "version": "v1.7.0",
-            "source": {
-                "type": "git",
-                "url": "git@github.com:sevj/switchyard-kit.git",
-                "reference": "a0dab56c4cfe3fdfcaa19870c4c244766d69b862"
-            },
+            "version": "1.8.0",
             "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/sevj/switchyard-kit/zipball/a0dab56c4cfe3fdfcaa19870c4c244766d69b862",
-                "reference": "a0dab56c4cfe3fdfcaa19870c4c244766d69b862",
-                "shasum": ""
+                "type": "path",
+                "url": "/packages/switchyard-kit",
+                "reference": "bbe549071264a815324687287dd5618803cca8d2"
             },
             "require": {
                 "composer-runtime-api": "^2.2",
@@ -2733,7 +2727,9 @@
                 "switchyard",
                 "symfony"
             ],
-            "time": "2026-12-01T16:47:22+00:00"
+            "transport-options": {
+                "relative": false
+            }
         },
         {
             "name": "sevj/switchyard-ui",
@@ -2815,7 +2811,7 @@
             "dist": {
                 "type": "path",
                 "url": "/packages/testtrack",
-                "reference": "15bc65c07dfbb380e0fb11d7846faf07d7b933f6"
+                "reference": "71201c1485594bef4ea5165de4ca4b1641e033f9"
             },
             "require": {
                 "ext-pdo_sqlite": "*",
@@ -2830,9 +2826,15 @@
                 "friendsofphp/php-cs-fixer": "^3.95",
                 "phpstan/phpstan": "^2.3",
                 "phpunit/phpunit": "^12.4 || ^13.4",
-                "symfony/http-client": "^7.4 || ^8.0"
+                "sevj/switchyard-kit": "dev-feature/development-products as 1.8.0",
+                "symfony/framework-bundle": "^7.4 || ^8.0",
+                "symfony/http-client": "^7.4 || ^8.0",
+                "symfony/security-core": "^7.4 || ^8.0",
+                "symfony/twig-bundle": "^7.4 || ^8.0",
+                "symfony/yaml": "^7.4 || ^8.0"
             },
             "suggest": {
+                "sevj/switchyard-kit": "To show the screens in the Switchyard back office, in development (Bridge\\TesttrackBundle)",
                 "symfony/http-client": "To call a simulated API from a test, without the server (Testing\\SimulatedApi)"
             },
             "bin": [

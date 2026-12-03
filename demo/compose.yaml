@@ -9,8 +9,9 @@ x-app: &app
     - .:/app
     - vendor:/app/vendor
     - cache:/cache
-    # Not on GitHub yet: installed from its clone, next to the switchyard one.
+    # Not released yet: installed from their clones, next to the switchyard one.
     - ../../testtrack:/packages/testtrack:ro
+    - ../../switchyard-kit:/packages/switchyard-kit:ro   # branch feature/development-products
   environment: &app-env
     TZ: UTC
     TMPDIR: /cache/tmp
@@ -39,6 +40,7 @@ services:
       - cache:/cache
       - composer-cache:/tmp/composer
       - ../../testtrack:/packages/testtrack:ro
+      - ../../switchyard-kit:/packages/switchyard-kit:ro   # branch feature/development-products
       - ${USERPROFILE:-~}/.ssh:/ssh:ro
     depends_on:
       postgres:

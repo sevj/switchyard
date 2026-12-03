@@ -509,6 +509,8 @@ Not decided. On its own branches: `feature/suite-product` (testtrack) and `featu
 - The bundle asks Testtrack for each page's content over HTTP (header `Testtrack-Embed`) and draws the shell around it:
   one set of templates for both, and the menu's counters come with the page.
 - It refuses the `prod` environment. The demo therefore runs with `DEMO_ENV=demo`.
+- A "devmode" badge follows its name in the launcher and in its menu: the bundle's product implements switchyard-kit's
+  `DevelopmentProductInterface` (kit branch `feature/development-products`, to be released as 1.8.0).
 - Viewers read; changing the data takes `ROLE_TESTTRACK_OPERATOR` or `ROLE_SWITCHYARD_ADMIN`.
 
 If it is kept, still to do: the screens in French; a "simulated" badge on Signalbox's partners; a link from a send to the
