@@ -1,6 +1,6 @@
 # Testtrack — design
 
-Status: decided, 2026-12-03 (section 13), not yet built. Mockup of the two main screens, validated:
+Status: decided, 2026-12-03 (section 13); spike done (section 14), the rest not yet built. Mockup of the two main screens, validated:
 [testtrack-screens.html](testtrack-screens.html).
 
 Testtrack plays the APIs an application calls, during development and in tests. It **keeps what it is
@@ -35,7 +35,7 @@ partner's own rules have to fit in its templates. If canned answers are enough f
 6. Two definitions to validate the engine: HubSpot (what one project calls) and Loopline (the demo's `FakeCrm`).
 
 **Later**: webhooks sent after a change, to exercise Tollbooth; recording a real API to prepare a definition;
-importing paths from OpenAPI; data that becomes searchable late; partial success of batches.
+importing paths from OpenAPI; data that becomes searchable late.
 
 **Non-goals**
 
@@ -463,5 +463,29 @@ engine does too little or the idea does not hold. The demo keeps its fakes and t
 2. (2026-12-03) It runs in its own process (section 4), not as a bundle inside the application it is testing.
 3. (2026-12-03) The Data and Compare screens are built as drawn in the mockup.
 
-Still open: the first real project for the HubSpot definition, whose calls set its scope (or another API, if no current
-project calls HubSpot); whether snapshots stay in `var/` only, with named seeds in Git for what a team shares (proposed).
+4. (2026-12-03, proposed) The first real project is `connector-altta`. Its HubSpot portal is production only, and it
+   already has a hand-written stub with the same ideas (`.docker/hubspot-stub/`, about 290 lines: kept state, ids from
+   1001, reset, failures on demand). The definition must do what that stub does: search with its operators and sorts,
+   batch create, update and read, associations, events, and a batch partly refused (207). So batches are in the V1, and
+   the example of section 5.1 is an illustration, not the scope.
+
+Still open: whether snapshots stay in `var/` only, with named seeds in Git for what a team shares (proposed).
+
+## 14. Results of the spike (2026-12-03)
+
+Repository `testtrack`, local for now: the server, the storage, the journal, client credentials, the faults and
+Loopline (81 lines with its format). Tested over HTTP, then with Signalbox's real client.
+
+- Both addresses work, host name and path prefix.
+- 200 calls sent in parallel on 8 workers are all kept. Writing transactions start with `BEGIN IMMEDIATE`.
+- `lost-answer` works with PHP's built-in server: it announces a longer body than it sends. The client gets the status,
+  then a transport error; the record is saved. A slow call does not block the others.
+- Signalbox replays once after `revoke-tokens`, and tells a 400, a 503, a 429 and an HTML page in its own words.
+- Signalbox words a lost answer as "could not be reached … (201)", although the partner was reached and may have saved:
+  its message should say so.
+- The class is named `Collection`: `resource` is a type name in PHP.
+- A handler gets `(Request, Database, array $parameters)`; injecting named arguments, as in section 5.1, was not needed.
+
+Not done: replacing `FakeCrm` in the demo. The demo installs its packages from GitHub, where Testtrack is not yet, and
+`demo:crm-sync` reads random ids, which `FakeCrm` always finds and Testtrack answers with a 404: it has to read
+contacts it created.
