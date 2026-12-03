@@ -500,9 +500,9 @@ Left to do: the repository on GitHub, so that the demo no longer installs it fro
 repository and mount in `compose.yaml`); its CI, `CHANGELOG.md` and `AGENTS.md`; a first release; its line in the
 `AGENTS.md` of this repository.
 
-## 16. On trial: a product of the suite, for development
+## 16. A product of the suite, for development
 
-Not decided. On its own branches: `feature/suite-product` (testtrack) and `feature/demo-testtrack-product` (here).
+Decided on 2026-12-03. Where this section and the earlier ones disagree, this one is right.
 
 - An optional bundle, `Testtrack\Bridge\TesttrackBundle`, adds Testtrack to the launcher and shows its screens under
   `/switchyard/testtrack`, in the suite's shell. The simulated APIs stay in their own process.
@@ -510,9 +510,11 @@ Not decided. On its own branches: `feature/suite-product` (testtrack) and `featu
   one set of templates for both, and the menu's counters come with the page.
 - It refuses the `prod` environment. The demo therefore runs with `DEMO_ENV=demo`.
 - A "devmode" badge follows its name in the launcher and in its menu: the bundle's product implements switchyard-kit's
-  `DevelopmentProductInterface` (kit branch `feature/development-products`, to be released as 1.8.0).
+  `DevelopmentProductInterface` (switchyard-kit 1.8).
 - Viewers read; changing the data takes `ROLE_TESTTRACK_OPERATOR` or `ROLE_SWITCHYARD_ADMIN`.
 
-If it is kept, still to do: the screens in French; a "simulated" badge on Signalbox's partners; a link from a send to the
+- The screens are in English and in French: the bundle asks for the back office's language, a browser for its own.
+
+Still to do: a "simulated" badge on Signalbox's partners; a link from a send to the
 call Testtrack received, by its `X-Request-Id`; what a Fluxx run changed at the partner. The last one needs thought: the
 contracts ask a section provider for no remote call, and this one would make one.
