@@ -10,6 +10,7 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 | switchyard-ui | 1.7 | — | stable; `sy_section()`, `sy_tone()` and `data-refresh-keep` are new |
 | switchyard-ui | 1.6 | — | stable; `.sy-notice.waiting` is new |
 | switchyard-ui | 1.4 | — | stable: the README's *Versioning* section |
+| switchyard-kit | 1.7.2 | as 1.7 | stable; the language is in the user menu, also for a host with its own users |
 | switchyard-kit | 1.7.1 | as 1.7 | stable; the suite's pages read far fewer queries, with the products' releases that need it below |
 | switchyard-kit | 1.7 | switchyard-ui ^1.7; switchyard-contracts ^1.6 for the suite's links, partners, what an object started and caused | stable; two products reporting the same link's activity are counted once (the widest) |
 | switchyard-kit | 1.6 | switchyard-ui ^1.7; switchyard-contracts ^1.6 for the suite's links, partners, what an object started and caused | stable; the activity page, `PagedActivityProviderInterface`, `sy_object()` and `\|sy_products` are new |
