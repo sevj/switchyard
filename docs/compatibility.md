@@ -10,6 +10,7 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 | switchyard-ui | 1.7 | — | stable; `sy_section()`, `sy_tone()` and `data-refresh-keep` are new |
 | switchyard-ui | 1.6 | — | stable; `.sy-notice.waiting` is new |
 | switchyard-ui | 1.4 | — | stable: the README's *Versioning* section |
+| switchyard-kit | 1.7.1 | as 1.7 | stable; the suite's pages read far fewer queries, with the products' releases that need it below |
 | switchyard-kit | 1.7 | switchyard-ui ^1.7; switchyard-contracts ^1.6 for the suite's links, partners, what an object started and caused | stable; two products reporting the same link's activity are counted once (the widest) |
 | switchyard-kit | 1.6 | switchyard-ui ^1.7; switchyard-contracts ^1.6 for the suite's links, partners, what an object started and caused | stable; the activity page, `PagedActivityProviderInterface`, `sy_object()` and `\|sy_products` are new |
 | switchyard-kit | 1.5 | switchyard-ui ^1.4; switchyard-contracts ^1.5 for the suite's links, partners and what an object started | stable; `sy_caused()` and `CausedListProviderInterface` are new |
@@ -24,11 +25,13 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 
 | Product | Version | switchyard-kit | switchyard-ui | switchyard-contracts (optional) |
 | --- | --- | --- | --- | --- |
+| Fluxx | 2.4.1 | ^1.7.1 | ^1.7 | ^1.6 (older ones conflict): as 2.4, in fewer queries |
 | Fluxx | 2.4 | ^1.7 | ^1.7 | ^1.6 (older ones conflict): as 2.3, what started the runs counted on the `starts` links |
 | Fluxx | 2.3 | ^1.6 | ^1.7 | ^1.6 (older ones conflict): as 2.2, a run's unit of work, state, sections and activity; run `switchyard:setup` for two new indexes |
 | Fluxx | 2.2 | ^1.5 | ^1.4 | ^1.5: as 2.1, and a lock conflict is a `RetryLaterFailure` |
 | Fluxx | 2.1 | ^1.5 | ^1.4 | ^1.5: as 2.0, and what a run and its steps started |
 | Fluxx | 2.0 | ^1.4 | ^1.4 | ^1.5: Headway schedules and is told when a run ends, links, alerts, Signalbox quotas |
+| Tollbooth | 1.7.2 | ^1.7.1 | ^1.7 | ^1.6: as 1.7, in fewer queries |
 | Tollbooth | 1.7 | ^1.6 | ^1.7 | ^1.6: as 1.6, a reception or an API call brings what it started back to its source or API |
 | Tollbooth | 1.6 | ^1.6 | ^1.7 | ^1.6: as 1.5, what a call or a reception started shown with each product's mark |
 | Tollbooth | 1.5 | ^1.5 | ^1.6 | ^1.5: as 1.4, contents kept in the database per source; run `switchyard:setup` for the new table |
@@ -36,12 +39,15 @@ and runs on Symfony 7.4 and 8.x. Update this table with each release that change
 | Tollbooth | 1.3 | ^1.5 | ^1.6 | ^1.5: as 1.2, receptions held on a `RetryLaterFailure`; run `switchyard:setup` for three new columns |
 | Tollbooth | 1.2 | ^1.5 | ^1.4 | ^1.5: as 1.1, what a call started read through the kit |
 | Tollbooth | 1.0, 1.1 | ^1.4 | ^1.4 | ^1.5: links, inbound deferred outcomes |
+| Headway | 1.2.1 | ^1.7.1 | ^1.7 | ^1.6 (required): as 1.2, in fewer queries |
 | Headway | 1.2 | ^1.6 | ^1.7 | ^1.6 (required): executions as activity subjects, other products shown with their marks |
 | Headway | 1.1 | ^1.5 | ^1.4 | ^1.5 (required) |
 | Headway | 1.0 | ^1.4 | ^1.4 | ^1.5 (required) |
+| Signalbox | 1.3.1 | ^1.7.1 | ^1.7 | ^1.6 (required): as 1.3, in fewer queries |
 | Signalbox | 1.3 | ^1.6 | ^1.7 | ^1.6 (required): sends grouped by unit of work, partner calls on other products' pages; run `switchyard:setup` for the `work` column |
 | Signalbox | 1.1 | ^1.5 | ^1.4 | ^1.5 (required) |
 | Signalbox | 1.0 | ^1.4 | ^1.4 | ^1.5 (required) |
+| Flagman | 1.3.2 | ^1.7.1 | ^1.7 | ^1.6 (required): as 1.3, in fewer queries, and "My notifications" opens without the suite's users |
 | Flagman | 1.3 | ^1.6 | ^1.7 | ^1.6 (required): alerts on the suite's activity, products named with their marks |
 | Flagman | 1.2 | ^1.4 | ^1.4 | ^1.5 (required); run `switchyard:setup` for two new indexes |
 | Flagman | 1.0, 1.1 | ^1.4 | ^1.4 | ^1.5 (required) |
