@@ -507,6 +507,35 @@ firewall pattern and one access rule, which goes with the single login (5.2).
 - **Route names**: `<product>_<screen>[_<detail>]`. Tollbooth keeps `tollbooth_dashboard_*`, since its
   API endpoints already use `tollbooth_<name>` and a screen name could collide with an endpoint's.
 
+### 4.6 Route zones (decided 2026-12-06)
+
+Every route says which functional area of the application it belongs to, so a tool that lists the
+application's routes (Hotbox first) can sort them without the host declaring anything for the suite.
+
+- **Two route defaults**: `_zone`, the area (`Switchyard`, `API`, `Shop`), and optionally `_subzone`,
+  a part of it (`Fluxx`, `shop`, `Orders`). Two levels, never more. A route without `_zone` is
+  unclassified.
+- **Every product declares its own routes** on the imports of its routes file, or in its route loader:
+  `_zone: Switchyard`, `_subzone: <Product>` (`Fluxx`, `Tollbooth`, `Signalbox`, `Headway`,
+  `Flagman`, `Hotbox`). The kit's own pages (home, users, search…) carry `_zone: Switchyard` alone.
+- **What a product generates for the host stays the host's**: Tollbooth's endpoints are the
+  application's API, `_zone: API` with the endpoint's group as `_subzone`; the webhooks it receives are
+  `API` › `Webhooks`. Only Tollbooth's own pages, documentation and probes are `Switchyard` ›
+  `Tollbooth`.
+- **The host declares its own** the same way, on the import of its routes; a route's own defaults
+  can set its `_subzone`:
+
+  ```yaml
+  # config/routes/admin.yaml
+  admin:
+      resource: ../src/Controller/Admin/
+      type: attribute
+      defaults: { _zone: 'Back office', _subzone: Users }
+  ```
+
+- The names are shown as they are written: a product writes its own name, a host writes its zones in
+  the language its team reads.
+
 ## 5. Security and users
 
 ### 5.1 Today
