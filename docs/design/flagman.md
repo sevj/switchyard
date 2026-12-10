@@ -239,14 +239,11 @@ the product never depends on Flagman, and Flagman picks the providers up by auto
 ```php
 interface DigestSectionProviderInterface
 {
-    /** The product giving the sections: "fluxx". */
-    public function product(): string;
-
-    /** @return list<DigestSectionType> id, label key, one-line description, for the digest editor */
+    /** @return list<DigestSectionType> id prefixed by the product ("fluxx.runs"), label key, description key */
     public function digestSectionTypes(): array;
 
-    /** What happened in [$from, $to), or null when there is nothing to say. Fast: local queries only. */
-    public function digestSection(string $type, \DateTimeImmutable $from, \DateTimeImmutable $to, string $locale): ?DigestSection;
+    /** What happened during the period, in $locale; null when there is nothing to say. Local queries only. */
+    public function digestSection(string $type, DigestPeriod $period, string $locale): ?DigestSection;
 }
 ```
 
