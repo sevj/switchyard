@@ -29,8 +29,10 @@ every product installed next to it.
 4. Channels through Symfony Notifier: email, Slack, Microsoft Teams, generic webhook.
 5. Screens: alerts, alert detail, rules, silences, channels. Health of the alerting itself.
 
-**Later**: daily or weekly digest (replacing Fluxx's daily recap), reminders for alerts left open,
-quiet hours, escalation, on-call rotations, SMS.
+**Next**: digests, recurring emails that sum up a period across the installed products; they replace
+Fluxx's daily recap (section 11).
+
+**Later**: reminders for alerts left open, quiet hours, escalation, on-call rotations, SMS.
 
 **Non-goals**:
 
@@ -205,12 +207,88 @@ Built on the kit. Permissions: `flagman.view`, `flagman.operate` (acknowledge, r
   real choices: workflows, partners, endpoints).
 - **Silences**: active and past, create, end now.
 - **Channels**: configured channels, last delivery status, Send a test.
+- **Digests**: list with their schedule and last send; create and edit with the sections the
+  installed products offer, a preview of the next email, and Send now to oneself.
 
-## 11. Fluxx's daily recap
+## 11. Digests
 
-The daily recap (`email/daily_workflow_recap`, settings in Fluxx's configuration screen) stays as it
-is in V1. When the digest arrives (later), it takes over and the recap is deprecated in a Fluxx minor
-release, following suite.md 4.4.
+Decided 2026-12-10: the suite's recurring summaries are Flagman's, not the kit's nor each product's.
+Flagman already has what a summary needs (recipients, user preferences, Mailer, the delivery log and
+its retries, a tick run every minute, screens under `/switchyard/flagman`); the kit sends nothing and
+a product never knows the others. Fluxx's daily recap is replaced by them.
+
+### 11.1 Model
+
+A **digest** is a recurring email that sums up a period across the installed products. Like rules,
+digests live **in the database** and are created and edited from the screens. A digest has:
+
+- a **name**, used as the email's title ("Morning report");
+- a **schedule**: daily at a time, or weekly on a day at a time, in a timezone (the host's by
+  default). The period it covers is the one since the previous due time: the last 24 hours, or the
+  last 7 days;
+- **sections**, chosen and ordered from those the installed products offer (11.2);
+- **recipients**: users, roles and email addresses, as in a rule (section 5). Channels come later;
+- **send when empty**: off by default. When off, a digest whose sections have nothing to say is not
+  sent.
+
+### 11.2 Sections (contracts)
+
+Each product offers its sections through `sevj/switchyard-contracts`, the same way it emits signals:
+the product never depends on Flagman, and Flagman picks the providers up by autoconfiguration.
+
+```php
+interface DigestSectionProviderInterface
+{
+    /** @return list<DigestSectionType> id prefixed by the product ("fluxx.runs"), label key, description key */
+    public function digestSectionTypes(): array;
+
+    /** What happened during the period, in $locale; null when there is nothing to say. Local queries only. */
+    public function digestSection(string $type, DigestPeriod $period, string $locale): ?DigestSection;
+}
+```
+
+`DigestSection` is drawn from the building blocks the object sections already use (`SectionFact`,
+`SectionCard`, `SectionTable`, `Tone`): a title, a tone (the worst of the section), a few figures, an
+optional table of what needs a look, and an absolute link to the product's own screen. Flagman draws
+every section with the same email components, so they look alike whichever product gives them.
+
+| Product | Sections |
+|---|---|
+| Flagman | alerts opened, resolved and still open during the period (shipped); later, the health checks that are not ok |
+| Fluxx | runs by status, failed runs, runs with warnings, durations (what the daily recap shows today) |
+| Tollbooth | traffic, error rate and slowest endpoints, consumers throttled or near their quota, contract changes |
+| Signalbox | calls and failures by partner, problems opened, credentials refused or expiring |
+| Headway | jobs failed, missed or skipped |
+
+Each product adds its sections in its own release, behind the contracts.
+
+### 11.3 Sending
+
+- The tick (section 8) sends the digests that are due. A digest missed while the tick was down is
+  sent once when it runs again, covering its normal period; missed periods are not sent one by one.
+- Each recipient gets their own email, in their locale. Sends are recorded in the delivery log,
+  retried and reported like alert notifications (section 7).
+- User preferences: muted products drop their sections from that user's copy. Minimum severity does
+  not apply.
+- Storage: a `flagman_digest` table, and a reference to the digest on the deliveries, whose time is the due time:
+  a retry rebuilds the same period.
+- "Send it to me" sends the latest period to oneself; it is recorded as a test and does not count as the
+  digest's send.
+
+### 11.4 Fluxx's daily recap
+
+Once a Flagman release sends digests and a Fluxx release offers its sections, Fluxx's daily recap
+(`fluxx:workflow:daily-recap`, the "Daily recap" tab of its configuration screen) is deprecated in a
+Fluxx minor release and removed in the next major, following suite.md 4.4. The deprecation notes say
+how to create the equivalent digest: daily, with Fluxx's sections, to the same recipients.
+
+### 11.5 Emails look like the suite
+
+Alert notifications and digests use one email layout from `sevj/switchyard-ui`, in the suite's dark
+theme with its amber accent. Email clients ignore stylesheets and custom properties, so the layout
+writes the token values inline, takes the tones of the screens (ok, warning, bad, info, neutral) and
+falls back to the system fonts when Inter and JetBrains Mono are missing. Products give it their
+content; they never style an email themselves.
 
 ## 12. Name
 
@@ -242,6 +320,10 @@ Project.
 - **Thresholds in states** (Tollbooth's error rate, Signalbox's failure rate): fixed by the product,
   or set in the rule?
 - **Escalation**: is "notify someone else if nobody acknowledged within N minutes" needed in V1?
+- Decided 2026-12-10: digests are Flagman's and replace Fluxx's daily recap (section 11).
+- **Leaving a digest**: can a user stop receiving a digest from "My notifications", or only its
+  author remove them?
+- **Digests on channels**: should a digest also go to a chat channel, in a short form?
 
 ## 14. First steps
 

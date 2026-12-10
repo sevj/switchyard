@@ -111,7 +111,7 @@ needs a database:
 
 | Package | Bundle | Holds | Dependencies |
 |---|---|---|---|
-| `sevj/switchyard-ui` | `Switchyard\Ui\SwitchyardUiBundle` | presentation only: tokens, themes, stylesheet, fonts, icons, Twig building blocks, script, asset serving, formatting helpers, locale, signed forms | Twig, Translation, HttpKernel |
+| `sevj/switchyard-ui` | `Switchyard\Ui\SwitchyardUiBundle` | presentation only: tokens, themes, stylesheet, fonts, icons, Twig building blocks, script, asset serving, formatting helpers, locale, signed forms, the email layout | Twig, Translation, HttpKernel |
 | `sevj/switchyard-kit` | `Switchyard\Kit\SwitchyardKitBundle` | the suite: shell and suite bar, product / navigation / search / health providers, suite pages, permissions voter, optional user management | `switchyard-ui`; Security; Doctrine only when user management is on (suggested, not required) |
 
 - Every product requires `switchyard-kit`, which brings `switchyard-ui`. Installing one product
