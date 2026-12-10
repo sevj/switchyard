@@ -254,7 +254,7 @@ every section with the same email components, so they look alike whichever produ
 
 | Product | Sections |
 |---|---|
-| Flagman | alerts opened, resolved and still open during the period; health checks that are not ok |
+| Flagman | alerts opened, resolved and still open during the period (shipped); later, the health checks that are not ok |
 | Fluxx | runs by status, failed runs, runs with warnings, durations (what the daily recap shows today) |
 | Tollbooth | traffic, error rate and slowest endpoints, consumers throttled or near their quota, contract changes |
 | Signalbox | calls and failures by partner, problems opened, credentials refused or expiring |
@@ -270,7 +270,10 @@ Each product adds its sections in its own release, behind the contracts.
   retried and reported like alert notifications (section 7).
 - User preferences: muted products drop their sections from that user's copy. Minimum severity does
   not apply.
-- Storage: a `flagman_digest` table, and a reference to the digest on the deliveries.
+- Storage: a `flagman_digest` table, and a reference to the digest on the deliveries, whose time is the due time:
+  a retry rebuilds the same period.
+- "Send it to me" sends the latest period to oneself; it is recorded as a test and does not count as the
+  digest's send.
 
 ### 11.4 Fluxx's daily recap
 
