@@ -102,9 +102,10 @@ checks; comparison between two campaigns.
 - **npm**: `package-lock.json` when it is present in the project directory (often development only).
 - **platform**: PHP's version, Symfony's (`Kernel::VERSION`), and the loaded PHP extensions with
   their versions, for the record.
-- Packages that do not come from Packagist (a `vcs` or `path` repository, like the suite's own) are
-  listed but **not checked**: no public database knows them. The screen says so instead of showing
-  them as clean (section 15).
+- Packages that do not come from Packagist (a `vcs` repository, like the suite's own) are **checked
+  through their repository** (decided 2026-12-11, section 5.2): their source URL comes from
+  `vendor/composer/installed.json`. A `path` package, or one whose host is not supported or gave no
+  answer, is listed as **not checked**, with the reason; the screen never shows it as clean.
 
 ### 5.2 Sources
 
@@ -114,6 +115,8 @@ checks; comparison between two campaigns.
 | Composer latest version, abandoned | Packagist's package metadata (`p2`) |
 | importmap and npm advisories | npm's bulk advisories endpoint, the one `importmap:audit` uses |
 | importmap and npm latest version | npm registry metadata |
+| `vcs` packages: latest version | the repository's tags through its host's API (GitHub, GitLab, self-hosted GitLab included), the highest tag that parses as a version |
+| `vcs` packages: advisories | the repository's own published security advisories (GitHub repository advisories), when the host has them |
 | PHP support | release and end-of-life dates of each PHP branch |
 | Symfony support | Symfony's published releases with their end of maintenance and end of life |
 
@@ -127,6 +130,10 @@ bulk endpoint already answers for the versions it is given.
   `HttpClientInterface` service the host chooses (`trackwalker.http_client`, default `http_client`).
   A host that runs Signalbox points it at a partner client and gets the quotas, the log and the
   links; gproject will.
+- Repository hosts take a token per host (`audit.repositories`), read from the environment: needed
+  for private repositories, and it raises GitHub's rate limit for public ones. The token only needs
+  read access to tags and advisories. Without one, public repositories are still read, within the
+  anonymous rate limit.
 - One call per batch of packages, a timeout per call, metadata cached for a day (Packagist's and
   npm's latest versions do not need fresher).
 - A source that does not answer makes the scan `incomplete`: the packages it should have covered keep
@@ -172,8 +179,12 @@ process (the command, or a Messenger worker when the screen starts it), never in
 
 ### 6.2 Requests go through the kernel
 
-- The probe boots a second instance of the application's kernel (same environment, its own cache
-  directory) and hands it `Request` objects, as `KernelBrowser` does. No socket, no web server, no
+- The probe boots a second instance of the application's kernel class (same environment, same
+  compiled container, a fresh instance so its services do not share state with the command's) and
+  hands it `Request` objects, as `KernelBrowser` does, resetting services between requests. A kernel
+  whose constructor is not `(string $environment, bool $debug)` gives a factory
+  (`kernel_factory`). Checked on gproject (2026-12-11): a standard `MicroKernelTrait` kernel, nothing
+  to declare. No socket, no web server, no
   remote host: the probe cannot be aimed anywhere else.
 - Seeing the application from inside gives it what an outside scanner lacks: the whole route
   collection, the security configuration, the SQL each request ran and the rows it wrote. The checks
@@ -219,6 +230,10 @@ session), and the suite's own pages unless `include_suite` is set.
 - Others from configuration: a name, a user identifier loaded through the firewall's user provider,
   and the firewall: the probe logs it in the way `KernelBrowser::loginUser()` does. No password, no
   login form.
+- A **stateless** firewall has no session to log into: the identity gives the headers its
+  authenticator reads instead (`headers: { Authorization: 'Bearer %env(…)%' }`), and the probe sends
+  them on that firewall's routes. gproject needs both: `main` through its user provider (it has
+  `loadUserByIdentifier`), the companion API's `qrt_api` firewall through a personal token.
 - Two users of the same role (`identities.<name>.peer`) are needed for the IDOR check; without them
   that check is skipped and the campaign says why.
 
@@ -257,12 +272,17 @@ headers are never stored; the identity's name stands for them.
   `accepted` (a reason and an optional expiry date; back to `open` when it expires),
   `false_positive` (a reason). Accepting or marking false positive is a confirm-level action with a
   reason (suite.md 2.6).
-- **Audit findings** keep their states in the database: they concern one deployed application.
-- **Probe findings** concern code that every developer runs, so their accepted and false positive
-  states and the expected access matrix live in a **baseline file** committed with the project
-  (`trackwalker-baseline.yaml`, like PHPStan's baseline), written by the screen or by
-  `trackwalker:probe --update-baseline`. A teammate's campaign then reports only what changed. The
-  campaign also writes its results to the dev database for the screens.
+- **Where states live** (decided 2026-12-11, as in the rest of the suite): in the database when there
+  is one, set from the screens. Without a database, Trackwalker works like Tollbooth without one
+  (storage.md): the audit runs from the CLI and the health, nothing is kept between runs, and
+  accepted findings come from configuration (`trackwalker.accepted`: fingerprint or advisory id,
+  reason, expiry).
+- **Audit findings** concern one deployed application: their states are that deployment's.
+- **Probe findings** concern code that every developer runs. Their states and the expected access
+  matrix are kept in the development database like the rest, and can be **exported to a baseline
+  file** committed with the project (`trackwalker:probe --update-baseline`, like PHPStan's baseline)
+  so a teammate's campaign starts from the same expectations; a campaign imports the file when its
+  database has no state yet for a finding.
 - A probe finding whose subject was not reached by a campaign (route not reached, check skipped)
   keeps its state; only a campaign that covered it can mark it fixed.
 
@@ -333,6 +353,10 @@ trackwalker:
         include_dev: false             # true by default outside prod
         ecosystems: [composer, importmap, npm, platform]
         eol_warning: 90d
+        repositories:                  # vcs packages, read through their host's API
+            github.com: { token: '%env(TRACKWALKER_GITHUB_TOKEN)%' }
+            gitlab.example.com: { type: gitlab, token: '%env(TRACKWALKER_GITLAB_TOKEN)%' }
+    accepted: []                       # only without a database: [{ id: GHSA-…, reason: …, until: 2027-03-01 }]
     retention: { scans: 90d, fixed: 90d, campaigns: 20 }
 
 # config/packages/dev/trackwalker_probe.yaml (dev and test only)
@@ -369,17 +393,21 @@ GitHub). Not yet confirmed by the user.
 
 ## 15. Open questions
 
+Settled with the user on 2026-12-11:
+
+- **Packages outside Packagist**: checked through their repository's API with a token per host
+  (sections 5.1 to 5.3).
+- **Second kernel**: a fresh instance of the host's kernel class; gproject's needs nothing
+  (section 6.2). To be confirmed by running it, with the demo host too.
+- **Where states live**: the database when there is one, configuration otherwise (section 7).
+
+Still open:
+
 - **Name**: Trackwalker, or another.
-- **Packages outside Packagist** (the suite's own, private ones): leave them "not checked", or read
-  their latest tag through their repository's API with a token the host gives?
 - **PHP and Symfony support sources**: which endpoints, and what to do when they change shape
   (cache the last answer and warn).
-- **Second kernel for the probe**: its own cache directory works for a standard `Kernel`; a host with a
-  custom kernel may need a hook. To check on gproject and the demo host.
 - **Baseline merge conflicts**: one file is simple; one file per check would conflict less. Decide
   when the first team uses it.
-- **Prod acceptance**: accepted advisories in the database (per deployment) as proposed, or also in a
-  committed file like the probe's baseline, so staging and prod agree?
 
 ## 16. First steps
 
