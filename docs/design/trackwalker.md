@@ -117,10 +117,14 @@ checks; comparison between two campaigns.
 | importmap and npm latest version | npm registry metadata |
 | `vcs` packages: latest version | the repository's tags through its host's API (GitHub, GitLab, self-hosted GitLab included), the highest tag that parses as a version |
 | `vcs` packages: advisories | the repository's own published security advisories (GitHub repository advisories), when the host has them |
-| PHP support | release and end-of-life dates of each PHP branch |
-| Symfony support | Symfony's published releases with their end of maintenance and end of life |
+| PHP support | php.net's `releases/states.php` (JSON): per branch, `active_support_end` and `security_support_end` |
+| Symfony support | symfony.com's `releases/<branch>.json`: `eom` (end of maintenance) and `eol`, month and year only, read as the last day of the month |
+| fallback for both | endoflife.date's API (`/api/v1/products/php/`, `/api/v1/products/symfony/`): `eoasFrom` and `eolFrom`, full dates |
 
-The exact endpoints for PHP and Symfony support are to be confirmed before coding (section 15).
+Support sources (checked 2026-12-11): the projects' own files first, endoflife.date when one does not
+answer or cannot be read. The last good answer is cached; a source whose shape changed leaves the
+dates as they were and makes the audit `incomplete`, as an unreachable one does. symfony.com's
+`releases.json` lists the maintained branches but carries no dates, so it is not used.
 Matching an advisory to an installed version uses `composer/semver` for Composer constraints; npm's
 bulk endpoint already answers for the versions it is given.
 
@@ -148,7 +152,10 @@ bulk endpoint already answers for the versions it is given.
 | PHP or Symfony branch past its end of life (no security fixes) | high |
 | PHP or Symfony branch past its active support, or end of life within 90 days | low |
 | abandoned package | low (medium when it also has an advisory, which is then the advisory's) |
-| a newer major / minor / patch release | info, grouped per package, never one finding per version |
+| a newer major / minor / patch release | info, grouped per package, never one finding per version; a major behind stays info (decided 2026-12-11) |
+
+Info findings stay out of the overview's counts and list: they are read on the dependencies screen
+(decided 2026-12-11).
 
 Dev packages get the same severity, shown as dev, and can be left out of health and signals
 (`audit.include_dev`, off by default in prod since they are not installed there).
@@ -157,6 +164,8 @@ Dev packages get the same severity, shown as dev, and can be left out of health 
 
 - `trackwalker:audit` runs it. Registered with Headway through `RecurringTaskProviderInterface`
   (daily, default 06:00 in the host's timezone) when Headway is installed, else run by cron.
+- An operator can also run it from the overview, in production too (decided 2026-12-11), for when an
+  advisory has just been published.
 - Also after a deploy, when the installed versions changed since the last audit: a cheap check at the
   first request or command (hash of `installed.php`) queues an audit instead of waiting for the next
   day.
@@ -269,7 +278,8 @@ headers are never stored; the identity's name stands for them.
 ## 7. Findings, states and the baseline
 
 - States: `open`, `fixed` (not found by the last complete scan of its kind that covered its subject),
-  `accepted` (a reason and an optional expiry date; back to `open` when it expires),
+  `accepted` (a reason and an expiry date, at most 90 days, proposed; back to `open` when it expires,
+  or when a newer advisory hits the same package),
   `false_positive` (a reason). Accepting or marking false positive is a confirm-level action with a
   reason (suite.md 2.6).
 - **Where states live** (decided 2026-12-11, as in the rest of the suite): in the database when there
@@ -282,7 +292,8 @@ headers are never stored; the identity's name stands for them.
   matrix are kept in the development database like the rest, and can be **exported to a baseline
   file** committed with the project (`trackwalker:probe --update-baseline`, like PHPStan's baseline)
   so a teammate's campaign starts from the same expectations; a campaign imports the file when its
-  database has no state yet for a finding.
+  database has no state yet for a finding. Accepting a probe finding is two steps (decided
+  2026-12-11): the screen writes it to the database, "Update the baseline" writes the file.
 - A probe finding whose subject was not reached by a campaign (route not reached, check skipped)
   keeps its state; only a campaign that covered it can mark it fixed.
 
@@ -324,15 +335,23 @@ Built on the kit and switchyard-ui (`sy-*` classes, tones, never colours); every
 and French. Roles: `ROLE_TRACKWALKER_VIEWER`, `ROLE_TRACKWALKER_OPERATOR` (accept a finding, start an
 audit or a campaign), plus `ROLE_SWITCHYARD_ADMIN`.
 
-- **Overview**: open findings by severity, worst first; last audit and its state; PHP and Symfony
-  support dates; last campaign (when the probe is installed) with its changes against the baseline.
-- **Dependencies**: one row per package: ecosystem, installed, latest, how far behind (patch, minor,
-  major), advisories, abandoned, dev; filters by those, and "not checked" packages grouped apart.
+Menu (decided 2026-12-11): overview, dependencies, findings, campaigns (with the probe), health.
+
+- **Overview**: open findings by severity, worst first (info left out); last audit and its state; PHP
+  and Symfony support dates; "Run the audit now" for operators; last campaign (when the probe is
+  installed) with its changes against the baseline. Without the probe, a one-line notice that can be
+  folded says how to add it.
+- **Dependencies**: one row per package, in groups (vulnerable, behind or abandoned, up to date, not
+  checked), sortable inside each: ecosystem, installed, latest, how far behind (patch, minor, major),
+  advisories, abandoned, dev; filters by those.
+- **Findings**: every finding of both sources, with the accepted and false positive ones, filtered
+  by state, severity, source and check.
 - **Campaigns** (probe): list with coverage (routes reached / total, identities, checks) and counts;
-  "Start a campaign" with its options.
-- **Campaign detail** (probe): the access matrix (routes × identities, tones by status, differences
-  from the baseline highlighted), findings grouped by check, routes not reached and why, what could
-  not be isolated.
+  "Start a campaign" with its options, run in a Messenger worker; the CLI does the same.
+- **Campaign detail** (probe): the access matrix first (routes × identities, tones by status,
+  differences from the baseline highlighted; by default only the routes with a finding or a change,
+  with a "whole matrix" switch), then findings grouped by check, routes not reached and why, what
+  could not be isolated.
 - **Finding detail**: everything of section 4 and 6.7, its history across scans, the remediation, and
   the accept / false positive actions.
 
@@ -390,8 +409,8 @@ Tollbooth guards the gate, Headway keeps the timetable, Signalbox controls the d
 raises the alarm, Hotbox watches the axles, Trackwalker inspects the track.
 
 Constraints: one lower-case word (suite.md 4.2), no clash with Symfony vocabulary ("security",
-"firewall", "voter" are Symfony's). Homonyms to check before creating the repositories (Packagist,
-GitHub). Not yet confirmed by the user.
+"firewall", "voter" are Symfony's). Confirmed by the user on 2026-12-11. Homonyms to check before
+creating the repositories (Packagist, GitHub).
 
 ## 15. Open questions
 
@@ -402,12 +421,17 @@ Settled with the user on 2026-12-11:
 - **Second kernel**: a fresh instance of the host's kernel class; gproject's needs nothing
   (section 6.2). To be confirmed by running it, with the demo host too.
 - **Where states live**: the database when there is one, configuration otherwise (section 7).
+- **Name**: Trackwalker (section 14).
+- **PHP and Symfony support sources**: the projects' own files, endoflife.date as fallback (section 5.2).
+- **Screens** (reviewed on the mockup): the menu, groups and filters of section 10; "Run the audit
+  now" in production; info findings on the dependencies screen only; a major behind stays info;
+  campaigns started from the screen too; the last 20 campaigns kept; accepting a probe finding in two
+  steps.
 
 Still open:
 
-- **Name**: Trackwalker, or another.
-- **PHP and Symfony support sources**: which endpoints, and what to do when they change shape
-  (cache the last answer and warn).
+- **Accepting**: is the end date required (at most 90 days, proposed), and can any Trackwalker
+  operator accept (proposed), or suite admins only?
 - **Baseline merge conflicts**: one file is simple; one file per check would conflict less. Decide
   when the first team uses it.
 
