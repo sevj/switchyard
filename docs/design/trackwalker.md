@@ -278,7 +278,7 @@ headers are never stored; the identity's name stands for them.
 ## 7. Findings, states and the baseline
 
 - States: `open`, `fixed` (not found by the last complete scan of its kind that covered its subject),
-  `accepted` (a reason and an expiry date, at most 90 days, proposed; back to `open` when it expires,
+  `accepted` (a reason and an expiry date, required, at most 90 days; back to `open` when it expires,
   or when a newer advisory hits the same package),
   `false_positive` (a reason). Accepting or marking false positive is a confirm-level action with a
   reason (suite.md 2.6).
@@ -428,12 +428,12 @@ Settled with the user on 2026-12-11:
   campaigns started from the screen too; the last 20 campaigns kept; accepting a probe finding in two
   steps.
 
-Still open:
+- **Accepting**: the end date is required, at most 90 days; any Trackwalker operator can accept, the
+  reason and the author are recorded.
+- **Baseline**: one file, written in a stable order (by check, then fingerprint) so that two branches
+  rarely touch the same lines. Split per check later if conflicts get in the way.
 
-- **Accepting**: is the end date required (at most 90 days, proposed), and can any Trackwalker
-  operator accept (proposed), or suite admins only?
-- **Baseline merge conflicts**: one file is simple; one file per check would conflict less. Decide
-  when the first team uses it.
+Nothing is left open.
 
 ## 16. First steps
 
