@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trackwalker screens · mockup</title>
+<meta name="claude:search" content="Mockup of the screens of Trackwalker, a security product of a back office suite: dependency audit with known advisories and available updates, and penetration test campaigns run in development with an access matrix of routes by user role. Dark and light themes, demo data from a sample shop application.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+/* switchyard-ui: tokens, themes and the shared building blocks. Classes are prefixed sy-. */
+@layer switchyard;
+
+.syr{
+  --sy-bar:#08090A;--sy-scrim:rgba(5,6,7,.62);--sy-cyan:#3FD3E6;--sy-pink:#F28AB5;--sy-blue:#6AA6FF;--sy-teal:#4FD1C5;
+  --sy-bg:#0D0E10;--sy-side:#0F1012;--sy-panel:#131518;--sy-block:#15171A;--sy-raise:#1A1D21;--sy-hover:#22262B;--sy-sel:#2A2E34;
+  --sy-line:#24282D;--sy-line-soft:#1F2226;--sy-line-strong:#2C3036;--sy-edge:#4C525A;
+  --sy-text:#EDEAE3;--sy-text-strong:#F4F1EA;--sy-text-soft:#D9D6CF;--sy-muted:#9C988F;--sy-faint:#8A867D;--sy-nav:#A29E95;
+  --sy-accent:#F0B429;--sy-accent-soft:#FFD27A;--sy-ok:#8FD69C;--sy-bad:#FF8A7A;--sy-warn:#FFB36B;--sy-violet:#C3A8FF;--sy-neutral:#C9C5BC;
+  --sy-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sy-sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --sy-row-hover:#17191C;--sy-row-sel:#1D2024;--sy-row-bad:#1C1A1A;--sy-row-warn:#16140F;--sy-sunken:#101215;
+  --sy-btn-text:#E4E1DA;--sy-accent-hover:#FFC94D;--sy-on-accent:#0D0E10;
+  --sy-tint-ok:#1D2A20;--sy-tint-bad:#2D1D1B;--sy-tint-accent:#33290F;--sy-tint-warn:#33240F;--sy-tint-violet:#2A2335;--sy-tint-neutral:#24272B;--sy-border-bad:#4A2A26;
+  --sy-stripe-a:#15171A;--sy-stripe-b:#181A1D;--sy-dim:#6B7078;--sy-dim-2:#8A8F96;--sy-mu2:#7E7A72;--sy-off:#5E5A53;--sy-off-line:#3A3E44;
+  --sy-share-fill:rgba(240,180,41,.10);--sy-share-swatch:rgba(240,180,41,.22);--sy-fresh:rgba(240,180,41,.18);--sy-fail-fill:rgba(255,138,122,.14);
+  color-scheme:dark;
+}
+.syr.light{
+  --sy-bar:#E9E6E0;--sy-scrim:rgba(33,31,27,.38);--sy-cyan:#0A7E90;--sy-pink:#B8367A;--sy-blue:#2D5FC9;--sy-teal:#127A72;
+  --sy-bg:#F6F5F2;--sy-side:#EFEDE8;--sy-panel:#FFFFFF;--sy-block:#FCFBF9;--sy-raise:#F3F1EC;--sy-hover:#E9E6E0;--sy-sel:#D8D4CC;
+  --sy-line:#E2DFD8;--sy-line-soft:#ECE9E3;--sy-line-strong:#D3CFC6;--sy-edge:#A39E94;
+  --sy-text:#211F1B;--sy-text-strong:#0F0E0C;--sy-text-soft:#3A3631;--sy-muted:#6B675F;--sy-faint:#827C72;--sy-nav:#5C5852;
+  --sy-accent:#A86A00;--sy-accent-soft:#7E4F00;--sy-ok:#2E7D3F;--sy-bad:#C23B28;--sy-warn:#B25A0B;--sy-violet:#7348C2;--sy-neutral:#5A554D;
+  --sy-row-hover:#F3F1EC;--sy-row-sel:#ECE9E3;--sy-row-bad:#FDF1EE;--sy-row-warn:#FCF7EB;--sy-sunken:#F6F5F2;
+  --sy-btn-text:#2A2723;--sy-accent-hover:#8F5A00;--sy-on-accent:#FFFFFF;
+  --sy-tint-ok:#E3F2E6;--sy-tint-bad:#FBE6E1;--sy-tint-accent:#F7EBD2;--sy-tint-warn:#FBEADB;--sy-tint-violet:#EEE6FA;--sy-tint-neutral:#ECE9E3;--sy-border-bad:#E8B7AE;
+  --sy-stripe-a:#FCFBF9;--sy-stripe-b:#F2F0EB;--sy-dim:#9A958C;--sy-dim-2:#B4AFA6;--sy-mu2:#8C867C;--sy-off:#B1ABA1;--sy-off-line:#CFCAC1;
+  --sy-share-fill:rgba(168,106,0,.10);--sy-share-swatch:rgba(168,106,0,.22);--sy-fresh:rgba(168,106,0,.16);--sy-fail-fill:rgba(194,59,40,.11);
+  color-scheme:light;
+}
+
+@layer switchyard{
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--sy-bg);color:var(--sy-text);font-family:var(--sy-sans)}
+a{color:var(--sy-accent);text-decoration:none}
+a:hover{color:var(--sy-accent-soft)}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--sy-accent);outline-offset:1px}
+.sy-m{font-family:var(--sy-mono)}
+.sy-mu{color:var(--sy-muted)}
+.sy-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sy-app{display:flex;flex-wrap:wrap;min-height:100vh}
+.sy-side{flex:1 1 232px;max-width:232px;min-width:200px;padding:18px 12px;border-right:1px solid var(--sy-line-soft);display:flex;flex-direction:column;gap:4px;background:var(--sy-side)}
+.sy-brand{display:flex;align-items:center;gap:10px;padding:4px 12px 18px;color:var(--sy-text)}
+.sy-brand span{font:700 16px var(--sy-mono);letter-spacing:-.02em}
+.sy-nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;color:var(--sy-nav);font-size:14px}
+.sy-nav:hover{color:var(--sy-text);background:var(--sy-row-hover)}
+.sy-nav.on{background:var(--sy-row-sel);color:var(--sy-text-strong)}
+.sy-nav.on svg{stroke:var(--sy-accent)}
+.sy-nav .count{margin-left:auto;font:11px var(--sy-mono);color:var(--sy-muted)}
+.sy-sep{height:1px;background:var(--sy-line-soft);margin:12px 4px}
+.sy-side-foot{margin-top:auto;padding:16px 12px 0;display:flex;flex-direction:column;gap:6px;font:11px var(--sy-mono);color:var(--sy-faint)}
+.sy-side-foot .state{display:flex;align-items:center;gap:8px;color:var(--sy-muted)}
+.sy-main{flex:999 1 560px;min-width:0;padding:0 32px 48px}
+.sy-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:64px;border-bottom:1px solid var(--sy-line-soft);margin-bottom:28px;padding:12px 0}
+.sy-crumbs{font:13px var(--sy-mono);color:var(--sy-muted)}
+.sy-crumbs a{color:var(--sy-muted)}
+.sy-crumbs .slash{color:var(--sy-edge)}
+.sy-crumbs .here{color:var(--sy-text)}
+.sy-search{margin-left:auto;display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;width:300px;max-width:100%;background:var(--sy-panel);border:1px solid var(--sy-line)}
+.sy-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--sy-text);font:13px var(--sy-sans)}
+.sy-search input::placeholder{color:var(--sy-faint)}
+.sy-search kbd{font:11px var(--sy-mono);color:var(--sy-faint);border:1px solid var(--sy-line-strong);padding:1px 5px}
+.sy-segs{display:flex;background:var(--sy-panel);border:1px solid var(--sy-line);padding:1px}
+.sy-seg{display:inline-flex;align-items:center;height:30px;padding:0 12px;color:var(--sy-muted);font:500 12px var(--sy-mono)}
+.sy-seg:hover{color:var(--sy-text)}
+.sy-seg.sel{background:var(--sy-sel);color:var(--sy-text-strong)}
+.sy-btn{height:32px;padding:0 12px;background:var(--sy-raise);border:1px solid var(--sy-line-strong);color:var(--sy-btn-text);font:500 13px var(--sy-sans);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.sy-btn:hover{background:var(--sy-hover);color:var(--sy-btn-text)}
+.sy-dot{width:7px;height:7px;flex:none;display:inline-block}
+.sy-dot.ok{background:var(--sy-ok)}
+.sy-dot.warning{background:var(--sy-accent)}
+.sy-dot.critical{background:var(--sy-bad)}
+.sy-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
+.sy-head h1{margin:0 0 6px;font-size:26px;font-weight:600;letter-spacing:-.02em}
+.sy-head .sub{font:13px var(--sy-mono);color:var(--sy-muted)}
+.sy-head>div:first-child{flex:1 1 360px;min-width:0}
+.sy-actions{display:flex;gap:10px;flex-wrap:wrap}
+.sy-th{font:500 11px var(--sy-mono);color:var(--sy-faint);text-transform:uppercase;letter-spacing:.06em}
+.sy-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--sy-line);border:1px solid var(--sy-line);margin-bottom:24px}
+.sy-kpi{background:var(--sy-panel);padding:16px 18px 12px}
+.sy-kpi .value{display:flex;align-items:baseline;gap:10px;margin:8px 0 10px}
+.sy-kpi .value strong{font:600 26px var(--sy-mono)}
+.sy-kpi .value small{font-size:15px;color:var(--sy-muted);font-weight:600}
+.sy-kpi .delta{font:12px var(--sy-mono);color:var(--sy-muted)}
+.sy-kpi .delta.good{color:var(--sy-ok)}
+.sy-kpi .delta.bad{color:var(--sy-bad)}
+.sy-kpi svg{display:block}
+.sy-panel{background:var(--sy-panel);border:1px solid var(--sy-line);margin-bottom:24px}
+.sy-ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:14px 20px;border-bottom:1px solid var(--sy-line)}
+.sy-ph h2{margin:0;font-size:14px;font-weight:600}
+.sy-ph h2 .sy-m{font-weight:400;font-size:12px;margin-left:6px;color:var(--sy-muted)}
+.sy-legend{display:flex;flex-wrap:wrap;gap:16px;font:11px var(--sy-mono);margin-left:auto;align-items:center}
+.sy-legend span{display:flex;align-items:center;gap:6px}
+.sy-empty{padding:28px 20px;color:var(--sy-muted);font-size:13px}
+@media (max-width:720px){.sy-side{max-width:none;flex-basis:100%;border-right:0;border-bottom:1px solid var(--sy-line-soft)}.sy-side-foot{display:none}.sy-main{padding:0 16px 32px}.sy-search{width:100%;margin-left:0}}
+.sy-btn.pri{background:var(--sy-accent);border-color:var(--sy-accent);color:var(--sy-on-accent);font-weight:600}
+.sy-btn.pri:hover{background:var(--sy-accent-hover);color:var(--sy-on-accent)}
+.sy-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--sy-line);border:1px solid var(--sy-line);margin-bottom:24px}
+.sy-stat{background:var(--sy-panel);padding:14px 18px}
+.sy-page-tabs{padding:0;margin:0 0 24px}
+.sy-page-tabs>[role=tablist]{margin-left:-16px}
+.sy-page-tabs [role=tab]{height:40px;padding:0 16px;font-size:13px}
+.sy-cols{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.sy-col{min-width:0;display:flex;flex-direction:column;gap:24px}
+.sy-col .sy-panel{margin-bottom:0}
+pre.sy-code{margin:0;padding:18px 20px;font:12.5px/1.7 var(--sy-mono);color:var(--sy-text-soft);overflow-x:auto}
+.at{color:var(--sy-accent)}
+.kw{color:var(--sy-violet)}
+.s{color:var(--sy-ok)}
+.ty{color:var(--sy-text);font-weight:600}
+.nu{color:var(--sy-warn)}
+.mu2{color:var(--sy-mu2)}
+.sy-tabs{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--sy-line);padding:0 12px}
+.sy-tabs [role=tab]{height:44px;padding:0 12px;background:transparent;border:0;color:var(--sy-muted);font:500 12px var(--sy-mono);cursor:pointer}
+.sy-tabs [role=tab][aria-selected=true]{color:var(--sy-text-strong);box-shadow:inset 0 -2px 0 var(--sy-accent)}
+.sy-tabs .ct{font:11px var(--sy-mono);color:var(--sy-muted);margin-left:auto;padding-right:8px}
+.sy-segs.inset{background:var(--sy-side)}
+.sy-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.sy-flt{height:32px;padding:0 10px;background:var(--sy-panel);border:1px solid var(--sy-line);color:var(--sy-neutral);font:12px var(--sy-mono);display:inline-flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.sy-flt::-webkit-details-marker{display:none}
+.sy-flt b{color:var(--sy-text);font-weight:500}
+.sy-flt.on{border-color:var(--sy-edge)}
+.sy-flt .x{padding:0 2px}
+.sy-flt.query{flex:1 1 280px;cursor:text}
+.sy-flt.query input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--sy-text);font:12px var(--sy-mono)}
+.sy-btn.sm{height:28px;font-size:12px}
+.sy-kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 14px;font:12px var(--sy-mono)}
+.sy-kv>span:nth-child(odd){color:var(--sy-faint)}
+.sy-kv>*{overflow-wrap:anywhere}
+pre.sy-code .bad{color:var(--sy-bad)}
+pre.sy-code.md b{color:var(--sy-text);font-weight:600}
+.sy-dot.info{background:var(--sy-dim)}
+.sy-btn.dng{color:var(--sy-bad);border-color:var(--sy-border-bad)}
+.sy-actions form{display:inline-flex;margin:0}
+.sy-notice{display:flex;gap:10px;align-items:center;padding:12px 16px;margin-bottom:24px;background:var(--sy-panel);border:1px solid var(--sy-line);font-size:13px}
+.sy-form-panel{max-width:720px}
+.sy-form{padding:20px;display:flex;flex-direction:column;gap:18px}
+.sy-field{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.sy-field>span{font-weight:600}
+.sy-field input,.sy-field select{height:36px;padding:0 10px;background:var(--sy-bg);border:1px solid var(--sy-line-strong);color:var(--sy-text);font:13px var(--sy-mono)}
+.sy-field input:focus,.sy-field select:focus{outline:2px solid var(--sy-accent);outline-offset:0}
+.sy-field input[aria-invalid=true],.sy-field select[aria-invalid=true]{border-color:var(--sy-bad)}
+.sy-field small{color:var(--sy-muted);font-size:12px}
+.sy-field-error{color:var(--sy-bad);font-size:12px}
+.sy-check{display:flex;gap:10px;align-items:center;font-size:13px}
+.sy-check input{width:16px;height:16px;accent-color:var(--sy-accent)}
+.sy-form-actions{display:flex;justify-content:flex-end;gap:10px}
+.sy-seg.cfg::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--sy-ok);margin-left:6px;vertical-align:middle}
+.sy-field textarea{padding:8px 10px;background:var(--sy-bg);border:1px solid var(--sy-line-strong);color:var(--sy-text);font:13px/1.6 var(--sy-mono);resize:vertical}
+.sy-field textarea:focus{outline:2px solid var(--sy-accent);outline-offset:0}
+.sy-field textarea[aria-invalid=true]{border-color:var(--sy-bad)}
+.sy-theme{display:flex;border:1px solid var(--sy-line);margin-bottom:4px}
+.sy-theme button{flex:1;height:24px;background:transparent;border:0;color:var(--sy-faint);font:11px var(--sy-mono);cursor:pointer}
+.sy-theme button[aria-pressed=true]{background:var(--sy-raise);color:var(--sy-text)}
+.sy-theme button:hover{color:var(--sy-text)}
+/* Components first drawn in the catalogue (docs/design/ui-catalog.html). */
+.sy-icon{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.sy-icon.sm{width:12px;height:12px}
+.sy-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-height:40px;padding:6px 16px;background:var(--sy-bar);border-bottom:1px solid var(--sy-line);font:12px var(--sy-mono)}
+.sy-bar-brand{display:flex;align-items:center;gap:8px;color:var(--sy-muted);font:600 11px var(--sy-mono);letter-spacing:.06em}
+.sy-launch{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;border:1px solid var(--sy-line-strong);background:var(--sy-raise);color:var(--sy-btn-text);font:500 12px var(--sy-sans);cursor:pointer}
+.sy-bar-search{margin-left:auto;display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;width:300px;max-width:100%;background:var(--sy-panel);border:1px solid var(--sy-line);color:var(--sy-faint);font:12px var(--sy-sans)}
+.sy-bar-search kbd,.sy-kbd{margin-left:auto;font:10px var(--sy-mono);color:var(--sy-faint);border:1px solid var(--sy-line-strong);padding:0 4px}
+.sy-bar-health,.sy-bar-user{display:flex;align-items:center;gap:8px;color:var(--sy-text-soft)}
+.sy-avatar{width:24px;height:24px;flex:none;display:grid;place-items:center;background:var(--sy-tint-accent);color:var(--sy-accent);font:700 10px var(--sy-mono)}
+.sy-nav.on .sy-icon{stroke:var(--sy-accent)}
+.sy-count.running{color:var(--sy-accent)}
+.sy-count.bad{color:var(--sy-bad)}
+.sy-count.warning{color:var(--sy-warn)}
+.sy-side-label{font:500 10px var(--sy-mono);color:var(--sy-faint);text-transform:uppercase;letter-spacing:.06em;padding:0 12px 6px}
+.sy-env{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;background:var(--sy-raise);border:1px solid var(--sy-line-strong);font:12px var(--sy-mono)}
+.sy-btn.dng.solid{background:var(--sy-bad);border-color:var(--sy-bad);color:var(--sy-on-accent);font-weight:600}
+.sy-btn.ghost{background:transparent;border-color:transparent}
+.sy-btn:disabled{opacity:.45;cursor:not-allowed}
+.sy-badge{display:inline-flex;align-items:center;gap:6px;font:600 10px var(--sy-mono);padding:2px 6px;letter-spacing:.02em;white-space:nowrap;background:var(--sy-tint-neutral);color:var(--sy-neutral)}
+.sy-badge.lg{font-size:12px;padding:4px 8px}
+.ok{--tone:var(--sy-ok);--tint:var(--sy-tint-ok)}
+.warning{--tone:var(--sy-warn);--tint:var(--sy-tint-warn)}
+.bad{--tone:var(--sy-bad);--tint:var(--sy-tint-bad)}
+.info{--tone:var(--sy-dim);--tint:var(--sy-tint-neutral)}
+.neutral{--tone:var(--sy-neutral);--tint:var(--sy-tint-neutral)}
+.running{--tone:var(--sy-accent);--tint:var(--sy-tint-accent)}
+.waiting{--tone:var(--sy-violet);--tint:var(--sy-tint-violet)}
+.off{--tone:var(--sy-off);--tint:var(--sy-tint-neutral)}
+.sy-dot.bad,.sy-dot.neutral,.sy-dot.running,.sy-dot.waiting,.sy-dot.off{background:var(--tone)}
+.sy-badge.ok,.sy-badge.warning,.sy-badge.bad,.sy-badge.info,.sy-badge.neutral,.sy-badge.running,.sy-badge.waiting,.sy-badge.off{background:var(--tint);color:var(--tone)}
+.sy-badge.solid{background:var(--tone);color:var(--sy-on-accent)}
+.sy-badge.striped{background:repeating-linear-gradient(135deg,var(--tint) 0 5px,transparent 5px 9px);box-shadow:inset 0 0 0 1px var(--tint)}
+.sy-dot.pulse{animation:sy-pulse 1.6s ease-in-out infinite}
+@keyframes sy-pulse{50%{opacity:.35}}
+.sy-tag{font:600 10px var(--sy-mono);padding:2px 5px;background:var(--sy-tint-accent);color:var(--sy-accent);letter-spacing:.02em}
+.sy-chip{font:12px var(--sy-mono);padding:3px 8px;background:var(--sy-raise);border:1px solid var(--sy-line-strong);color:var(--sy-text-soft);display:inline-flex;align-items:center;gap:6px}
+.sy-step{display:inline-flex;align-items:center;gap:7px;font:500 12px var(--sy-mono);padding:3px 9px 3px 7px;color:var(--st,var(--sy-neutral));background:color-mix(in srgb,var(--st,var(--sy-neutral)) 14%,transparent);white-space:nowrap}
+.sy-step i{width:7px;height:7px;flex:none;display:inline-block;background:currentColor}
+.sy-step.read{--st:var(--sy-cyan)}
+.sy-step.transform{--st:var(--sy-violet)}
+.sy-step.splitter{--st:var(--sy-accent)}
+.sy-step.write{--st:var(--sy-ok)}
+.sy-step.linker{--st:var(--sy-pink)}
+.sy-step.check{--st:var(--sy-blue)}
+.sy-step.join{--st:var(--sy-faint);background:transparent;box-shadow:inset 0 0 0 1px var(--sy-line-strong)}
+.sy-step.loop{--st:var(--sy-teal);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--sy-teal) 18%,transparent) 0 6px,color-mix(in srgb,var(--sy-teal) 8%,transparent) 6px 12px)}
+.sy-step.poll{--st:var(--sy-violet);background:transparent;box-shadow:inset 0 0 0 1px var(--sy-violet)}
+.sy-step.poll i{border-radius:50%}
+.sy-ph h2 small{font:400 12px var(--sy-mono);color:var(--sy-muted);margin-left:6px}
+.sy-notice.bad{border-color:var(--sy-border-bad);background:var(--sy-row-bad)}
+.sy-notice.warning{background:var(--sy-row-warn)}
+.sy-notice b{font-weight:600}
+.sy-spark-line{fill:none;stroke:var(--sy-accent);stroke-width:1.5}
+.sy-spark-area{fill:var(--sy-tint-accent);stroke:none}
+.sy-quota{display:flex;align-items:center;gap:10px;font:12px var(--sy-mono)}
+.sy-bar-track{height:6px;background:var(--sy-line-soft);flex:1;display:block;min-width:60px}
+.sy-bar-track span{display:block;height:6px;background:var(--sy-accent)}
+.sy-bar-track.full span{background:repeating-linear-gradient(135deg,var(--sy-accent) 0 5px,var(--sy-bg) 5px 9px)}
+.sy-bar-track.ok span{background:var(--sy-ok)}
+.sy-progress{display:flex;height:6px;background:var(--sy-line-soft)}
+.sy-progress .ok{background:var(--sy-ok)}
+.sy-progress .bad{background:var(--sy-bad)}
+.sy-progress .rest{background:repeating-linear-gradient(135deg,var(--sy-accent) 0 5px,var(--sy-bg) 5px 9px)}
+.sy-table-wrap{container-type:inline-size;overflow-x:auto}
+.sy-table{display:grid;grid-template-columns:var(--cols);min-width:var(--min,0)}
+.sy-tr{display:contents}
+.sy-tr>*{padding:10px 14px;border-bottom:1px solid var(--sy-line-soft);font:12px var(--sy-mono);color:var(--sy-text-soft);display:flex;align-items:center;gap:8px;min-width:0}
+.sy-tr>*:first-child{padding-left:20px}
+.sy-tr>*:last-child{padding-right:20px}
+.sy-tr.head>*{font:500 10px var(--sy-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sy-faint);padding-top:9px;padding-bottom:9px;border-bottom-color:var(--sy-line)}
+a.sy-tr:hover>*{background:var(--sy-row-hover);color:var(--sy-text-strong)}
+.sy-tr.bad>*{background:var(--sy-row-bad)}
+.sy-tr.sel>*{background:var(--sy-row-sel)}
+.sy-tr .r{justify-content:flex-end;text-align:right}
+.sy-tr .strong{color:var(--sy-text);font:600 13px var(--sy-sans)}
+.sy-tr small{font-size:11px;color:var(--sy-faint)}
+.sy-tr .cell-stack{flex-direction:column;align-items:flex-start;gap:3px}
+.sy-sort{color:inherit;display:inline-flex;gap:4px}
+.sy-sort.on{color:var(--sy-text)}
+.sy-group{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 20px;background:var(--sy-sunken);border-bottom:1px solid var(--sy-line-soft);font:600 12px var(--sy-mono);color:var(--sy-neutral);cursor:pointer}
+.sy-group .n{margin-left:auto;font-weight:400;color:var(--sy-muted)}
+.sy-cell-label{display:none}
+@container (max-width:560px){.sy-table{display:block;min-width:0}.sy-tr{display:block;border-bottom:1px solid var(--sy-line)}.sy-tr.head{display:none}.sy-tr>*{border:0;padding:4px 16px;justify-content:space-between}.sy-tr>*:first-child{padding-top:12px}.sy-tr>*:last-child{padding-bottom:12px}.sy-tr .r{justify-content:space-between}.sy-cell-label{display:inline;font:500 10px var(--sy-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sy-faint)}.sy-group{display:flex}}
+.sy-foot{font:12px var(--sy-mono);color:var(--sy-muted);padding:12px 20px;border-top:1px solid var(--sy-line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.sy-pages{display:flex;gap:2px;align-items:center}
+.sy-pages a,.sy-pages span{min-width:28px;height:28px;display:inline-grid;place-items:center;padding:0 6px;font:12px var(--sy-mono);color:var(--sy-muted);border:1px solid transparent}
+.sy-pages a:hover{background:var(--sy-row-hover);color:var(--sy-text)}
+.sy-pages [aria-current]{border-color:var(--sy-edge);color:var(--sy-text-strong);background:var(--sy-raise)}
+.sy-kv dt{color:var(--sy-faint)}
+.sy-kv dd{margin:0;overflow-wrap:anywhere}
+.sy-kv .sep{grid-column:1/-1;height:1px;background:var(--sy-line-soft);margin:2px 0}
+.sy-field>label{font-weight:600}
+.sy-field .err{color:var(--sy-bad);font-size:12px}
+.sy-live{display:inline-flex;align-items:center;gap:8px;font:12px var(--sy-mono);color:var(--sy-muted)}
+.sy-live b{font-weight:500;color:var(--sy-text-soft)}
+.sy-live.error b{color:var(--sy-bad)}
+.sy-live.offline b{color:var(--sy-warn)}
+.sy-spinner{width:10px;height:10px;border:1.5px solid var(--sy-line-strong);border-top-color:var(--sy-accent);border-radius:50%;animation:sy-spin .8s linear infinite}
+@keyframes sy-spin{to{transform:rotate(360deg)}}
+.sy-skeleton{display:flex;flex-direction:column;gap:10px;padding:16px 20px}
+.sy-skeleton i{display:block;height:12px;background:linear-gradient(90deg,var(--sy-line-soft),var(--sy-raise),var(--sy-line-soft));background-size:200% 100%;animation:sy-shimmer 1.4s linear infinite}
+@keyframes sy-shimmer{to{background-position:-200% 0}}
+.sy-dialog{background:var(--sy-panel);border:1px solid var(--sy-line-strong);box-shadow:0 20px 50px rgba(0,0,0,.35);width:440px;max-width:100%}
+.sy-dialog header{padding:18px 20px 6px;display:flex;gap:12px;align-items:flex-start}
+.sy-dialog h3{margin:0 0 6px;font-size:16px;font-weight:600}
+.sy-dialog p{margin:0;font-size:13px;color:var(--sy-text-soft);line-height:1.5}
+.sy-dialog .body{padding:12px 20px;display:flex;flex-direction:column;gap:14px}
+.sy-dialog footer{padding:14px 20px;border-top:1px solid var(--sy-line);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.sy-dialog .what{font:12px var(--sy-mono);background:var(--sy-sunken);border:1px solid var(--sy-line);padding:8px 10px;color:var(--sy-text)}
+.sy-btn.icon{width:32px;padding:0;justify-content:center}
+.sy-btn.icon.sm{width:28px}
+.sy-switch{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1px solid var(--sy-line);background:var(--sy-panel);cursor:pointer}
+.sy-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.sy-switch .knob{flex:none;width:34px;height:18px;margin-top:1px;background:var(--sy-line-strong);position:relative;transition:background .15s}
+.sy-switch .knob::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;background:var(--sy-text-soft);transition:transform .15s}
+.sy-switch input:checked+.knob{background:var(--sy-accent)}
+.sy-switch input:checked+.knob::after{transform:translateX(16px);background:var(--sy-on-accent)}
+.sy-switch input:focus-visible+.knob{outline:2px solid var(--sy-accent);outline-offset:2px}
+.sy-switch .txt{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.sy-switch .txt b{font-weight:600}
+.sy-switch .txt small{color:var(--sy-muted);font-size:12px;line-height:1.5}
+.sy-legend i{width:10px;height:10px;display:inline-block;background:var(--tone,var(--sy-dim))}
+.sy-legend i.line{height:0;width:18px;border-top:2px solid var(--tone,var(--sy-dim))}
+.sy-legend i.dash{height:0;width:18px;border-top:1px dashed var(--sy-edge);background:none}
+.sy-chart{padding:16px 20px 12px;display:flex;flex-direction:column;gap:8px}
+.sy-chart svg{display:block;width:100%;height:170px;overflow:visible}
+.sy-chart .grid line{stroke:var(--sy-line-soft);stroke-width:1}
+.sy-chart .tick{font:10px var(--sy-mono);fill:var(--sy-faint)}
+.sy-chart .b-ok{fill:var(--sy-sel)}
+.sy-chart .b-bad{fill:var(--sy-bad)}
+.sy-chart .hover rect{fill:var(--sy-accent)}
+.sy-tip{position:absolute;transform:translate(-50%,-100%);margin-top:-8px;background:var(--sy-raise);border:1px solid var(--sy-line-strong);padding:6px 8px;font:11px var(--sy-mono);color:var(--sy-text);white-space:nowrap;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.sy-tip b{font-weight:600}
+.sy-collapse{border:1px solid var(--sy-line);background:var(--sy-panel)}
+.sy-collapse>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 14px;font:12px var(--sy-mono);color:var(--sy-text-soft);cursor:pointer}
+.sy-collapse>summary::-webkit-details-marker{display:none}
+.sy-collapse>summary .sy-icon{transition:transform .15s;color:var(--sy-muted)}
+.sy-collapse[open]>summary .sy-icon{transform:rotate(180deg)}
+.sy-collapse>summary .meta{margin-left:auto;color:var(--sy-faint);font-size:11px}
+.sy-collapse[open]>summary{border-bottom:1px solid var(--sy-line-soft)}
+.sy-error{border:1px solid var(--sy-border-bad);background:var(--sy-row-bad)}
+.sy-error .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;border-bottom:1px solid var(--sy-border-bad)}
+.sy-error .msg{padding:12px 16px 4px;font:13px/1.5 var(--sy-mono);color:var(--sy-text);overflow-wrap:anywhere}
+.sy-error .where{padding:0 16px 12px;font:11px var(--sy-mono);color:var(--sy-muted);overflow-wrap:anywhere}
+.sy-error .top time{margin-left:auto;font:11px var(--sy-mono);color:var(--sy-muted)}
+.sy-checks{display:flex;flex-direction:column}
+.sy-check-row{display:grid;grid-template-columns:10px minmax(140px,190px) minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--sy-line-soft);font-size:13px}
+.sy-check-row:last-child{border-bottom:0}
+.sy-check-row.warning{background:var(--sy-row-warn)}
+.sy-check-row.bad{background:var(--sy-row-bad)}
+.sy-check-row .n{font:12px var(--sy-mono);color:var(--sy-text)}
+.sy-check-row .t{font:12px var(--sy-mono);color:var(--sy-faint);text-align:right}
+.sy-facts{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px 20px;border-top:1px solid var(--sy-line);font:11px var(--sy-mono);color:var(--sy-muted)}
+.sy-facts b{color:var(--sy-text-soft);font-weight:500}
+.sy-feed{display:flex;flex-direction:column}
+.sy-feed-row{display:grid;grid-template-columns:64px 10px minmax(0,1fr);gap:12px;align-items:baseline;padding:9px 20px;border-bottom:1px solid var(--sy-line-soft);font:12px var(--sy-mono);color:var(--sy-text-soft)}
+.sy-feed-row:last-child{border-bottom:0}
+.sy-feed-row time{color:var(--sy-faint)}
+.sy-feed-row .sy-dot{align-self:center}
+.sy-feed-row.fresh{animation:sy-fresh 1.6s ease-out}
+@keyframes sy-fresh{from{background:var(--sy-tint-accent)}to{background:transparent}}
+.sy-step.custom{--st:var(--step-tone)}
+.sy-login{width:360px;max-width:100%;background:var(--sy-panel);border:1px solid var(--sy-line)}
+.sy-login .top{padding:22px 24px 8px;display:flex;align-items:center;gap:10px}
+.sy-login .top span{font:700 16px var(--sy-mono)}
+.sy-menu{background:var(--sy-raise);border:1px solid var(--sy-line-strong);padding:6px;width:260px;max-width:100%}
+.sy-menu .lbl{font:500 10px var(--sy-mono);color:var(--sy-faint);text-transform:uppercase;letter-spacing:.06em;padding:6px 10px 8px}
+.sy-menu a,.sy-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;color:var(--sy-text-soft);font:12px var(--sy-mono);background:none;border:0;cursor:pointer;text-align:left}
+.sy-menu a:hover,.sy-menu button:hover,.sy-menu [aria-current]{background:var(--sy-sel);color:var(--sy-text-strong)}
+.sy-menu .sep{height:1px;background:var(--sy-line);margin:6px 0}
+/* Used by switchyard-kit's shell. */
+.sy-nav .count.ok,.sy-nav .count.running,.sy-nav .count.waiting,.sy-nav .count.warning,.sy-nav .count.bad,.sy-nav .count.neutral,.sy-nav .count.info,.sy-nav .count.off{color:var(--tone)}
+summary.sy-launch,summary.sy-bar-user{list-style:none;cursor:pointer}
+summary.sy-launch::-webkit-details-marker,summary.sy-bar-user::-webkit-details-marker{display:none}
+.sy-launcher,.sy-user{position:relative}
+.sy-launcher[open]>summary.sy-launch,.sy-user[open]>summary.sy-bar-user{background:var(--sy-hover)}
+.sy-launcher>.sy-menu,.sy-user>.sy-menu{position:absolute;z-index:20;top:calc(100% + 4px);left:0;max-width:calc(100vw - 32px);box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.sy-user>.sy-menu{left:auto;right:0}
+.sy-launcher>.sy-menu a>svg,.sy-launcher>.sy-menu a>img{flex:none}
+}
+
+.syr{background:var(--sy-bg);color:var(--sy-text);font-family:var(--sy-sans)}
+
+/* Mockup frame only: everything inside a screen uses switchyard-ui's classes. */
+body{margin:0;background:#202224;font-family:Inter,system-ui,sans-serif;color:#e8e6e1}
+.mk-top{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:12px 32px;background:#16181a;border-bottom:1px solid #33363a}
+.mk-top h1{margin:0;font:600 15px Inter,sans-serif}
+.mk-top nav{display:flex;flex-wrap:wrap;gap:4px 14px;font:12px 'JetBrains Mono',monospace}
+.mk-top nav a{color:#c9c5bc;text-decoration:none}
+.mk-top nav a:hover{color:#fff}
+.mk-theme{margin-left:auto;display:flex;border:1px solid #44474b}
+.mk-theme button{height:28px;padding:0 12px;background:none;border:0;color:#a6a29a;font:12px 'JetBrains Mono',monospace;cursor:pointer}
+.mk-theme button[aria-pressed=true]{background:#33363a;color:#fff}
+.mk-sec{padding:40px 32px 8px;max-width:1440px;margin:0 auto}
+.mk-sec h2{margin:0 0 6px;font:600 20px Inter,sans-serif}
+.mk-sec p{margin:0;max-width:980px;font:14px/1.55 Inter,sans-serif;color:#b9b5ad}
+.mk-sec p code{font:12px 'JetBrains Mono',monospace;color:#e8e6e1}
+.mk-frame{max-width:1440px;margin:16px auto 0;border:1px solid #3a3d41;box-shadow:0 20px 60px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.mk-frame .sy-app{min-height:0}
+.mk-frame.tall .sy-app{min-height:880px}
+.mk-scrim{position:absolute;inset:0;background:var(--sy-scrim);display:flex;justify-content:center;align-items:flex-start;padding:96px 16px 32px;z-index:30}
+.mk-scrim .sy-dialog{width:720px;max-width:100%}
+.mk-ask{margin:16px 0 0;padding:14px 18px;border:1px dashed #5b5f64;font:13px/1.6 Inter,sans-serif;color:#d6d2ca;max-width:980px}
+.mk-ask b{color:#fff}
+.mk-ask ol{margin:6px 0 0;padding-left:20px}
+.mk-end{padding:48px 32px 80px;max-width:1440px;margin:0 auto}
+.mk-end h2{margin:0 0 10px;font:600 20px Inter,sans-serif}
+.mk-end ol{font:14px/1.7 Inter,sans-serif;color:#d6d2ca;max-width:1000px}
+.mk-end ol b{color:#fff}
+.mk-pill{display:inline-block;margin-left:8px;font:500 11px 'JetBrains Mono',monospace;color:#a6a29a;border:1px solid #44474b;padding:1px 6px;vertical-align:2px}
+.mk-mark{width:24px;height:24px;flex:none}
+.mk-grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-bottom:24px}
+.mk-grid3 .sy-panel{margin-bottom:0}
+.mk-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px;align-items:start}
+@media (max-width:1000px){.mk-cols{grid-template-columns:1fr}}
+.mk-roles{--cols:120px max-content minmax(140px,1fr);--min:0}
+.mk-roles .sy-tr>*{white-space:normal}
+.mk-frame.tall2 .sy-app{min-height:980px}
+.mk-ph-mark{display:flex;align-items:center;gap:10px}
+
+/* Trackwalker's domain block: the access matrix (stays in the product, drawn with the suite's tokens). */
+.tw-matrix{display:grid;grid-template-columns:minmax(260px,1.6fr) repeat(var(--ids),minmax(84px,1fr));min-width:calc(260px + var(--ids) * 84px)}
+.tw-matrix>*{padding:9px 12px;border-bottom:1px solid var(--sy-line-soft);font:12px var(--sy-mono);color:var(--sy-text-soft);display:flex;align-items:center;gap:6px;min-width:0}
+.tw-matrix>.h{font:500 10px var(--sy-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sy-faint);border-bottom-color:var(--sy-line);justify-content:center;text-align:center}
+.tw-matrix>.h:first-child{justify-content:flex-start}
+.tw-matrix>.rt{padding-left:20px;flex-direction:column;align-items:flex-start;gap:2px}
+.tw-matrix>.rt small{color:var(--sy-faint);font-size:11px}
+.tw-matrix>.c{justify-content:center}
+.tw-cell{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:52px;height:22px;padding:0 6px;font:600 11px var(--sy-mono);background:var(--tint);color:var(--tone)}
+.tw-cell.allow{--tone:var(--sy-ok);--tint:var(--sy-tint-ok)}
+.tw-cell.redir{--tone:var(--sy-neutral);--tint:var(--sy-tint-neutral)}
+.tw-cell.deny{--tone:var(--sy-off);--tint:transparent;box-shadow:inset 0 0 0 1px var(--sy-off-line)}
+.tw-cell.skip{--tone:var(--sy-dim);--tint:transparent}
+.tw-cell.bad{--tone:var(--sy-bad);--tint:var(--sy-tint-bad);box-shadow:inset 0 0 0 1px var(--sy-bad)}
+.tw-cell.changed{box-shadow:inset 0 0 0 1px var(--sy-warn);--tone:var(--sy-warn);--tint:var(--sy-tint-warn)}
+.tw-cell .w{width:6px;height:6px;background:var(--sy-bad);border-radius:50%}
+.tw-legend{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 20px;border-top:1px solid var(--sy-line);font:11px var(--sy-mono);color:var(--sy-muted);align-items:center}
+.tw-sev{display:flex;gap:6px;flex-wrap:wrap}
+pre.sy-code mark{background:var(--sy-tint-bad);color:var(--sy-bad);padding:0 2px}
+.mk-frame .sy-table-wrap{overflow-x:auto}
+
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-workflows" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="4.5" height="4.5"/><rect x="10" y="10" width="4.5" height="4.5"/><path d="M6 3.75h4.25a2 2 0 0 1 2 2V10"/><rect x="1.5" y="10" width="4.5" height="4.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 16 16"><path d="M1.5 3h2M6 3h8.5M1.5 8h2M6 8h8.5M1.5 13h2M6 13h8.5"/></symbol>
+  <symbol id="i-play-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M6.5 5.2v5.6L11 8z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 16 16"><path d="M2 14.5V9M6 14.5V4M10 14.5V7M14 14.5V1.5"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9"/><path d="M6 1v2.5M10 1v2.5M6 12.5V15M10 12.5V15M1 6h2.5M1 10h2.5M12.5 6H15M12.5 10H15"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 16 16"><path d="M1.5 8.5h3l1.5-4 3 7.5 1.5-3.5h4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 16 16"><path d="M2 14v-1.5A3.5 3.5 0 0 1 5.5 9h1A3.5 3.5 0 0 1 10 12.5V14M6 7a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM11 2.2a2.5 2.5 0 0 1 0 4.6M12.5 9.2A3.5 3.5 0 0 1 14.5 12.5V14"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/></symbol>
+  <symbol id="i-map" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="5" height="5"/><rect x="9.5" y="1.5" width="5" height="5"/><rect x="1.5" y="9.5" width="5" height="5"/><path d="M6.5 4h3M4 6.5v3"/></symbol>
+  <symbol id="i-table" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12"/><path d="M1.5 6h13M6 6v8"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 16 16"><path d="M1.5 5h11M10 2.5 12.5 5 10 7.5M14.5 11h-11M6 8.5 3.5 11 6 13.5"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 16 16"><circle cx="4" cy="3.5" r="1.8"/><circle cx="12" cy="12.5" r="1.8"/><path d="M4 5.3V14.5M12 10.7V6.5a2 2 0 0 0-2-2H7M8.5 3 7 4.5 8.5 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="3" height="3"/><rect x="6.5" y="1.5" width="3" height="3"/><rect x="11.5" y="1.5" width="3" height="3"/><rect x="1.5" y="6.5" width="3" height="3"/><rect x="6.5" y="6.5" width="3" height="3"/><rect x="11.5" y="6.5" width="3" height="3"/><rect x="1.5" y="11.5" width="3" height="3"/><rect x="6.5" y="11.5" width="3" height="3"/><rect x="11.5" y="11.5" width="3" height="3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.5 2.5v11l9-5.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><path d="M5 3v10M11 3v10"/></symbol>
+  <symbol id="i-relaunch" viewBox="0 0 16 16"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2v3h3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m3.5 3.5 9 9M12.5 3.5l-9 9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="m2.5 8.5 3.5 3.5 7.5-8"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 16 16"><path d="M8 1.5 15 14H1z"/><path d="M8 6v4M8 11.8v.4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="9" height="9"/><path d="M10.5 5.5v-4h-9v9h4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 16 16"><circle cx="5" cy="11" r="3.5"/><path d="M7.5 8.5 14 2M11.5 4.5l2 2M9.5 6.5l1.5 1.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 16 16"><path d="M6 2.5H2.5v11H6M10.5 5l3 3-3 3M13.5 8H6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 16 16"><path d="m4.5 6 3.5 3.5L11.5 6"/></symbol>
+  <symbol id="i-external" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5 7 9M11.5 9.5v4h-9v-9h4"/></symbol>
+  <symbol id="i-code" viewBox="0 0 16 16"><path d="M5 4 1.5 8 5 12M11 4l3.5 4-3.5 4M9.5 2.5l-3 11"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 16 16"><path d="M1.5 2.5h13L9.5 8.5v5l-3-1.5v-3.5z"/></symbol>
+
+  <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 1.5 2.5 3.5v4.2c0 3.3 2.3 5.7 5.5 6.8 3.2-1.1 5.5-3.5 5.5-6.8V3.5z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 16 16"><path d="M8 1.5 14 4.5v7L8 14.5 2 11.5v-7zM2 4.5l6 3 6-3M8 7.5v7"/></symbol>
+  <symbol id="i-target" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><circle cx="8" cy="8" r="3.5"/><circle cx="8" cy="8" r=".8"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 16 16"><rect x="4.5" y="5" width="7" height="9" rx="3.5"/><path d="M6 5V3.5a2 2 0 0 1 4 0V5M1.5 9h3M11.5 9h3M2 5.5l2.5 1.5M14 5.5 11.5 7M2 13l2.5-1.5M14 13l-2.5-1.5M8 7v7"/></symbol>
+
+</svg>
+
+<header class="mk-top">
+<h1>Trackwalker · screens mockup</h1>
+<nav aria-label="Screens"><a href="#overview">1 Overview</a><a href="#dependencies">2 Dependencies</a><a href="#finding">3 Advisory</a><a href="#campaigns">4 Campaigns</a><a href="#campaign">5 Campaign</a><a href="#probe-finding">6 Probe finding</a><a href="#decisions">To decide</a></nav>
+<div class="mk-theme" role="group" aria-label="Theme of the screens"><button type="button" data-mk-theme="dark" aria-pressed="true">dark</button><button type="button" data-mk-theme="light" aria-pressed="false">light</button></div>
+</header>
+
+<section class="mk-sec" id="overview"><h2>1 · Overview <span class="mk-pill">/switchyard/trackwalker</span></h2><p>Production, probe not installed. The open findings worst first, the support dates of PHP and Symfony, and the last audits, an incomplete one included. Every figure on these screens is demo data from the suite's sample shop, not a real audit.</p></section>
+<div class="mk-frame "><div class="syr"><header class="sy-bar"><a class="sy-bar-brand" href="#overview"><svg class="mk-mark" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>SWITCHYARD</a><details class="sy-launcher" data-menu><summary class="sy-launch"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-grid"></use></svg>Products</summary><div class="sy-menu" role="menu" aria-label="Products"><div class="lbl">Installed products</div><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">tollbooth</b><small class="sy-mu">4 APIs · ok</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">fluxx</b><small class="sy-mu">1 run in progress</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">signalbox</b><small class="sy-mu">4 partners · ok</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">headway</b><small class="sy-mu">next run 06:00</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">flagman</b><small class="sy-mu">1 alert open</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">trackwalker</b><small class="sy-mu">1 critical advisory</small></span></a></div></details><a class="sy-bar-search" href="#overview"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-search"></use></svg>Search the suite<kbd>Ctrl K</kbd></a><a class="sy-bar-health" href="#overview"><span class="sy-dot bad"></span>1 critical</a><details class="sy-user" data-menu><summary class="sy-bar-user"><span class="sy-avatar">AD</span>admin@demo.test</summary><div class="sy-menu" role="menu" aria-label="Account" style="left:auto;right:0"><div class="lbl">admin@demo.test · suite admin</div><a href="#overview" role="menuitem"><svg class="sy-icon" aria-hidden="true"><use href="#i-logout"></use></svg>Log out</a></div></details></header><div class="sy-app"><nav class="sy-side" aria-label="trackwalker"><a class="sy-brand" href="#overview"><svg class="mk-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 10h18M3 15h18M3 20h18" style="stroke:var(--sy-edge);stroke-width:1.5;fill:none"></path><path d="M8 2v20M16 2v20" style="stroke:var(--sy-text);stroke-width:2.2;fill:none"></path><circle cx="16" cy="12.5" r="3.4" style="fill:var(--sy-accent)"></circle></svg><span>trackwalker</span></a><a class="sy-nav on" href="#overview" aria-current="page"><svg class="sy-icon" aria-hidden="true"><use href="#i-shield"></use></svg>Overview<span class="count bad">1</span></a><a class="sy-nav" href="#dependencies"><svg class="sy-icon" aria-hidden="true"><use href="#i-package"></use></svg>Dependencies<span class="count warning">4</span></a><a class="sy-nav" href="#finding"><svg class="sy-icon" aria-hidden="true"><use href="#i-alert"></use></svg>Findings<span class="count">11</span></a><a class="sy-nav on" href="#overview" aria-current="page"><svg class="sy-icon" aria-hidden="true"><use href="#i-pulse"></use></svg>Health</a><div class="sy-side-foot"><div class="state"><span class="sy-dot bad"></span>1 critical · 2 high</div><div>trackwalker 0.1 · symfony 8.1</div></div></nav><main class="sy-main"><div class="sy-top"><div class="sy-crumbs"><span class="here">overview</span></div><span class="sy-env" style="margin-left:auto"><span class="sy-dot running"></span>prod</span></div><div class="sy-head"><div><h1>1 critical advisory, 2 high</h1><div class="sub">demo host · prod · 214 packages · audited today at 06:00 · 3 sources answered</div></div><div class="sy-actions"><button class="sy-btn" type="button"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-relaunch"></use></svg>Run the audit now</button></div></div><div class="sy-notice"><span class="sy-dot info"></span><div><b>Probe not installed.</b> Campaigns run in development only: <span class="sy-m">composer require --dev sevj/trackwalker-probe</span>. This screen shows the dependency audit.</div></div><div class="sy-stats"><div class="sy-stat"><div class="sy-th">Critical</div><div class="v bad">1</div></div><div class="sy-stat"><div class="sy-th">High</div><div class="v bad">2</div></div><div class="sy-stat"><div class="sy-th">Medium</div><div class="v">3</div></div><div class="sy-stat"><div class="sy-th">Low</div><div class="v">5</div></div><div class="sy-stat"><div class="sy-th">Accepted</div><div class="v">1</div></div></div><section class="sy-panel" style="margin-bottom:24px"><div class="sy-ph"><h2>Open findings <small>worst first · 11</small></h2><div class="sy-segs inset" role="group" aria-label="Severity"><a class="sy-seg sel" href="#overview" aria-current="true">all</a><a class="sy-seg" href="#overview">high and above</a><a class="sy-seg" href="#overview">accepted</a></div></div><div class="sy-checks"><div class="sy-check-row bad"><span class="sy-dot bad"></span><span class="n">twig/twig 3.21.0</span><span>Sandbox bypass through a filter callback · fixed in 3.21.2 · patch update</span><a class="t" href="#finding">see the advisory →</a></div><div class="sy-check-row bad"><span class="sy-dot bad"></span><span class="n">symfony/http-foundation 8.1.9</span><span>Trusted proxy header parsing lets a client spoof its IP · fixed in 8.1.13</span><a class="t" href="#finding">see the advisory →</a></div><div class="sy-check-row bad"><span class="sy-dot bad"></span><span class="n">chart.js 4.4.1 · importmap</span><span>Prototype pollution in options merge · fixed in 4.4.9</span><a class="t" href="#finding">see the advisory →</a></div><div class="sy-check-row warning"><span class="sy-dot warning"></span><span class="n">league/commonmark 2.6.0</span><span>Denial of service on nested emphasis · fixed in 2.7.1 · minor update</span><a class="t" href="#finding">see the advisory →</a></div><div class="sy-check-row"><span class="sy-dot info"></span><span class="n">symfony 8.1</span><span>End of maintenance on 2027-01-31, in 51 days · next: 8.2 (released), 8.4 LTS in 2027-11</span><a class="t" href="#dependencies">see the platform →</a></div><div class="sy-check-row"><span class="sy-dot info"></span><span class="n">doctrine/annotations 2.0.2</span><span>Abandoned, no replacement suggested · required by a dev tool only</span><a class="t" href="#dependencies">see the package →</a></div></div><div class="sy-foot"><span>5 more: medium and low</span><a href="#finding">every finding →</a></div></section><div class="mk-cols"><section class="sy-panel"><div class="sy-ph"><h2>Support</h2></div><dl class="sy-kv" style="padding:14px 20px"><dt>PHP</dt><dd>8.5.1 · active support until 2027-12-31, security until 2029-12-31</dd><dt>Symfony</dt><dd>8.1.9 · maintenance until 2027-01-31 · end of life 2027-07-31</dd><dt>Repositories</dt><dd>8 vcs packages read through github.com · all on their latest tag</dd></dl></section><section class="sy-panel"><div class="sy-ph"><h2>Last audits</h2><a class="sy-m" style="font-size:12px" href="#overview">every audit →</a></div><div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols:150px 110px minmax(0,1fr) 80px"><div class="sy-tr head" role="row"><span>Started</span><span>State</span><span>Changes</span><span class="r">Time</span></div><div class="sy-tr" role="row"><span>today 06:00</span><span><span class="sy-badge ok ">COMPLETE</span></span><span>1 new critical (twig/twig)</span><span class="r">4.1 s</span></div><div class="sy-tr" role="row"><span>12-10 14:32</span><span><span class="sy-badge ok ">COMPLETE</span></span><span>after deploy · 3 packages changed, 1 fixed</span><span class="r">3.8 s</span></div><div class="sy-tr" role="row"><span>12-10 06:00</span><span><span class="sy-badge warning striped">INCOMPLETE</span></span><span>npm registry did not answer · importmap kept from 12-09</span><span class="r">30.2 s</span></div><div class="sy-tr" role="row"><span>12-09 06:00</span><span><span class="sy-badge ok ">COMPLETE</span></span><span>no change</span><span class="r">4.0 s</span></div></div></div></section></div></main></div></div></div>
+<div class="mk-sec" style="padding-top:0"><div class="mk-ask"><b>To decide:</b><ol><li>Does an operator get <b>Run the audit now</b> in production, or only the schedule and the audit after a deploy?</li><li>Info findings (a newer release exists) stay out of the counts and the list: proposed, they live on the dependencies screen only.</li><li>Without the probe, the menu has no Campaigns entry and the overview says how to add it: is that notice useful in production, or noise?</li></ol></div></div>
+
+<section class="mk-sec" id="dependencies"><h2>2 · Dependencies <span class="mk-pill">/switchyard/trackwalker/dependencies</span></h2><p>Every installed package, grouped by what needs doing. vcs packages are read through their repository with the host's token; a path package cannot be read and says so instead of passing as clean.</p></section>
+<div class="mk-frame "><div class="syr"><header class="sy-bar"><a class="sy-bar-brand" href="#overview"><svg class="mk-mark" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>SWITCHYARD</a><details class="sy-launcher" data-menu><summary class="sy-launch"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-grid"></use></svg>Products</summary><div class="sy-menu" role="menu" aria-label="Products"><div class="lbl">Installed products</div><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">tollbooth</b><small class="sy-mu">4 APIs · ok</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">fluxx</b><small class="sy-mu">1 run in progress</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">signalbox</b><small class="sy-mu">4 partners · ok</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">headway</b><small class="sy-mu">next run 06:00</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">flagman</b><small class="sy-mu">1 alert open</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">trackwalker</b><small class="sy-mu">1 critical advisory</small></span></a></div></details><a class="sy-bar-search" href="#overview"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-search"></use></svg>Search the suite<kbd>Ctrl K</kbd></a><a class="sy-bar-health" href="#overview"><span class="sy-dot bad"></span>1 critical</a><details class="sy-user" data-menu><summary class="sy-bar-user"><span class="sy-avatar">AD</span>admin@demo.test</summary><div class="sy-menu" role="menu" aria-label="Account" style="left:auto;right:0"><div class="lbl">admin@demo.test · suite admin</div><a href="#overview" role="menuitem"><svg class="sy-icon" aria-hidden="true"><use href="#i-logout"></use></svg>Log out</a></div></details></header><div class="sy-app"><nav class="sy-side" aria-label="trackwalker"><a class="sy-brand" href="#overview"><svg class="mk-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 10h18M3 15h18M3 20h18" style="stroke:var(--sy-edge);stroke-width:1.5;fill:none"></path><path d="M8 2v20M16 2v20" style="stroke:var(--sy-text);stroke-width:2.2;fill:none"></path><circle cx="16" cy="12.5" r="3.4" style="fill:var(--sy-accent)"></circle></svg><span>trackwalker</span></a><a class="sy-nav" href="#overview"><svg class="sy-icon" aria-hidden="true"><use href="#i-shield"></use></svg>Overview<span class="count bad">1</span></a><a class="sy-nav on" href="#dependencies" aria-current="page"><svg class="sy-icon" aria-hidden="true"><use href="#i-package"></use></svg>Dependencies<span class="count warning">4</span></a><a class="sy-nav" href="#finding"><svg class="sy-icon" aria-hidden="true"><use href="#i-alert"></use></svg>Findings<span class="count">11</span></a><a class="sy-nav" href="#overview"><svg class="sy-icon" aria-hidden="true"><use href="#i-pulse"></use></svg>Health</a><div class="sy-side-foot"><div class="state"><span class="sy-dot bad"></span>1 critical · 2 high</div><div>trackwalker 0.1 · symfony 8.1</div></div></nav><main class="sy-main"><div class="sy-top"><div class="sy-crumbs"><a href="#overview">overview</a> <span class="slash">/</span> <span class="here">dependencies</span></div><span class="sy-env" style="margin-left:auto"><span class="sy-dot running"></span>prod</span></div><div class="sy-head"><div><h1>Dependencies</h1><div class="sub">214 installed · 186 composer · 21 importmap · 2 platform · 8 vcs · npm: no package-lock.json here</div></div><div class="sy-actions"><label class="sy-search"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-search"></use></svg><span class="sy-sr">Filter</span><input placeholder="Filter packages" autocomplete="off"><kbd>/</kbd></label></div></div><div class="sy-filters"><button class="sy-flt on" type="button"><b>all</b> 214</button><button class="sy-flt" type="button">vulnerable <b>4</b></button><button class="sy-flt" type="button">behind a major <b>9</b></button><button class="sy-flt" type="button">abandoned <b>1</b></button><button class="sy-flt" type="button">not checked <b>1</b></button><button class="sy-flt" type="button">dev</button><button class="sy-flt" type="button">direct only</button></div><section class="sy-panel"><div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols:40px minmax(220px,1.6fr) 100px 110px 110px 110px minmax(120px,1fr);--min:880px"><div class="sy-tr head" role="row"><span></span><span>Package</span><span>From</span><span>Installed</span><span>Latest</span><span>Behind</span><span class="r">Advisories</span></div><div class="sy-group" role="row">vulnerable<span class="n">4</span></div><a class="sy-tr bad" role="row" href="#finding"><span role="cell"><span class="sy-dot bad"></span></span><span role="cell" class="cell-stack"><span class="strong">twig/twig</span><small>direct · required by the host</small></span><span role="cell">composer</span><span role="cell">3.21.0</span><span role="cell">3.22.1</span><span role="cell"><span class="sy-badge neutral ">MINOR</span></span><span role="cell" class="r"><span class="sy-badge bad solid">CRITICAL</span></span></a><a class="sy-tr bad" role="row" href="#finding"><span role="cell"><span class="sy-dot bad"></span></span><span role="cell" class="cell-stack"><span class="strong">symfony/http-foundation</span><small>transitive · symfony/framework-bundle</small></span><span role="cell">composer</span><span role="cell">8.1.9</span><span role="cell">8.2.1</span><span role="cell"><span class="sy-badge neutral ">MINOR</span></span><span role="cell" class="r"><span class="sy-badge bad ">HIGH</span></span></a><a class="sy-tr bad" role="row" href="#finding"><span role="cell"><span class="sy-dot bad"></span></span><span role="cell" class="cell-stack"><span class="strong">chart.js</span><small>direct · importmap.php</small></span><span role="cell">importmap</span><span role="cell">4.4.1</span><span role="cell">4.5.0</span><span role="cell"><span class="sy-badge neutral ">MINOR</span></span><span role="cell" class="r"><span class="sy-badge bad ">HIGH</span></span></a><a class="sy-tr " role="row" href="#finding"><span role="cell"><span class="sy-dot warning"></span></span><span role="cell" class="cell-stack"><span class="strong">league/commonmark</span><small>transitive · twig/markdown-extra</small></span><span role="cell">composer</span><span role="cell">2.6.0</span><span role="cell">2.7.1</span><span role="cell"><span class="sy-badge neutral ">MINOR</span></span><span role="cell" class="r"><span class="sy-badge warning ">MEDIUM</span></span></a><div class="sy-group" role="row">behind or abandoned<span class="n">24</span></div><a class="sy-tr " role="row" href="#finding"><span role="cell"><span class="sy-dot info"></span></span><span role="cell" class="cell-stack"><span class="strong">doctrine/annotations</span><small>transitive · dev · abandoned, no replacement</small></span><span role="cell">composer</span><span role="cell">2.0.2</span><span role="cell">2.0.2</span><span role="cell"><span class="sy-badge warning ">ABANDONED</span></span><span role="cell" class="r">—</span></a><a class="sy-tr " role="row" href="#finding"><span role="cell"><span class="sy-dot neutral"></span></span><span role="cell" class="cell-stack"><span class="strong">doctrine/dbal</span><small>transitive · doctrine/orm</small></span><span role="cell">composer</span><span role="cell">3.10.1</span><span role="cell">4.3.0</span><span role="cell"><span class="sy-badge info ">MAJOR</span></span><span role="cell" class="r">—</span></a><a class="sy-tr " role="row" href="#finding"><span role="cell"><span class="sy-dot neutral"></span></span><span role="cell" class="cell-stack"><span class="strong">symfony/framework-bundle</span><small>direct · 8.1 ends 2027-01-31</small></span><span role="cell">composer</span><span role="cell">8.1.9</span><span role="cell">8.2.1</span><span role="cell"><span class="sy-badge neutral ">MINOR</span></span><span role="cell" class="r">—</span></a><a class="sy-tr " role="row" href="#finding"><span role="cell"><span class="sy-dot neutral"></span></span><span role="cell" class="cell-stack"><span class="strong">sevj/flagman</span><small>direct · vcs · github.com/sevj/flagman</small></span><span role="cell">vcs</span><span role="cell">1.5.0</span><span role="cell">1.6.0</span><span role="cell"><span class="sy-badge neutral ">MINOR</span></span><span role="cell" class="r">—</span></a><div class="sy-group" role="row">up to date<span class="n">185</span></div><a class="sy-tr " role="row" href="#finding"><span role="cell"><span class="sy-dot ok"></span></span><span role="cell" class="cell-stack"><span class="strong">sevj/fluxx</span><small>direct · vcs · github.com/sevj/fluxx · repository advisories: none</small></span><span role="cell">vcs</span><span role="cell">2.8.0</span><span role="cell">2.8.0</span><span role="cell"></span><span role="cell" class="r">—</span></a><a class="sy-tr " role="row" href="#finding"><span role="cell"><span class="sy-dot ok"></span></span><span role="cell" class="cell-stack"><span class="strong">php</span><small>platform · active support until 2027-12-31</small></span><span role="cell">platform</span><span role="cell">8.5.1</span><span role="cell">8.5.1</span><span role="cell"></span><span role="cell" class="r">—</span></a><div class="sy-group" role="row">not checked<span class="n">1</span></div><a class="sy-tr " role="row" href="#finding"><span role="cell"><span class="sy-dot off"></span></span><span role="cell" class="cell-stack"><span class="strong">acme/internal-tools</span><small>path repository · ../tools · no source to read</small></span><span role="cell">composer</span><span role="cell">dev-main</span><span role="cell">—</span><span role="cell"></span><span role="cell" class="r"><span class="sy-badge off ">NOT CHECKED</span></span></a></div></div><div class="sy-foot"><span>15 of 214 shown</span><span>sources: packagist.org · registry.npmjs.org · github.com · php and symfony release data</span></div></section></main></div></div></div>
+<div class="mk-sec" style="padding-top:0"><div class="mk-ask"><b>To decide:</b><ol><li>Groups as drawn (vulnerable, behind or abandoned, up to date, not checked), or one flat sortable table?</li><li>Should a major version behind count as a finding (low), or stay information as drawn?</li></ol></div></div>
+
+<section class="mk-sec" id="finding"><h2>3 · Advisory <span class="mk-pill">/switchyard/trackwalker/findings/{{id}}</span></h2><p>One advisory on an installed package: what it affects, what fixes it and the command to run, its history. Accepting it is a confirmation with a reason and an end date (suite.md 2.6).</p></section>
+<div class="mk-frame tall"><div class="syr"><header class="sy-bar"><a class="sy-bar-brand" href="#overview"><svg class="mk-mark" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>SWITCHYARD</a><details class="sy-launcher" data-menu><summary class="sy-launch"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-grid"></use></svg>Products</summary><div class="sy-menu" role="menu" aria-label="Products"><div class="lbl">Installed products</div><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">tollbooth</b><small class="sy-mu">4 APIs · ok</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">fluxx</b><small class="sy-mu">1 run in progress</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">signalbox</b><small class="sy-mu">4 partners · ok</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">headway</b><small class="sy-mu">next run 06:00</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">flagman</b><small class="sy-mu">1 alert open</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">trackwalker</b><small class="sy-mu">1 critical advisory</small></span></a></div></details><a class="sy-bar-search" href="#overview"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-search"></use></svg>Search the suite<kbd>Ctrl K</kbd></a><a class="sy-bar-health" href="#overview"><span class="sy-dot bad"></span>1 critical</a><details class="sy-user" data-menu><summary class="sy-bar-user"><span class="sy-avatar">AD</span>admin@demo.test</summary><div class="sy-menu" role="menu" aria-label="Account" style="left:auto;right:0"><div class="lbl">admin@demo.test · suite admin</div><a href="#overview" role="menuitem"><svg class="sy-icon" aria-hidden="true"><use href="#i-logout"></use></svg>Log out</a></div></details></header><div class="sy-app"><nav class="sy-side" aria-label="trackwalker"><a class="sy-brand" href="#overview"><svg class="mk-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 10h18M3 15h18M3 20h18" style="stroke:var(--sy-edge);stroke-width:1.5;fill:none"></path><path d="M8 2v20M16 2v20" style="stroke:var(--sy-text);stroke-width:2.2;fill:none"></path><circle cx="16" cy="12.5" r="3.4" style="fill:var(--sy-accent)"></circle></svg><span>trackwalker</span></a><a class="sy-nav" href="#overview"><svg class="sy-icon" aria-hidden="true"><use href="#i-shield"></use></svg>Overview<span class="count bad">1</span></a><a class="sy-nav" href="#dependencies"><svg class="sy-icon" aria-hidden="true"><use href="#i-package"></use></svg>Dependencies<span class="count warning">4</span></a><a class="sy-nav on" href="#finding" aria-current="page"><svg class="sy-icon" aria-hidden="true"><use href="#i-alert"></use></svg>Findings<span class="count">11</span></a><a class="sy-nav" href="#overview"><svg class="sy-icon" aria-hidden="true"><use href="#i-pulse"></use></svg>Health</a><div class="sy-side-foot"><div class="state"><span class="sy-dot bad"></span>1 critical · 2 high</div><div>trackwalker 0.1 · symfony 8.1</div></div></nav><main class="sy-main"><div class="sy-top"><div class="sy-crumbs"><a href="#overview">overview</a> <span class="slash">/</span> <a href="#overview">findings</a> <span class="slash">/</span> <span class="here">twig/twig</span></div><span class="sy-env" style="margin-left:auto"><span class="sy-dot running"></span>prod</span></div><div class="sy-head"><div><h1><span class="sy-badge bad solid">CRITICAL</span> <span style="margin-left:8px">twig/twig: sandbox bypass through a filter callback</span></h1><div class="sub">advisory · first seen today 06:00 · open</div></div><div class="sy-actions"><button class="sy-btn" type="button">False positive…</button><button class="sy-btn" type="button"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-check"></use></svg>Accept…</button></div></div><div class="mk-cols"><section class="sy-panel"><div class="sy-ph"><h2>Advisory</h2></div><dl class="sy-kv" style="padding:14px 20px"><dt>Package</dt><dd>twig/twig · direct</dd><dt>Installed</dt><dd>3.21.0</dd><dt>Affected</dt><dd>&gt;=3.0.0,&lt;3.21.2</dd><dt>Fixed in</dt><dd>3.21.2 · patch update</dd><dt>References</dt><dd>GHSA-demo-xxxx-xxxx · CVE-2026-00000 · CWE-693</dd><dt>Published</dt><dd>2026-12-10</dd><dt>Source</dt><dd>packagist.org security advisories</dd></dl></section><section class="sy-panel"><div class="sy-ph"><h2>What to do</h2><button class="sy-btn sm" type="button"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-copy"></use></svg>Copy</button></div><pre class="sy-code">composer update twig/twig --with-dependencies</pre><div class="sy-facts"><span>crosses a major <b>no</b></span><span>also updates <b>twig/extra-bundle</b></span><span>in the next audit <b>fixed when deployed</b></span></div></section></div><section class="sy-panel" style="margin-top:24px"><div class="sy-ph"><h2>History</h2></div><div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols:150px 140px minmax(0,1fr)"><div class="sy-tr" role="row"><span>today 06:00</span><span><span class="sy-badge bad ">OPEN</span></span><span>found by the daily audit · alert sent to flagman</span></div></div></div></section></main></div><div class="mk-scrim"><div class="sy-dialog" role="dialog" aria-label="Accept this finding"><header><div><h3>Accept this finding?</h3><p>It stays listed as accepted and stops counting in the health and the alerts until the date below. It comes back open after that date, or if a newer advisory hits the same package.</p></div></header><div class="body"><div class="what">twig/twig 3.21.0 · sandbox bypass through a filter callback</div><label class="sy-field"><span>Reason</span><textarea rows="2">The sandbox is not used: no template comes from users.</textarea></label><label class="sy-field"><span>Until</span><input value="2027-01-15"><small>at most 90 days</small></label></div><footer><button class="sy-btn" type="button">Cancel</button><button class="sy-btn pri" type="button">Accept</button></footer></div></div></div></div>
+<div class="mk-sec" style="padding-top:0"><div class="mk-ask"><b>To decide:</b><ol><li>Is an end date required when accepting (at most 90 days, as drawn), or optional?</li><li>Who can accept: any Trackwalker operator, or suite admins only?</li></ol></div></div>
+
+<section class="mk-sec" id="campaigns"><h2>4 · Campaigns <span class="mk-pill">/switchyard/trackwalker/campaigns</span></h2><p>Development only, with the probe installed. Each campaign with its coverage, its findings and how it compares with the committed baseline. A campaign that ran out of budget is incomplete, never clean.</p></section>
+<div class="mk-frame "><div class="syr"><header class="sy-bar"><a class="sy-bar-brand" href="#overview"><svg class="mk-mark" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>SWITCHYARD</a><details class="sy-launcher" data-menu><summary class="sy-launch"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-grid"></use></svg>Products</summary><div class="sy-menu" role="menu" aria-label="Products"><div class="lbl">Installed products</div><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">tollbooth</b><small class="sy-mu">4 APIs · ok</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">fluxx</b><small class="sy-mu">1 run in progress</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">signalbox</b><small class="sy-mu">4 partners · ok</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">headway</b><small class="sy-mu">next run 06:00</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">flagman</b><small class="sy-mu">1 alert open</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">trackwalker</b><small class="sy-mu">1 critical advisory</small></span></a></div></details><a class="sy-bar-search" href="#overview"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-search"></use></svg>Search the suite<kbd>Ctrl K</kbd></a><a class="sy-bar-health" href="#overview"><span class="sy-dot warning"></span>2 warnings</a><details class="sy-user" data-menu><summary class="sy-bar-user"><span class="sy-avatar">AD</span>admin@demo.test</summary><div class="sy-menu" role="menu" aria-label="Account" style="left:auto;right:0"><div class="lbl">admin@demo.test · suite admin</div><a href="#overview" role="menuitem"><svg class="sy-icon" aria-hidden="true"><use href="#i-logout"></use></svg>Log out</a></div></details></header><div class="sy-app"><nav class="sy-side" aria-label="trackwalker"><a class="sy-brand" href="#overview"><svg class="mk-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 10h18M3 15h18M3 20h18" style="stroke:var(--sy-edge);stroke-width:1.5;fill:none"></path><path d="M8 2v20M16 2v20" style="stroke:var(--sy-text);stroke-width:2.2;fill:none"></path><circle cx="16" cy="12.5" r="3.4" style="fill:var(--sy-accent)"></circle></svg><span>trackwalker</span></a><a class="sy-nav" href="#overview"><svg class="sy-icon" aria-hidden="true"><use href="#i-shield"></use></svg>Overview<span class="count bad">1</span></a><a class="sy-nav" href="#dependencies"><svg class="sy-icon" aria-hidden="true"><use href="#i-package"></use></svg>Dependencies<span class="count warning">4</span></a><a class="sy-nav" href="#finding"><svg class="sy-icon" aria-hidden="true"><use href="#i-alert"></use></svg>Findings<span class="count">11</span></a><a class="sy-nav on" href="#campaigns" aria-current="page"><svg class="sy-icon" aria-hidden="true"><use href="#i-target"></use></svg>Campaigns<span class="count running">1</span></a><a class="sy-nav" href="#overview"><svg class="sy-icon" aria-hidden="true"><use href="#i-pulse"></use></svg>Health</a><div class="sy-side-foot"><div class="state"><span class="sy-dot running"></span>campaign running</div><div>trackwalker 0.1 · trackwalker-probe 0.1 · symfony 8.1</div></div></nav><main class="sy-main"><div class="sy-top"><div class="sy-crumbs"><a href="#overview">overview</a> <span class="slash">/</span> <span class="here">campaigns</span></div><span class="sy-env" style="margin-left:auto"><span class="sy-dot waiting"></span>dev</span></div><div class="sy-head"><div><h1>Campaigns</h1><div class="sub">demo host · dev · baseline trackwalker-baseline.yaml · 4 identities</div></div><div class="sy-actions"><button class="sy-btn pri" type="button"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-play"></use></svg>Start a campaign</button></div></div><div class="sy-notice warning"><span class="sy-dot warning"></span><div><b>Development only.</b> Each request runs in a transaction rolled back after it; Messenger messages, mails and outgoing calls are held. Files, cache pools and Redis are not rolled back: 2 routes are excluded for that.</div></div><section class="sy-panel"><div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols:40px 170px minmax(200px,1.3fr) minmax(170px,1fr) 150px 80px 120px;--min:980px"><div class="sy-tr head" role="row"><span></span><span>Campaign</span><span>Routes reached</span><span>Findings</span><span>Against baseline</span><span class="r">Time</span><span class="r">State</span></div><a class="sy-tr " role="row" href="#campaign"><span><span class="sy-dot running"></span></span><span class="cell-stack"><span class="strong">#14 · all checks</span><small>today 10:42 · 4 identities</small></span><span class="cell-stack" style="align-items:stretch;width:100%"><span>61 / 88 · walking as staff</span><span class="sy-progress" style="margin-top:4px"><span class="ok" style="width:69%"></span><span class="rest" style="width:31%"></span></span></span><span class="tw-sev"><span class="sy-badge bad ">HIGH</span><span class="sy-badge warning ">1 MEDIUM</span></span><span>running</span><span class="r">3 min</span><span class="r"><span class="sy-badge running ">RUNNING</span></span></a><a class="sy-tr bad" role="row" href="#campaign"><span><span class="sy-dot bad"></span></span><span class="cell-stack"><span class="strong">#13 · all checks</span><small>today 09:15 · 4 identities</small></span><span class="cell-stack" style="align-items:stretch;width:100%"><span>81 / 88 · 7 not reached</span><span class="sy-progress" style="margin-top:4px"><span class="ok" style="width:92%"></span><span class="rest" style="width:8%"></span></span></span><span class="tw-sev"><span class="sy-badge bad solid">CRITICAL</span><span class="sy-badge bad ">2 HIGH</span><span class="sy-badge warning ">3 MEDIUM</span></span><span>+2 new · 1 fixed</span><span class="r">6 min</span><span class="r"><span class="sy-badge ok ">COMPLETE</span></span></a><a class="sy-tr " role="row" href="#campaign"><span><span class="sy-dot ok"></span></span><span class="cell-stack"><span class="strong">#12 · access only</span><small>12-10 17:30 · 4 identities</small></span><span class="cell-stack" style="align-items:stretch;width:100%"><span>81 / 88</span><span class="sy-progress" style="margin-top:4px"><span class="ok" style="width:92%"></span><span class="rest" style="width:8%"></span></span></span><span class="tw-sev"><span class="sy-badge neutral ">0 NEW</span></span><span>matches</span><span class="r">1 min</span><span class="r"><span class="sy-badge ok ">COMPLETE</span></span></a><a class="sy-tr " role="row" href="#campaign"><span><span class="sy-dot warning"></span></span><span class="cell-stack"><span class="strong">#11 · all checks</span><small>12-10 11:02 · budget 2000 requests</small></span><span class="cell-stack" style="align-items:stretch;width:100%"><span>44 / 88 · budget reached</span><span class="sy-progress" style="margin-top:4px"><span class="ok" style="width:50%"></span><span class="rest" style="width:50%"></span></span></span><span class="tw-sev"><span class="sy-badge bad ">1 HIGH</span></span><span>+1 new</span><span class="r">15 min</span><span class="r"><span class="sy-badge warning striped">INCOMPLETE</span></span></a></div></div><div class="sy-foot"><span>the last 20 campaigns are kept</span><span>CLI: bin/console trackwalker:probe --fail-on=high</span></div></section></main></div></div></div>
+<div class="mk-sec" style="padding-top:0"><div class="mk-ask"><b>To decide:</b><ol><li>Start a campaign from the screen (it runs in a worker) as well as from the CLI, or the CLI only?</li><li>Keep the last 20 campaigns, or by age?</li></ol></div></div>
+
+<section class="mk-sec" id="campaign"><h2>5 · Campaign <span class="mk-pill">/switchyard/trackwalker/campaigns/{{id}}</span></h2><p>The access matrix: every route as every identity, compared with the baseline. A dot means the request wrote rows, which the probe rolled back. Here a customer deletes a product, and a peer reads another customer's order.</p></section>
+<div class="mk-frame "><div class="syr"><header class="sy-bar"><a class="sy-bar-brand" href="#overview"><svg class="mk-mark" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>SWITCHYARD</a><details class="sy-launcher" data-menu><summary class="sy-launch"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-grid"></use></svg>Products</summary><div class="sy-menu" role="menu" aria-label="Products"><div class="lbl">Installed products</div><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">tollbooth</b><small class="sy-mu">4 APIs · ok</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">fluxx</b><small class="sy-mu">1 run in progress</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">signalbox</b><small class="sy-mu">4 partners · ok</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">headway</b><small class="sy-mu">next run 06:00</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">flagman</b><small class="sy-mu">1 alert open</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">trackwalker</b><small class="sy-mu">1 critical advisory</small></span></a></div></details><a class="sy-bar-search" href="#overview"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-search"></use></svg>Search the suite<kbd>Ctrl K</kbd></a><a class="sy-bar-health" href="#overview"><span class="sy-dot warning"></span>2 warnings</a><details class="sy-user" data-menu><summary class="sy-bar-user"><span class="sy-avatar">AD</span>admin@demo.test</summary><div class="sy-menu" role="menu" aria-label="Account" style="left:auto;right:0"><div class="lbl">admin@demo.test · suite admin</div><a href="#overview" role="menuitem"><svg class="sy-icon" aria-hidden="true"><use href="#i-logout"></use></svg>Log out</a></div></details></header><div class="sy-app"><nav class="sy-side" aria-label="trackwalker"><a class="sy-brand" href="#overview"><svg class="mk-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 10h18M3 15h18M3 20h18" style="stroke:var(--sy-edge);stroke-width:1.5;fill:none"></path><path d="M8 2v20M16 2v20" style="stroke:var(--sy-text);stroke-width:2.2;fill:none"></path><circle cx="16" cy="12.5" r="3.4" style="fill:var(--sy-accent)"></circle></svg><span>trackwalker</span></a><a class="sy-nav" href="#overview"><svg class="sy-icon" aria-hidden="true"><use href="#i-shield"></use></svg>Overview<span class="count bad">1</span></a><a class="sy-nav" href="#dependencies"><svg class="sy-icon" aria-hidden="true"><use href="#i-package"></use></svg>Dependencies<span class="count warning">4</span></a><a class="sy-nav" href="#finding"><svg class="sy-icon" aria-hidden="true"><use href="#i-alert"></use></svg>Findings<span class="count">11</span></a><a class="sy-nav" href="#campaigns"><svg class="sy-icon" aria-hidden="true"><use href="#i-target"></use></svg>Campaigns<span class="count running">1</span></a><a class="sy-nav" href="#overview"><svg class="sy-icon" aria-hidden="true"><use href="#i-pulse"></use></svg>Health</a><div class="sy-side-foot"><div class="state"><span class="sy-dot running"></span>campaign running</div><div>trackwalker 0.1 · trackwalker-probe 0.1 · symfony 8.1</div></div></nav><main class="sy-main"><div class="sy-top"><div class="sy-crumbs"><a href="#overview">overview</a> <span class="slash">/</span> <a href="#campaigns">campaigns</a> <span class="slash">/</span> <span class="here">#13</span></div><span class="sy-env" style="margin-left:auto"><span class="sy-dot waiting"></span>dev</span></div><div class="sy-head"><div><h1>Campaign #13 · <span class="sy-badge bad solid">CRITICAL</span></h1><div class="sub">today 09:15 · 6 min · 4 812 requests · 81 of 88 routes · 4 identities · all checks</div></div><div class="sy-actions"><button class="sy-btn" type="button"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-relaunch"></use></svg>Run again</button><button class="sy-btn" type="button">Update the baseline…</button></div></div><div class="sy-stats"><div class="sy-stat"><div class="sy-th">New</div><div class="v bad">2</div></div><div class="sy-stat"><div class="sy-th">Fixed</div><div class="v">1</div></div><div class="sy-stat"><div class="sy-th">Matrix changes</div><div class="v">1</div></div><div class="sy-stat"><div class="sy-th">Not reached</div><div class="v">7</div></div><div class="sy-stat"><div class="sy-th">500 errors</div><div class="v">3</div></div></div><section class="sy-panel" style="margin-bottom:24px"><div class="sy-tabs" role="tablist"><button role="tab" aria-selected="true">Access matrix</button><button role="tab" aria-selected="false">Findings 6</button><button role="tab" aria-selected="false">Not reached 7</button><button role="tab" aria-selected="false">Not isolated 2</button><span class="ct">9 of 88 routes shown · only routes with a finding or a change</span></div><div class="sy-table-wrap"><div class="tw-matrix" style="--ids:5"><span class="h">Route</span><span class="h">anonymous</span><span class="h">customer</span><span class="h">customer peer</span><span class="h">staff</span><span class="h">api key</span><span class="rt"><span>app_home</span><small>GET /</small></span><span class="c"><span class="tw-cell allow">200</span></span><span class="c"><span class="tw-cell allow">200</span></span><span class="c"><span class="tw-cell allow">200</span></span><span class="c"><span class="tw-cell allow">200</span></span><span class="c"><span class="tw-cell skip">—</span></span><span class="rt"><span>catalog_product_show</span><small>GET /catalog/products/{id}</small></span><span class="c"><span class="tw-cell allow">200</span></span><span class="c"><span class="tw-cell allow">200</span></span><span class="c"><span class="tw-cell allow">200</span></span><span class="c"><span class="tw-cell allow">200</span></span><span class="c"><span class="tw-cell skip">—</span></span><span class="rt"><span>search</span><small>GET /search?q</small></span><span class="c"><span class="tw-cell allow">200</span></span><span class="c"><span class="tw-cell allow">200</span></span><span class="c"><span class="tw-cell allow">200</span></span><span class="c"><span class="tw-cell allow">200</span></span><span class="c"><span class="tw-cell skip">—</span></span><span class="rt"><span>order_show</span><small>GET /orders/{id}</small></span><span class="c"><span class="tw-cell redir">302</span></span><span class="c"><span class="tw-cell allow">200</span></span><span class="c"><span class="tw-cell bad">200</span></span><span class="c"><span class="tw-cell allow">200</span></span><span class="c"><span class="tw-cell skip">—</span></span><span class="rt"><span>order_cancel</span><small>POST /orders/{id}/cancel</small></span><span class="c"><span class="tw-cell redir">302</span></span><span class="c"><span class="tw-cell allow">303<span class="w" title="wrote rows"></span></span></span><span class="c"><span class="tw-cell deny">403</span></span><span class="c"><span class="tw-cell allow">303<span class="w" title="wrote rows"></span></span></span><span class="c"><span class="tw-cell skip">—</span></span><span class="rt"><span>account_edit</span><small>POST /account</small></span><span class="c"><span class="tw-cell redir">302</span></span><span class="c"><span class="tw-cell allow">303<span class="w" title="wrote rows"></span></span></span><span class="c"><span class="tw-cell allow">303<span class="w" title="wrote rows"></span></span></span><span class="c"><span class="tw-cell allow">303<span class="w" title="wrote rows"></span></span></span><span class="c"><span class="tw-cell skip">—</span></span><span class="rt"><span>admin_dashboard</span><small>GET /admin</small></span><span class="c"><span class="tw-cell redir">302</span></span><span class="c"><span class="tw-cell deny">403</span></span><span class="c"><span class="tw-cell deny">403</span></span><span class="c"><span class="tw-cell changed">200</span></span><span class="c"><span class="tw-cell skip">—</span></span><span class="rt"><span>admin_product_delete</span><small>POST /admin/products/{id}/delete</small></span><span class="c"><span class="tw-cell redir">302</span></span><span class="c"><span class="tw-cell bad">303<span class="w" title="wrote rows"></span></span></span><span class="c"><span class="tw-cell bad">303<span class="w" title="wrote rows"></span></span></span><span class="c"><span class="tw-cell allow">303<span class="w" title="wrote rows"></span></span></span><span class="c"><span class="tw-cell skip">—</span></span><span class="rt"><span>api_orders_list</span><small>GET /api/orders · stateless</small></span><span class="c"><span class="tw-cell deny">401</span></span><span class="c"><span class="tw-cell skip">—</span></span><span class="c"><span class="tw-cell skip">—</span></span><span class="c"><span class="tw-cell skip">—</span></span><span class="c"><span class="tw-cell allow">200</span></span></div></div><div class="tw-legend"><span class="tw-cell allow">200</span>allowed, as the baseline expects<span class="tw-cell redir">302</span>sent to login<span class="tw-cell deny">403</span>refused<span class="tw-cell bad">200</span>allowed, should not be<span class="tw-cell changed">200</span>changed since the baseline<span class="tw-cell allow">303<span class="w"></span></span>wrote rows (rolled back)<span class="tw-cell skip">—</span>not applicable</div></section><section class="sy-panel"><div class="sy-ph"><h2>Findings <small>6 · 2 new</small></h2></div><div class="sy-checks"><div class="sy-check-row bad"><span class="sy-dot bad"></span><span class="n">sql_injection · new</span><span>GET /search · parameter <b>sort</b> reaches the SQL text · as anonymous</span><a class="t" href="#probe-finding">see the evidence →</a></div><div class="sy-check-row bad"><span class="sy-dot bad"></span><span class="n">access_writes · new</span><span>POST /admin/products/{id}/delete wrote rows as customer (303)</span><a class="t" href="#probe-finding">see the evidence →</a></div><div class="sy-check-row bad"><span class="sy-dot bad"></span><span class="n">idor</span><span>GET /orders/{id}: customer peer reads customer's order 1042 (same content)</span><a class="t" href="#probe-finding">see the evidence →</a></div><div class="sy-check-row warning"><span class="sy-dot warning"></span><span class="n">csrf</span><span>POST /account accepted without a token and wrote rows</span><a class="t" href="#probe-finding">see the evidence →</a></div><div class="sy-check-row warning"><span class="sy-dot warning"></span><span class="n">open_redirect</span><span>GET /login?_target_path= sends to an outside address</span><a class="t" href="#probe-finding">see the evidence →</a></div><div class="sy-check-row"><span class="sy-dot info"></span><span class="n">headers</span><span>41 HTML responses without Content-Security-Policy · accepted in the baseline</span><a class="t" href="#probe-finding">see the routes →</a></div></div></section></main></div></div></div>
+<div class="mk-sec" style="padding-top:0"><div class="mk-ask"><b>To decide:</b><ol><li>Show only the routes with a finding or a change by default (as drawn), or the whole matrix?</li><li>Is the matrix the first tab, or the findings?</li></ol></div></div>
+
+<section class="mk-sec" id="probe-finding"><h2>6 · Probe finding <span class="mk-pill">/switchyard/trackwalker/findings/{{id}}</span></h2><p>A finding from a campaign, with what reproduces it: the SQL statement that carried the marker, the request to copy, the response. Cookies and tokens are never stored; the identity's name stands for them.</p></section>
+<div class="mk-frame "><div class="syr"><header class="sy-bar"><a class="sy-bar-brand" href="#overview"><svg class="mk-mark" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>SWITCHYARD</a><details class="sy-launcher" data-menu><summary class="sy-launch"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-grid"></use></svg>Products</summary><div class="sy-menu" role="menu" aria-label="Products"><div class="lbl">Installed products</div><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">tollbooth</b><small class="sy-mu">4 APIs · ok</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">fluxx</b><small class="sy-mu">1 run in progress</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">signalbox</b><small class="sy-mu">4 partners · ok</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">headway</b><small class="sy-mu">next run 06:00</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">flagman</b><small class="sy-mu">1 alert open</small></span></a><a href="#overview" role="menuitem"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">trackwalker</b><small class="sy-mu">1 critical advisory</small></span></a></div></details><a class="sy-bar-search" href="#overview"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-search"></use></svg>Search the suite<kbd>Ctrl K</kbd></a><a class="sy-bar-health" href="#overview"><span class="sy-dot warning"></span>2 warnings</a><details class="sy-user" data-menu><summary class="sy-bar-user"><span class="sy-avatar">AD</span>admin@demo.test</summary><div class="sy-menu" role="menu" aria-label="Account" style="left:auto;right:0"><div class="lbl">admin@demo.test · suite admin</div><a href="#overview" role="menuitem"><svg class="sy-icon" aria-hidden="true"><use href="#i-logout"></use></svg>Log out</a></div></details></header><div class="sy-app"><nav class="sy-side" aria-label="trackwalker"><a class="sy-brand" href="#overview"><svg class="mk-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 10h18M3 15h18M3 20h18" style="stroke:var(--sy-edge);stroke-width:1.5;fill:none"></path><path d="M8 2v20M16 2v20" style="stroke:var(--sy-text);stroke-width:2.2;fill:none"></path><circle cx="16" cy="12.5" r="3.4" style="fill:var(--sy-accent)"></circle></svg><span>trackwalker</span></a><a class="sy-nav" href="#overview"><svg class="sy-icon" aria-hidden="true"><use href="#i-shield"></use></svg>Overview<span class="count bad">1</span></a><a class="sy-nav" href="#dependencies"><svg class="sy-icon" aria-hidden="true"><use href="#i-package"></use></svg>Dependencies<span class="count warning">4</span></a><a class="sy-nav" href="#finding"><svg class="sy-icon" aria-hidden="true"><use href="#i-alert"></use></svg>Findings<span class="count">11</span></a><a class="sy-nav" href="#campaigns"><svg class="sy-icon" aria-hidden="true"><use href="#i-target"></use></svg>Campaigns<span class="count running">1</span></a><a class="sy-nav" href="#overview"><svg class="sy-icon" aria-hidden="true"><use href="#i-pulse"></use></svg>Health</a><div class="sy-side-foot"><div class="state"><span class="sy-dot running"></span>campaign running</div><div>trackwalker 0.1 · trackwalker-probe 0.1 · symfony 8.1</div></div></nav><main class="sy-main"><div class="sy-top"><div class="sy-crumbs"><a href="#overview">overview</a> <span class="slash">/</span> <a href="#campaigns">campaigns</a> <span class="slash">/</span> <a href="#campaign">#13</a> <span class="slash">/</span> <span class="here">sql_injection</span></div><span class="sy-env" style="margin-left:auto"><span class="sy-dot waiting"></span>dev</span></div><div class="sy-head"><div><h1><span class="sy-badge bad solid">CRITICAL</span> <span style="margin-left:8px">SQL injection in GET /search, parameter sort</span></h1><div class="sub">sql_injection · campaign #13 · new since the baseline · as anonymous</div></div><div class="sy-actions"><button class="sy-btn" type="button">False positive…</button><button class="sy-btn" type="button">Accept…</button></div></div><div class="mk-cols"><section class="sy-panel"><div class="sy-ph"><h2>Where</h2></div><dl class="sy-kv" style="padding:14px 20px"><dt>Route</dt><dd>search · GET /search</dd><dt>Controller</dt><dd>App\Controller\SearchController::index</dd><dt>Parameter</dt><dd>sort · query string</dd><dt>Identity</dt><dd>anonymous (also customer, staff)</dd><dt>Proof</dt><dd>the marker reached the SQL text, outside a bound parameter</dd><dt>Data</dt><dd>untouched: read only, transaction rolled back</dd></dl><div class="sy-ph" style="border-top:1px solid var(--sy-line)"><h2>What to do</h2></div><div style="padding:14px 20px;font-size:13px;line-height:1.55;color:var(--sy-text-soft)">Never put a request value in the SQL text. A sort column cannot be a bound parameter: map the value to a list of allowed columns, and fall back to a default.</div></section><section class="sy-panel"><div class="sy-tabs" role="tablist"><button role="tab" aria-selected="true">SQL run</button><button role="tab" aria-selected="false">Request</button><button role="tab" aria-selected="false">Response</button><span class="ct"><button class="sy-btn sm" type="button"><svg class="sy-icon sm" aria-hidden="true"><use href="#i-copy"></use></svg>Copy the request</button></span></div><pre class="sy-code">SELECT p.id, p.name, p.price
+  FROM product p
+ WHERE p.name ILIKE ?
+ ORDER BY <mark>tw9f3c'"</mark> ASC
+ LIMIT 20</pre><pre class="sy-code" style="border-top:1px solid var(--sy-line)">GET /search?q=lamp&amp;sort=tw9f3c%27%22 HTTP/1.1
+Host: demo.test
+Accept: text/html</pre><div class="sy-facts"><span>status <b>500</b></span><span>driver error <b>syntax error at or near "'"</b></span><span>1 statement carried the marker</span></div></section></div></main></div></div></div>
+<div class="mk-sec" style="padding-top:0"><div class="mk-ask"><b>To decide:</b><ol><li>Accepting a probe finding writes it to the database and, through <b>Update the baseline</b>, to the committed file: is that two-step flow right?</li></ol></div></div>
+
+<section class="mk-end" id="decisions">
+<h2>To decide, beyond each screen</h2>
+<ol>
+<li><b>Name</b>: Trackwalker, the worker who walks the line looking for defects. Still to confirm.</li>
+<li><b>Menu</b>: overview, dependencies, findings, campaigns (with the probe), health. Is a separate findings screen useful, or are the overview and the campaign pages enough?</li>
+<li><b>Mark</b>: two rails, their sleepers and the inspector's lamp, drawn as the other products' marks.</li>
+</ol>
+</section>
+
+<script>
+document.querySelectorAll('[data-mk-theme]').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var light = button.dataset.mkTheme === 'light';
+    document.querySelectorAll('.syr').forEach(function (root) { root.classList.toggle('light', light); });
+    document.querySelectorAll('[data-mk-theme]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
+  });
+});
+</script>
+</body>
+</html>

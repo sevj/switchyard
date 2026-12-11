@@ -318,6 +318,8 @@ headers are never stored; the identity's name stands for them.
 
 ## 10. Screens
 
+Drawn in [trackwalker-screens.html](trackwalker-screens.html) (six screens, demo data from the sample shop), to be reviewed before coding.
+
 Built on the kit and switchyard-ui (`sy-*` classes, tones, never colours); every string in English
 and French. Roles: `ROLE_TRACKWALKER_VIEWER`, `ROLE_TRACKWALKER_OPERATOR` (accept a finding, start an
 audit or a campaign), plus `ROLE_SWITCHYARD_ADMIN`.
